@@ -30,6 +30,17 @@ RSpec.describe PrDoGithub do
     expect([ lido.falhos.first.run_id, lido.checks.first.job_id ]).to eq([ "100", "lint".sum.to_s ])
   end
 
+  it "judges only the newest run of each job, queued or finished" do
+    execucao = lambda do |nome, job, fim|
+      { "name" => nome, "status" => fim ? "COMPLETED" : "QUEUED", "conclusion" => fim.to_s,
+        "detailsUrl" => "https://github.com/o/r/actions/runs/#{job}/job/#{job}" }
+    end
+    rerodado = [ execucao.call("test", 20, "SUCCESS"), execucao.call("test", 10, "FAILURE"), execucao.call("e2e", 11, "SUCCESS") ]
+    expect(pr(statusCheckRollup: rerodado).contagem).to eq("2 passed")
+    na_fila = rerodado + [ execucao.call("e2e", 21, nil) ]
+    expect(pr(statusCheckRollup: na_fila).contagem).to eq("1 passed, 1 pending (e2e)")
+  end
+
   it "reads an external status, which has only a state" do
     lido = pr(statusCheckRollup: [ { "context" => "deploy", "state" => "PENDING" } ])
     expect(lido.pendentes.map(&:nome)).to eq(%w[deploy])

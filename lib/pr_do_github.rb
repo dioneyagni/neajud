@@ -43,8 +43,12 @@ class PrDoGithub
   def de_fork? = @dados["isCrossRepository"]
   def conflito? = @dados["mergeable"] == "CONFLICTING"
 
+  # Only each job's newest run: a commit with two CI runs (PR #236,
+  # 01/12/2026) listed every job twice, and an old failure would have refused
+  # the merge. Job ids grow, while a queued run has no start time yet.
   def checks
     @checks ||= Array(@dados["statusCheckRollup"]).map { |c| check(c) }
+      .group_by(&:nome).map { |_, execucoes| execucoes.max_by { |c| c.job_id.to_i } }
   end
 
   def falhos = checks.select { |c| c.situacao == :falhou }
