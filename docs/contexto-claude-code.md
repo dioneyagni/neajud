@@ -1,12 +1,13 @@
 # Contexto para o Claude Code
 
-Este arquivo resume decisões e conversas que não estão (ou não estão completas) em `docs/plano.md`. Leia os dois antes de propor qualquer mudança.
+Este arquivo resume decisões e conversas que não estão (ou não estão completas) em `docs/plano.md`. Antes de propor uma mudança, leia nos dois o que trata do assunto (busque pela etapa ou pelo título; não é preciso ler o plano inteiro).
 
 ## Como trabalhar
 
 - Primeiro analisar o código e discutir; só implementar depois de o plano ser aprovado.
 - Uma etapa do `docs/plano.md` por PR, com testes, seguindo o `AGENTS.md`.
 - **AGENTS.md por domínio (19/10/2026):** o AGENTS.md fica só com as regras de toda mudança; o domínio de cada área vai em `docs/dominio/<área>.md`, lido quando se mexe nela. Cada etapa nova documenta o seu domínio lá, não no AGENTS.md (era 1.772 linhas, ~26 mil tokens em toda sessão). Revisto no mesmo dia: E2E **1× local** (o 3× vinha da época de dev e teste na mesma porta e esperas fixas; o CI roda tudo em todo PR), sem a seção "Known gaps" (vazia), logging em JSON adiado para a Fase 3, o dev :3000 só leitura escrito no fluxo. Feito no mesmo dia: `bin/e2e --alterados` / `--area` com `e2e/areas.yml` (só local; global ou sem área = suíte inteira). **Para depois:** usar os generators do Rails (migração por `bin/rails g migration`, `config.generators` com RSpec/factory_bot, sem helper/assets/jbuilder) — hoje tudo é escrito à mão.
+- **AGENTS.md enxuto (01/12/2026):** para gastar menos tokens, o AGENTS.md fica só com as regras; os detalhes de testes, frontend, dados e acesso e jobs foram para `docs/codigo/`; o plano é lido por trechos.
 - Toda decisão nova discutida em sessão deve ser registrada no `docs/plano.md`.
 
 ## Ordem de lançamento (prioridade)
@@ -72,4 +73,4 @@ Discutidos em 29 e 30/09/2026 e levados ao `docs/plano.md`: ciclo do pedido e et
 
 ## Sugestão de primeira mensagem na sessão
 
-> Leia `AGENTS.md`, `docs/plano.md` e `docs/contexto-claude-code.md`. Quero discutir um conceito novo que ainda não está no plano, antes de escrever qualquer código: [descreva o conceito]. Analise o código atual, me diga onde ele se encaixa e quais partes existentes ele afeta. Não altere nada ainda.
+> Leia o `AGENTS.md` e, no `docs/plano.md` e no `docs/contexto-claude-code.md`, o que tratar do assunto. Quero discutir um conceito novo que ainda não está no plano, antes de escrever qualquer código: [descreva o conceito]. Analise o código atual, me diga onde ele se encaixa e quais partes existentes ele afeta. Não altere nada ainda.
