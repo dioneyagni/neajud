@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+# A PR's CI: the checks and why each failed one failed.
+#
+#   bin/ci-status 233              # now
+#   bin/ci-status 233 --esperar    # waits for the running checks first
+# Exit: 0 green, 1 failed or missing, 2 still running.
+require_relative "../lib/comando_externo"
+require_relative "../lib/pr_do_github"
+require_relative "../lib/log_do_job"
+require_relative "../lib/status_do_ci"
+
+Dir.chdir(File.expand_path("..", __dir__))
+esperar = ARGV.delete("--esperar")
+abort "usage: bin/ci-status <PR> [--esperar]" unless ARGV.size == 1
+
+comando = ComandoExterno.new
+comando.rodar("gh", "pr", "checks", ARGV[0], "--watch", "--interval", "30") if esperar
+begin
+  status = StatusDoCi.new(PrDoGithub.ler(ARGV[0], comando: comando, exigidos: PrDoGithub.jobs_do_ci), comando: comando)
+rescue PrDoGithub::Erro => e
+  abort "ERROR: #{e.message}"
+end
+puts status.relatorio
+exit status.codigo

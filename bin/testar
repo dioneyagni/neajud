@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+# RSpec with a short report: totals, failures and the part of each error.
+#
+#   bin/testar                                  # the whole suite
+#   bin/testar spec/models/arte_spec.rb:12      # any bin/rspec argument
+require "json"
+require "tmpdir"
+require_relative "../lib/comando_externo"
+require_relative "../lib/resumo_do_rspec"
+
+raiz = File.expand_path("..", __dir__)
+Dir.mktmpdir do |pasta|
+  relatorio = File.join(pasta, "rspec.json")
+  resultado = ComandoExterno.new.rodar(File.join(raiz, "bin/rspec"), "--format", "json", "--out", relatorio, *ARGV)
+  # RSpec never got to report (boot failure, wrong option): its own output.
+  if !File.exist?(relatorio) || File.zero?(relatorio)
+    puts resultado.saida.lines.first(30).join
+    exit 1
+  end
+  puts ResumoDoRspec.new(JSON.parse(File.read(relatorio)), raiz: raiz).texto
+  exit(resultado.ok ? 0 : 1)
+end

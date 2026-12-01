@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# Merges green PRs in order, syncs main and deletes their branches. Only after
+# the human said "merge" for those PRs (AGENTS.md).
+#
+#   bin/merge-pr 236 237
+#   bin/merge-pr 236 --esperar    # waits for running checks first
+require_relative "../lib/comando_externo"
+require_relative "../lib/pr_do_github"
+require_relative "../lib/merge_de_prs"
+
+Dir.chdir(File.expand_path("..", __dir__))
+$stdout.sync = true
+esperar = !ARGV.delete("--esperar").nil?
+abort "usage: bin/merge-pr <PR…> [--esperar]" if ARGV.empty?
+
+merge = MergeDePrs.new(ARGV, comando: ComandoExterno.new, exigidos: PrDoGithub.jobs_do_ci, esperar: esperar)
+exit(merge.rodar ? 0 : 1)

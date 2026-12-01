@@ -10,6 +10,9 @@ const { entrar } = require("./sessao");
 // -P tmp/pids/e2e-server.pid` and call node without the variable.
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:3001";
 const HEADED = process.argv.includes("--headed") || process.argv.includes("-h");
+// PASS lines were most of a local run's output (~10 thousand tokens for an
+// agent, 01/12/2026). CI keeps them: they show where a stuck run stopped.
+const MOSTRAR_PASS = Boolean(process.env.CI || process.env.E2E_VERBOSE || HEADED);
 
 async function openPage() {
   const launchOpts = { slowMo: HEADED ? 300 : 0 };
@@ -41,7 +44,7 @@ function makeTest(counts) {
   return async function test(name, fn) {
     try {
       await fn();
-      console.log(`  PASS  ${name}`);
+      if (MOSTRAR_PASS) console.log(`  PASS  ${name}`);
       counts.passed++;
     } catch (err) {
       console.log(`  FAIL  ${name}`);
