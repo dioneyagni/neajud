@@ -19,7 +19,8 @@ runSpec("Assistente E2E Tests", async ({ page, test }) => {
   });
 
   await test("What they produce is saved; Voltar brings it back marked", async () => {
-    for (const tipo of ["calcado", "dtf"]) await page.locator(`[data-tipo='${tipo}'] input`).check();
+    // All five: the specs before this one left pedidos open of every kind, and a kind with one open can't be turned off (2/6b).
+    for (const tipo of ["calcado", "dtf", "corrida", "cor_lisa", "dublagem"]) await page.locator(`[data-tipo='${tipo}'] input`).check();
     await avancar();
     await page.waitForURL("**/assistente/quem");
     await page.locator('a:has-text("Voltar")').click();
@@ -37,9 +38,9 @@ runSpec("Assistente E2E Tests", async ({ page, test }) => {
     await page.waitForURL("**/assistente/maquinas");
   });
 
-  await test("Máquinas offers the kinds' trabalhos only, and can be skipped", async () => {
+  await test("Máquinas offers the kinds' trabalhos, and can be skipped", async () => {
     const opcoes = await page.locator("select[name='assistente[maquinas][][trabalho]']").first().locator("option").allInnerTexts();
-    if (opcoes.join(" | ") !== "Impressão em papel | Corte do calçado | Estamparia | Impressão DTF | Corte do DTF") throw new Error(`Trabalhos offered: ${opcoes.join(" | ")}`);
+    if (opcoes.join(" | ") !== "Impressão em papel | Corte do calçado | Estamparia | Impressão DTF | Corte do DTF | Calandra | Dublagem") throw new Error(`Trabalhos offered: ${opcoes.join(" | ")}`);
     await page.locator('a:has-text("Pular este passo")').click();
     await page.waitForURL("**/assistente/materiais");
   });
