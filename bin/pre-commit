@@ -1,0 +1,16 @@
+#!/usr/bin/env ruby
+# The checks to pass before every push (AGENTS.md), quiet unless they fail.
+#
+#   bin/pre-commit
+require_relative "../lib/comando_externo"
+require_relative "../lib/verificacoes"
+
+Dir.chdir(File.expand_path("..", __dir__))
+$stdout.sync = true
+passos = [
+  [ "rspec", "bin/testar" ],
+  [ "rubocop", "bin/rubocop", "--format", "quiet" ],
+  [ "brakeman", "bin/brakeman", "--no-pager", "--quiet" ],
+  [ "check-residues", "bin/check-residues" ]
+]
+exit(Verificacoes.new(passos).rodar ? 0 : 1)

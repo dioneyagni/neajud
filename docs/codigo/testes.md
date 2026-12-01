@@ -54,6 +54,10 @@ The full detail behind `AGENTS.md`'s Tests, Commands and Workflow rules: read it
 
 ```bash
 bin/rspec                     # unit + request tests (RSpec)
+bin/testar [files]            # the same, printing only totals and failures
+bin/pre-commit                # the four Pre-commit checks, one line each
+bin/ci-status <pr>            # a PR's checks and why each failed one failed (--esperar waits)
+bin/merge-pr <pr…>            # only after the human's "merge": green PRs in order, main synced, branches deleted
 bin/rubocop                   # lint (rubocop-rails-omakase)
 bin/brakeman --no-pager       # security scan (must stay at 0 warnings)
 bin/check-residues            # guard: debug statements, tmp/debug_*, Debug* records, orphan stamps, e2e/ leftovers
@@ -76,6 +80,18 @@ into its patterns — otherwise it just runs everything.
 
 **Pre-commit** (the one command to run before every push; CI runs the same checks):
 `bin/rspec && bin/rubocop && bin/brakeman --no-pager && bin/check-residues`
+— or `bin/pre-commit`, which runs the four (all of them, even after a failure)
+and shows output only for what failed.
+
+`bin/ci-status` marks a network failure (such as `apt-get` unable to fetch)
+with the `gh run rerun` that retries it. `bin/merge-pr` refuses a PR that is
+not open, is a draft, doesn't target `main`, conflicts, or lacks a green run of
+any job in `.github/workflows/ci.yml`; it stops at the first refusal, keeps a
+branch another open PR is based on and deletes local ones only with `git branch
+-d`.
+
+Locally the E2E prints only failures and each spec's `Results:` line;
+`E2E_VERBOSE=1` (or `--headed`, or CI) shows the `PASS` lines too.
 
 `bin/check-residues` exits 1 when any of these leaked into the repo:
 

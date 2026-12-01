@@ -85,8 +85,9 @@ bash bin/e2e --alterados      # E2E the branch needs (--area <name>, --headed)
 bin/dev-backup [label]        # snapshot dev data before anything risky
 ```
 
-**Pre-commit** (before every push):
-`bin/rspec && bin/rubocop && bin/brakeman --no-pager && bin/check-residues`
+**Pre-commit** (before every push): `bin/pre-commit` (rspec, rubocop, brakeman,
+check-residues). Prefer `bin/testar` to `bin/rspec`, `bin/ci-status <pr>` to
+reading CI logs, and `bin/merge-pr <pr…>` only after the human says "merge".
 
 ## Workflow
 
