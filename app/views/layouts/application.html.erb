@@ -39,13 +39,15 @@
         <% if pode?(:clientes, :ver) %>
           <%= link_to "Clients", clients_path, class: "header-nav-link" %>
         <% end %>
-        <% if pode?(:catalogo, :ver) %>
+        <%# Primeiros passos 2/6b: what the factory doesn't produce leaves the menu. %>
+        <% producao = OQueProduzimos.atual %>
+        <% if pode?(:catalogo, :ver) && producao.produz?("calcado") %>
           <%= link_to "Modelos", modelos_path, class: "header-nav-link" %>
           <%= link_to "Pecas", pecas_path, class: "header-nav-link" %>
           <%= link_to "Moldes", moldes_path, class: "header-nav-link" if aberto_ao_cliente?(:moldes) %>
         <% end %>
         <%# Etapa 2.5b: every cor lisa. %>
-        <%= link_to "Cores", cores_path, class: "header-nav-link" if pode?(:artes, :ver) %>
+        <%= link_to "Cores", cores_path, class: "header-nav-link" if pode?(:artes, :ver) && producao.produz?("cor_lisa") %>
         <% if pode?(:estoque, :ver) && aberto_ao_cliente?(:estoque) %>
           <%= link_to "Materials", materiais_path, class: "header-nav-link" %>
           <%= link_to "Movements", movimentos_path, class: "header-nav-link" %>

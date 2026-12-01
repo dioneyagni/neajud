@@ -47,16 +47,18 @@ class RitmosProducaoController < ApplicationController
 
   Linha = Struct.new(:tipo, :etapa, :ritmo, :medida, keyword_init: true)
 
-  # One row per type × stage of config/etapas_producao.yml, saved or not,
-  # each with its machines.
+  # One row per type × stage of config/etapas_producao.yml that the factory
+  # produces (2/6b: a hidden row is not saved either), saved or not, each
+  # with its machines.
   def linhas_do_ritmo
     ritmos = RitmoProducao.da_fabrica(visiveis(RitmoProducao).to_a, trabalhos: visiveis(TrabalhoDaMaquina).ativos)
     medido = RitmoMedido.new(calendario_de_producao, ritmos: ritmos.values)
     medidas = medido.call
     # Máquinas 4/5b: a stage with machines sums theirs.
     @uso_das_maquinas = UsoDasMaquinas.new(ritmos, medido)
+    producao = OQueProduzimos.atual
     EtapasProducao.todas.flat_map do |tipo, etapas|
-      etapas.map { |etapa| Linha.new(tipo: tipo, etapa: etapa, ritmo: ritmos.fetch([ tipo, etapa.chave ]), medida: medidas[[ tipo, etapa.chave ]]) }
+      etapas.select { |etapa| producao.etapa?(tipo, etapa.chave) }.map { |etapa| Linha.new(tipo: tipo, etapa: etapa, ritmo: ritmos.fetch([ tipo, etapa.chave ]), medida: medidas[[ tipo, etapa.chave ]]) }
     end
   end
 end

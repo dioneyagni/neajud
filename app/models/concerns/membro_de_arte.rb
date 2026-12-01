@@ -89,7 +89,7 @@ module MembroDeArte
   def separar_da_arte!
     raise ArgumentError, "#{filename.inspect} is the only file of its arte; expected an arte with two or more files" unless irmaos.ativos.exists?
 
-    update!(arte: Arte.create!(tipo: arte.tipo, no_catalogo: arte.no_catalogo))
+    update!(arte: Arte.create!(tipo: arte.tipo, no_catalogo: arte.no_catalogo, separada: true))
   end
 
   private
@@ -106,6 +106,6 @@ module MembroDeArte
   end
 
   def criar_arte
-    self.arte ||= Arte.new unless corte?
+    self.arte ||= Arte.novo_do_tipo(OQueProduzimos.atual.primeiro_tipo_de_arte) unless corte?
   end
 end

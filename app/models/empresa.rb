@@ -37,6 +37,8 @@ class Empresa < ApplicationRecord
   validate :filme_dtf_padrao_e_filme
   validate :visibilidade_cliente_valida
   validate :unica_por_instancia, on: :create
+  # Primeiros passos 2/6b (Q1a): here, so the wizard and the Parameters both obey.
+  validate :tipo_desligado_sem_nada_aberto, if: :will_save_change_to_tipos_produzidos?
 
   # Usage: Empresa.atual&.nome
   def self.atual
@@ -91,6 +93,16 @@ class Empresa < ApplicationRecord
 
     lista = maiores.includes(:camadas).map { |construcao| "#{construcao.nome} (#{construcao.camadas.size})" }
     errors.add(:base, "o máximo de camadas não baixa para #{maximo_de_camadas}: #{lista.to_sentence(two_words_connector: " e ", last_word_connector: " e ")} #{lista.one? ? "tem" : "têm"} mais; mande para a lixeira ou deixe o máximo maior")
+  end
+
+  def tipo_desligado_sem_nada_aberto
+    return errors.add(:tipos_produzidos, "Marque pelo menos uma coisa que vocês produzem") if tipos_produzidos == []
+    return if tipos_produzidos.nil?
+
+    (OQueProduzimos.new(tipos_produzidos_in_database).chaves - tipos_produzidos).each do |chave|
+      motivo = EmAbertoDoTipo.motivo(chave) or next
+      errors.add(:tipos_produzidos, "Não dá para desligar #{ConteudoDoAssistente.tipos.fetch(chave).nome}: #{motivo}. Entregue ou mande para a Lixeira antes.")
+    end
   end
 
   def papel_padrao_e_papel

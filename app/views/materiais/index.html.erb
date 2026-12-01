@@ -6,7 +6,7 @@
   </span>
   <%= link_to "Grupos", grupo_materiais_path, class: "btn btn-secondary materiais-grupos-link", style: "margin-left:auto; margin-right:0.5rem;" %>
   <%# Dublagem 3/5: the team's only, as the rede (the ligantes are the factory's). %>
-  <% unless cliente_final? %>
+  <% if !cliente_final? && OQueProduzimos.atual.produz?("dublagem") %>
     <%= link_to "Construções", construcoes_path, class: "btn btn-secondary materiais-construcoes-link", style: "margin-right:0.5rem;" %>
     <%# Dublagem 5a: the ordens de dublagem. %>
     <%= link_to "Dublagens", dublagens_path, class: "btn btn-secondary materiais-dublagens-link", style: "margin-right:0.5rem;" %>

@@ -27,6 +27,8 @@ Rails.application.routes.draw do
       member { patch :voltou }
     end
     resource :ritmos, only: %i[edit update], controller: "ritmos_producao"
+    # Primeiros passos 2/6b: "O que produzimos", a switch per kind.
+    resource :producao, only: :update, controller: "tipos_produzidos"
     # Máquinas 1/5 (decided 20/11/2026): the machines and what each one does.
     resources :maquinas, only: %i[index new create edit update destroy], param: :uuid
   end

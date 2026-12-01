@@ -20,6 +20,9 @@ class ItemPedido < ApplicationRecord
   validate :metros_com_uma_casa
   validates :largura_mm, numericality: { only_integer: true, greater_than: 0, less_than: 10_000 }, allow_nil: true
   recusa_excluido :pedido, :arquivo
+  # Primeiros passos 2/6b: nothing new of a kind the factory doesn't produce.
+  validate :arte_que_produzimos, on: :create
+  validate :dublagem_que_produzimos, if: -> { will_save_change_to_construcao_id? && construcao_id }
   has_many :grades, class_name: "ItemPedidoGrade", dependent: :destroy
   has_many :item_pedido_pecas, -> { order(:position) }, dependent: :destroy
 
@@ -80,6 +83,16 @@ class ItemPedido < ApplicationRecord
   end
 
   private
+
+  def arte_que_produzimos
+    return if arte.nil? || OQueProduzimos.atual.produz?(arte.tipo)
+
+    errors.add(:base, "#{arte.titulo}: #{arte.rotulo_do_tipo} is turned off in Parâmetros › O que produzimos")
+  end
+
+  def dublagem_que_produzimos
+    errors.add(:construcao, "can't be chosen: Dublagem is turned off in Parâmetros › O que produzimos") unless OQueProduzimos.atual.produz?("dublagem")
+  end
 
   # Checked on what was typed: the column's scale would round 12,55 to 12,6
   # silently. Not a number is numericality's.

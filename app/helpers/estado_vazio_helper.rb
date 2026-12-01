@@ -15,6 +15,8 @@ module EstadoVazioHelper
 
     parte = MapaDoSistema.parte(id)
     faltas = cliente_final? ? [] : MapaDoSistema.falta(id, visiveis: method(:visiveis))
+    # 2/6b: without calçado nothing asks for a molde.
+    faltas = faltas.reject { |falta| falta.contagem.id == "moldes" } unless OQueProduzimos.atual.produz?("calcado")
     render "shared/estado_vazio", parte: parte, tamanho: tamanho, faltas: faltas, primeira: faltas.find { |falta| !falta.ok }
   end
 

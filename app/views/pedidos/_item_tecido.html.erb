@@ -44,7 +44,8 @@
         </select>
       </label>
       <%# Dublagem 4/5: the construção whose superfície is this fabric. %>
-      <% if item.materia_prima %>
+      <%# 2/6b: without dublagem, only an item that already has one shows it. %>
+      <% if item.materia_prima && (item.construcao || OQueProduzimos.atual.produz?("dublagem")) %>
         <label class="pedido-tecido-campo">Construção
           <select name="construcao_uuid" class="pedido-tecido-construcao" data-action="change->auto-submit#submit">
             <option value="">— sem dublagem —</option>

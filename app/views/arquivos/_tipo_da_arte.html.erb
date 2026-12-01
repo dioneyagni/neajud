@@ -13,7 +13,7 @@
     <%= form_with url: arquivo_tipo_da_arte_path(arquivo), method: :patch, class: "tipo-da-arte-form" do %>
       <label for="tipo-da-arte-select">Change kind</label>
       <select name="tipo" id="tipo-da-arte-select">
-        <% TipoDaArte::ROTULOS.each do |tipo, rotulo| %>
+        <% OQueProduzimos.atual.tipos_de_arte(mais: arte.tipo).each do |tipo, rotulo| %>
           <option value="<%= tipo %>" <%= "selected" if arte.tipo == tipo %>><%= rotulo %></option>
         <% end %>
       </select>

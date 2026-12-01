@@ -19,7 +19,8 @@
       <table class="clients-table maquinas-por-trabalho">
         <thead><tr><th>Trabalho</th><th>Máquinas</th><th class="maquinas-num">Ritmo informado</th></tr></thead>
         <tbody>
-          <% TrabalhosDeMaquina.todos.each do |trabalho| %>
+          <% produzidos = OQueProduzimos.atual.trabalhos %>
+          <% TrabalhosDeMaquina.todos.select { |t| produzidos.include?(t.chave) }.each do |trabalho| %>
             <% nomes = @maquinas.select { |maquina| maquina.trabalho_de(trabalho.chave) }.map(&:nome) %>
             <tr data-trabalho="<%= trabalho.chave %>">
               <td><%= trabalho.nome %><% if trabalho.detalhe && !trabalho.corte_por_parametros? %> <small>· <%= trabalho.detalhe %></small><% end %></td>

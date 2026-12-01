@@ -1,0 +1,30 @@
+<%# Primeiros passos 2/6b (canvas "Primeiros passos", 12): a switch per kind. %>
+<% producao = OQueProduzimos.new(empresa.tipos_produzidos) %>
+<% recusada = flash[:producao_recusada] %>
+<section class="producao" id="o-que-produzimos">
+  <div class="producao-topo">
+    <h3>O que produzimos</h3>
+    <%# 2/6a: redo the wizard — it only adds. %>
+    <%= link_to "Refazer o assistente", passo_do_assistente_path(PassosDoAssistente.primeiro.chave), class: "btn btn-secondary btn-sm", data: { refazer_assistente: true } %>
+  </div>
+  <p class="producao-nota">Um tipo desligado some dos menus, dos tipos de pedido e dos Parâmetros. Nada é apagado: ligar de novo traz tudo de volta.</p>
+  <ul class="producao-tipos">
+    <% ConteudoDoAssistente.tipos.each do |chave, tipo| %>
+      <% ligado = producao.produz?(chave) %>
+      <li data-tipo="<%= chave %>">
+        <%= form_with url: parametros_producao_path, method: :patch, data: { controller: "auto-submit" } do %>
+          <input type="hidden" name="tipo" value="<%= chave %>">
+          <input type="hidden" name="ligado" value="0">
+          <label><input type="checkbox" role="switch" name="ligado" value="1" <%= "checked" if ligado %> data-action="change->auto-submit#submit"> <%= tipo.nome %></label>
+        <% end %>
+        <% if recusada && recusada["tipo"] == chave %>
+          <span class="producao-recusa" role="alert"><%= recusada["motivo"] %></span>
+        <% else %>
+          <% abertos = ligado ? EmAbertoDoTipo.pedidos(chave, escopo: visiveis(Pedido)).count : nil %>
+          <span class="producao-situacao"><%= abertos ? pluralize(abertos, "pedido aberto", plural: "pedidos abertos") : "desligado" %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <p class="producao-nota">Refazer o assistente não apaga nada: ele abre com o que já existe marcado (os tipos, as funções, os turnos, as máquinas, os materiais) e só acrescenta o que você marcar a mais.</p>
+</section>

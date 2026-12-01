@@ -67,7 +67,8 @@
     <label>Tipo
       <select data-painel-target="tipo" data-action="painel#filtrar">
         <option value="">Todos</option>
-        <% Pedido::ROTULOS_DOS_TIPOS.each do |tipo, rotulo| %><option value="<%= tipo %>"><%= rotulo %></option><% end %>
+        <%# 2/6b: the kinds produced, and any a pedido shown still has. %>
+        <% Pedido::ROTULOS_DOS_TIPOS.slice(*(OQueProduzimos.atual.tipos_de_pedido | @painel.linhas.map { |l| l.pedido.tipo })).each do |tipo, rotulo| %><option value="<%= tipo %>"><%= rotulo %></option><% end %>
       </select>
     </label>
     <label>Cliente
