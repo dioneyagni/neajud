@@ -231,6 +231,11 @@ areas:
       - "app/assets/stylesheets/exemplo.css"
       - "app/{controllers/exemplo_controller,models/exemplo_da_empresa,models/visibilidade}.rb"
       - "app/views/layouts/_banner_exemplo.html.erb"
+      # 4/6a: the sample data of a DTF factory.
+      - "app/services/{criar_exemplo,exemplo_dtf,amostras_do_exemplo,confirmar_pedido_sem_corte}.rb"
+      - "app/jobs/criar_exemplo_job.rb"
+      - "app/views/parametros_empresa/_dados_de_exemplo.html.erb"
+      - "config/exemplo/*"
   # Painel 2/4a (05/11/2026): the turnos, the calendar and the rhythm;
   # Máquinas 3/5a the stops of machines (maquinas.spec.js saves one).
   calendario:

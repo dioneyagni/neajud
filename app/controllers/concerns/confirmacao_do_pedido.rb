@@ -52,23 +52,9 @@ module ConfirmacaoDoPedido
   end
 
   # A DTF or tecido pedido is its client's whatever its artes' owners (Etapa
-  # 2.6b1 D4, 2.7a): never split. A DTF's fit and prices are written (2.6c),
-  # so a later version, film or price change never moves what was confirmed;
-  # a tecido's prices too (2.7b).
+  # 2.6b1 D4, 2.7a): never split — see ConfirmarPedidoSemCorte.
   def confirmar_sem_corte
-    Pedido.transaction do
-      if @pedido.dtf?
-        EncaixeDoPedidoDtf.gravar!(@pedido)
-        # Etapa 2.6c: the prices too, read on the fit just written.
-        ValoresDoPedidoDtf.gravar!(@pedido.reload)
-      end
-      # Etapa 2.7b: each tecido item's starting and charged prices.
-      ValoresDoPedidoTecido.gravar!(@pedido) if @pedido.tecido?
-      @pedido.gravar_dono_do_tecido!
-      @pedido.update!(status: "confirmado")
-    end
-    # Etapa 2.6b2: the files the fit turned, for the RIP.
-    LinhasDeProducao.call(@pedido, EtapasProducao.etapa("dtf", "impressao")).each { |linha| ArquivoDtfParaRip.new(linha).preparar! } if @pedido.dtf?
+    ConfirmarPedidoSemCorte.call(@pedido)
     confirmado([ @pedido ], "Pedido confirmed.")
   end
 

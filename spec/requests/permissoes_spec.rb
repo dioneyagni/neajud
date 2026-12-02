@@ -424,7 +424,7 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
         # Primeiros passos 2/6b: what the factory produces.
         -> { patch parametros_producao_path, params: { tipo: "dtf", ligado: "0" } },
         # Primeiros passos 3/6: only the dono erases the sample data.
-        -> { delete exemplo_path },
+        -> { delete exemplo_path }, -> { post exemplo_path },
         # Primeiros passos 2/6a (Q2a): the wizard is the dono's.
         -> { get assistente_path }, -> { get passo_do_assistente_path("produz") },
         -> { patch passo_do_assistente_path("produz"), params: { assistente: { tipos: %w[dtf] } } }, -> { post assistente_depois_path }

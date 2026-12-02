@@ -10,7 +10,9 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 | **2/6a** | O assistente inicial: os passos, o que cada um grava, o aviso no Painel (abaixo) |
 | **2/6b** | Esconder o que a fábrica não produz; "O que produzimos" em Parâmetros › Empresa (abaixo) |
 | **3/6** | A marca de exemplo: `Visibilidade`, mostrar/ocultar por pessoa, banner, "Apagar o exemplo" |
-| 4/6 | O exemplo por tipo marcado: clientes, artes com arquivos de amostra, pedidos em vários estados |
+| **4/6a** | O exemplo do DTF e o serviço `CriarExemplo` (abaixo) |
+| 4/6b | O exemplo do tecido (corrida e cor lisa) |
+| 4/6c | O exemplo do calçado (molde e corte de amostra) e da dublagem |
 | 5/6 | A tela de boas-vindas com o play: balões que digitam e salvam o exemplo, e os atalhos |
 | 6/6 | Os tours curtos por página na primeira visita, e o "?" para refazer |
 
@@ -150,3 +152,28 @@ Só o mecanismo: os dados de exemplo em si vêm na 4/6.
   linha de exemplo chegar ao vivo até recarregar.
 - Migração `AdicionaMarcaDeExemplo` (backup `20261202-090155-antes-marca-exemplo`,
   rollback testado).
+
+## O exemplo do DTF (4/6a)
+
+Decidido em 02/12/2026: criado por botão, enxuto, uma imagem de amostra por
+enquanto, e a 4/6 em três PRs por tipo.
+
+- **Botão:** Parâmetros › Empresa › "Dados de exemplo" (`POST /exemplo`, só o
+  dono) enfileira `CriarExemploJob`; os arquivos são processados no job, nunca
+  na requisição. Enquanto houver exemplo ativo o botão some e o banner assume.
+  O 5/6 (o play) chama o mesmo serviço.
+- **`CriarExemplo`:** só cria se não houver exemplo ativo (`:ja_existe`). Faz o
+  cliente ("Cliente de exemplo", com sufixo se o nome já existir na Lixeira) e,
+  para cada tipo que a fábrica produz (`OQueProduzimos`), chama o construtor
+  do tipo (`CONSTRUTORES`). Tipo sem construtor ainda é pulado.
+- **`ExemploDtf`:** uma etiqueta em dois tamanhos (P 40 mm e M 60 mm, pelo
+  upload e processamento reais) e quatro pedidos de rolo: rascunho,
+  confirmado, em produção (baixa da Impressão) e entregue. Passa pelos
+  serviços do app (`ConfirmarPedidoSemCorte`, extraído do controller,
+  `RegistrarBaixaService`, `EntregarPedidoService`), então é tão válido quanto
+  o feito por uma pessoa. O cliente ganha preço por metro/corte.
+- **Imagens:** todo `.tif` em `config/exemplo/` (o formato que uma arte aceita);
+  `AmostrasDoExemplo` reduz cada uma ao tamanho pedido a 300 dpi. Para ter
+  mais variedade, é só soltar outros `.tif` lá.
+- **Limite conhecido:** a página não atualiza sozinha ao fim do job; o banner
+  aparece ao recarregar.
