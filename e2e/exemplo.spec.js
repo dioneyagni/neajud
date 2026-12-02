@@ -10,7 +10,7 @@ runSpec("Exemplo E2E Tests", async ({ page, test }) => {
   const NOME = `Cliente de exemplo ${Date.now()}`;
   const banner = page.locator("#banner-exemplo");
   const abrir = async () => { await page.goto(`${BASE_URL}/clients`); await page.locator("h1, h2").first().waitFor(); };
-  // The DTF's and the tecido's delivered pedido: the wizard marked every kind.
+  // The DTF's, the tecido's and the calçado's delivered pedido: the wizard marked every kind.
   const entreguesDoExemplo = async () => ((await (await page.request.get(`${BASE_URL}/pedidos?status=entregue`)).text()).match(/<td>\s*Cliente de exemplo\s*<\/td>/g) || []).length;
   const lista = async () => (await page.locator("main").innerText());
 
@@ -38,15 +38,15 @@ runSpec("Exemplo E2E Tests", async ({ page, test }) => {
     if ((await lista()).includes(NOME)) throw new Error("The erased sample is still listed");
   });
 
-  await test("The dono creates the sample from Parâmetros: a DTF and a tecido pedido per stage, then erases it", async () => {
+  await test("The dono creates the sample from Parâmetros: a DTF, a tecido and a calçado pedido per stage, then erases it", async () => {
     await page.goto(`${BASE_URL}/parametros/edit`);
     await page.getByRole("button", { name: "Criar o exemplo" }).click();
     await page.getByText("Criando o exemplo").waitFor();
     // The job processes the sample files and ends with the delivered pedido, on the list's table: that is the
     // proof (the client alone shows earlier, in the pickers). Polled with a deadline, not slept on.
     const prazo = Date.now() + 120000;
-    while ((await entreguesDoExemplo()) < 2) {
-      if (Date.now() > prazo) throw new Error("The sample's delivered pedidos (DTF and tecido) never showed on the list");
+    while ((await entreguesDoExemplo()) < 3) {
+      if (Date.now() > prazo) throw new Error("The sample's delivered pedidos (DTF, tecido and calçado) never showed on the list");
       await new Promise((resolve) => setTimeout(resolve, 2000));
     }
     await page.goto(`${BASE_URL}/pedidos`);

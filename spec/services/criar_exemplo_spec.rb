@@ -54,3 +54,17 @@ RSpec.describe CriarExemplo, "tecido" do
     expect(ItemPedido.where(pedido: Pedido.where(exemplo: true)).minimum(:metros)).to eq(10)
   end
 end
+
+RSpec.describe CriarExemplo, "calçado" do
+  before do
+    Empresa.atual || create(:empresa)
+    create(:modelo)
+  end
+
+  it "creates a molde with two cortes, one arte per part and a calçado pedido per stage" do
+    described_class.call(autoria: { changed_by: "127.0.0.1", user: nil }, produzimos: OQueProduzimos.new(%w[calcado]))
+    expect(Molde.where(exemplo: true).count).to eq(1)
+    expect(Arquivo.where(exemplo: true, category: "corte").pluck(:organized)).to eq([ true, true ])
+    expect(Pedido.where(exemplo: true).order(:id).pluck(:status)).to eq(%w[rascunho confirmado em_producao entregue])
+  end
+end

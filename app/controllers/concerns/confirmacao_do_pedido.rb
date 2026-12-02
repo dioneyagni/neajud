@@ -25,15 +25,15 @@ module ConfirmacaoDoPedido
   private
 
   def confirmar_calcado
-    @pedido.gravar_precos!
-    @pedido.gravar_dono_do_tecido!
     items_by_client = @pedido.itens_pedido.includes(:arquivo).group_by { |i| i.arquivo.client_id }
 
     if items_by_client.size == 1
-      @pedido.update!(status: "confirmado", client_id: items_by_client.keys.first)
+      ConfirmarPedidoCalcado.call(@pedido, client_id: items_by_client.keys.first)
       return confirmado([ @pedido ], "Pedido confirmed.")
     end
 
+    @pedido.gravar_precos!
+    @pedido.gravar_dono_do_tecido!
     novos = items_by_client.map { |client_id, itens| pedido_do_cliente(client_id, itens) }
     @pedido.update!(status: "cancelado")
     confirmado(novos, "Pedido confirmed! #{novos.size} order(s) created.")

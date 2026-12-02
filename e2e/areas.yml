@@ -231,8 +231,8 @@ areas:
       - "app/assets/stylesheets/exemplo.css"
       - "app/{controllers/exemplo_controller,models/exemplo_da_empresa,models/visibilidade}.rb"
       - "app/views/layouts/_banner_exemplo.html.erb"
-      # 4/6a, 4/6b: the sample data of a DTF and a tecido factory.
-      - "app/services/{criar_exemplo,exemplo_dtf,exemplo_tecido,amostras_do_exemplo,confirmar_pedido_sem_corte}.rb"
+      # 4/6a-c: the sample data of a DTF, a tecido and a calçado factory.
+      - "app/services/{criar_exemplo,exemplo_dtf,exemplo_tecido,exemplo_calcado,amostras_do_exemplo,confirmar_pedido_sem_corte,confirmar_pedido_calcado}.rb"
       - "app/jobs/criar_exemplo_job.rb"
       - "app/views/parametros_empresa/_dados_de_exemplo.html.erb"
       - "config/exemplo/*"
