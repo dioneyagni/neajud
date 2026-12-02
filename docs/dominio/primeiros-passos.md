@@ -8,7 +8,7 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 |---|---|
 | **1/6** | `config/mapa.yml` e as telas vazias (esta página) |
 | **2/6a** | O assistente inicial: os passos, o que cada um grava, o aviso no Painel (abaixo) |
-| 2/6b | Esconder o que a fábrica não produz; "O que produzimos" em Parâmetros › Empresa |
+| **2/6b** | Esconder o que a fábrica não produz; "O que produzimos" em Parâmetros › Empresa (abaixo) |
 | 3/6 | A marca de exemplo: `Visibilidade`, mostrar/ocultar por pessoa, banner, "Apagar o exemplo" |
 | 4/6 | O exemplo por tipo marcado: clientes, artes com arquivos de amostra, pedidos em vários estados |
 | 5/6 | A tela de boas-vindas com o play: balões que digitam e salvam o exemplo, e os atalhos |
@@ -99,3 +99,31 @@ pranchetas 7–13). Aparece logo depois do primeiro acesso (`ConfiguracaoControl
   M", com "Continuar de onde parei", até concluir (`assistente_concluido_em`).
 - **Refazer** em Parâmetros › Empresa: o que já existe aparece como feito
   (turnos, máquinas, materiais) e só o que for marcado a mais entra.
+
+## O que produzimos (2/6b)
+
+Decidido em 20/11 (Q1a), desenhado no canvas "Primeiros passos", prancheta 12.
+`OQueProduzimos` (`.atual`) lê `empresa.tipos_produzidos`; **sem resposta
+(nil) vale tudo**, como antes do assistente. Cada tipo ligado/desligado em
+Parâmetros › Empresa › "O que produzimos" (`TiposProduzidosController`, uma
+chave por tipo que salva ao virar).
+
+- **Some** o que é do tipo desligado: no menu, Modelos/Peças/Moldes (calçado)
+  e Cores (cor lisa); em Materiais, Construções, Dublagens e a Rede (sem
+  dublagem); "Pedidos de tecido" (sem corrida e cor lisa); o tipo de arte no
+  upload, na galeria, na página da arte e na conferência; a busca do pedido
+  (molde, DTF, tecido) e a Construção do item; o botão "Pedido" do cartão; o
+  filtro de tipo do Painel; os Parâmetros do DTF, do tecido, da dublagem, o
+  papel e o custo por par; os preços do cliente; as linhas de Ritmos e os
+  trabalhos de Máquinas; o "molde" do "o que vem antes" dos Pedidos vazios.
+  Ritmos escondidos também não são salvos (a linha não vem no formulário).
+- **Nada é apagado**: o que já existe do tipo continua nas listas e nas
+  páginas; um tipo que o registro já tem continua na lista dele (a arte
+  mantém o seu tipo; a máquina, o seu trabalho). Ligar de novo traz tudo.
+- **Recusa**: `Empresa` não deixa tirar um tipo com pedido aberto (não
+  entregue; rascunho vazio não conta; dublagem: itens com construção e
+  ordens geradas) — vale para os Parâmetros **e** para o assistente
+  (`EmAbertoDoTipo.motivo`). A mensagem diz quais (#uuid) e manda entregar ou
+  mandar para a Lixeira (não há "cancelar" ainda). Nem o último tipo sai.
+- **Novo registro**: `Arte` e `ItemPedido` recusam um tipo desligado; o
+  arquivo enviado sem tipo vira o primeiro produzido.

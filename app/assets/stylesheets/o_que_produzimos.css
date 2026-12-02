@@ -1,0 +1,12 @@
+/* Primeiros passos 2/6b (canvas "Primeiros passos", 12). */
+.producao { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 18px 20px; margin-bottom: 1.5rem; max-width: 1000px; }
+.producao-topo { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.producao-topo h3 { margin: 0; }
+.producao-nota { margin: 10px 0; color: var(--text-muted); font-size: 0.875rem; }
+.producao-tipos { list-style: none; margin: 0; padding: 0; }
+.producao-tipos li { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0; border-top: 1px solid #f1f3f4; }
+.producao-tipos form { flex: 1 1 260px; }
+.producao-tipos label { display: flex; gap: 10px; align-items: center; }
+.producao-tipos input[type="checkbox"] { width: 20px; height: 20px; margin: 0; }
+.producao-situacao { font-size: 0.8125rem; color: var(--text-muted); }
+.producao-recusa { font-size: 0.8125rem; color: #a50e0e; background: #fce8e6; border-radius: 6px; padding: 3px 10px; }

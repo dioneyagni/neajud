@@ -5,13 +5,16 @@
   <%= link_to "Turnos e calendário", parametros_turnos_path, class: "btn btn-secondary" %>
   <%= link_to "Production rhythm", edit_parametros_ritmos_path, class: "btn btn-secondary" %>
   <%= link_to "Máquinas", parametros_maquinas_path, class: "btn btn-secondary" %>
-  <%# Primeiros passos 2/6a: redo the wizard — it only adds. %>
-  <%= link_to "Refazer o assistente", passo_do_assistente_path(PassosDoAssistente.primeiro.chave), class: "btn btn-secondary", data: { refazer_assistente: true } %>
 </nav>
+<%= render "o_que_produzimos", empresa: @empresa %>
 <p class="funcoes-intro">Used to check each baixa: the expected metragem comes from the files themselves
   (the arte's size on the paper, the DXF's fit on the fabric).</p>
 
 <%= form_with model: @empresa, url: parametros_path, method: :patch, class: "client-form parametros-form" do |form| %>
+  <%# Primeiros passos 2/6b: only the parameters of what the factory produces
+      are shown (and sent: a hidden one keeps its value). %>
+  <% producao = OQueProduzimos.atual %>
+  <% if producao.produz?("calcado") || producao.tecido? %>
   <%# Etapa 2.3: the paper is a material; its width gives the artes' meters per piece. %>
   <% papeis = visiveis(MateriaPrima).papeis.includes(:grupo_material, :cor_material).order(:largura) %>
   <div class="client-field">
@@ -29,6 +32,7 @@
     <%= form.number_field :largura_papel_mm, min: 1, step: 1, required: true %>
     <small>Only used while no default paper is chosen, e.g. 1600 for 1,60 m.</small>
   </div>
+  <% end %>
   <div class="client-field">
     <%= form.label :tolerancia_abaixo_pct, "Warn below the expected by more than (%)" %>
     <%= form.number_field :tolerancia_abaixo_pct, min: 0, max: 100, step: 1, required: true %>
@@ -37,6 +41,7 @@
     <%= form.label :tolerancia_acima_pct, "Warn above the expected by more than (%)" %>
     <%= form.number_field :tolerancia_acima_pct, min: 0, max: 1000, step: 1, required: true %>
   </div>
+  <% if producao.produz?("calcado") %>
   <%# Etapa 2.4: what a pair costs — the meters printed and the pieces cut. %>
   <div class="client-field">
     <label for="empresa_custo_impressao_metro">Printing cost per meter (R$)</label>
@@ -49,6 +54,8 @@
     <input type="text" inputmode="decimal" name="empresa[custo_corte_peca]" id="empresa_custo_corte_peca"
            value="<%= @empresa.custo_corte_peca && number_with_precision(@empresa.custo_corte_peca, precision: 4, separator: ",", strip_insignificant_zeros: true) %>">
   </div>
+  <% end %>
+  <% if producao.produz?("dtf") %>
   <%# Etapa 2.6a (decided 13/10/2026): the DTF film was just a width; since
       2.3d1 it is a material too, whose width replaces the typed one. %>
   <% filmes = visiveis(MateriaPrima).filmes_dtf.includes(:grupo_material, :cor_material).order(:largura) %>
@@ -107,6 +114,8 @@
       <small>The units printed beyond the ordered ones. A client or a pedido may say otherwise.</small>
     </div>
   </fieldset>
+  <% end %>
+  <% if producao.tecido? %>
   <%# Etapa 2.7b: the tecido's print per meter (the same for a corrida and a
       cor lisa, any width; a client may have his own) and the minimum per item. %>
   <fieldset class="parametros-tecido" id="parametros-tecido">
@@ -124,6 +133,8 @@
       <small>Below it an item waits for someone with "aprovar abaixo do mínimo". Blank = no minimum.</small>
     </div>
   </fieldset>
+  <% end %>
+  <% if producao.produz?("dublagem") %>
   <%# Dublagem 3/5 (D7): a construção's suggested price adds it per ligação. %>
   <fieldset class="parametros-dublagem" id="parametros-dublagem">
     <legend>Dublagem</legend>
@@ -140,5 +151,6 @@
       <small>2 ou mais. Não baixa enquanto uma construção ativa tiver mais camadas.</small>
     </div>
   </fieldset>
+  <% end %>
   <%= form.submit "Save", class: "btn btn-primary" %>
 <% end %>

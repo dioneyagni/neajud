@@ -7,11 +7,12 @@ class AgrupamentosUploadController < ApplicationController
   # Usage: POST /arquivos/agrupamento (arquivos: [{ nome:, bytes: }], tipo: "dtf") → JSON
   def create
     arquivos = Array(params[:arquivos]).map { |a| { nome: a[:nome].to_s, bytes: a[:bytes].to_i } }
-    tipo = TipoDaArte::TIPOS.include?(params[:tipo]) ? params[:tipo] : "calcado"
+    produzidos = OQueProduzimos.atual.tipos_de_arte
+    tipo = produzidos.key?(params[:tipo]) ? params[:tipo] : OQueProduzimos.atual.primeiro_tipo_de_arte
     resultado = AgrupamentoDoUpload.call(arquivos, pecas: visiveis(Peca).ativos.to_a, candidatas: visiveis(Arquivo), tipo: tipo)
     # tipos: each group's kind of work in the conference (Etapa 2.5a).
     render json: { conferir: resultado[:conferir], pecas: pecas_json, grupos: resultado[:grupos].map { |g| grupo_json(g) },
-                   tipos: TipoDaArte::ROTULOS.map { |tipo, rotulo| tipo_na_conferencia(tipo, rotulo) } }
+                   tipos: produzidos.map { |chave, rotulo| tipo_na_conferencia(chave, rotulo) } }
   end
 
   private

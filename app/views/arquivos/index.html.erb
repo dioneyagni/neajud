@@ -30,7 +30,7 @@
         group's in the conference); a DXF is always a corte. %>
     <label class="upload-tipo">Kind of work
       <select data-upload-target="tipo" data-action="change->upload#mudarTipo">
-        <% TipoDaArte::ROTULOS.each do |tipo, rotulo| %>
+        <% OQueProduzimos.atual.tipos_de_arte.each do |tipo, rotulo| %>
           <option value="<%= tipo %>"><%= rotulo %></option>
         <% end %>
       </select>
@@ -48,7 +48,7 @@
   <%# Etapa 2.5a: by kind of work. %>
   <nav class="galeria-tipos" aria-label="Kind of work">
     <%= link_to "All", arquivos_path(view: @view), "aria-current": (@tipo.nil? ? "page" : nil) %>
-    <% TipoDaArte::ROTULOS.each do |tipo, rotulo| %>
+    <% OQueProduzimos.atual.tipos_de_arte(mais: @tipo).each do |tipo, rotulo| %>
       <%= link_to rotulo, arquivos_path(view: @view, tipo: tipo), "aria-current": (@tipo == tipo ? "page" : nil), data: { tipo: tipo } %>
     <% end %>
   </nav>

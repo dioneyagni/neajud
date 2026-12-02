@@ -421,6 +421,8 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
         -> { delete parametros_excecao_path(excecao) },
         -> { post feriado_parametros_excecoes_path, params: { data: "2026-11-20", confirmado: "1" } },
         -> { get edit_parametros_ritmos_path }, -> { patch parametros_ritmos_path, params: { ritmos: {} } },
+        # Primeiros passos 2/6b: what the factory produces.
+        -> { patch parametros_producao_path, params: { tipo: "dtf", ligado: "0" } },
         # Primeiros passos 2/6a (Q2a): the wizard is the dono's.
         -> { get assistente_path }, -> { get passo_do_assistente_path("produz") },
         -> { patch passo_do_assistente_path("produz"), params: { assistente: { tipos: %w[dtf] } } }, -> { post assistente_depois_path }

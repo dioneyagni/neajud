@@ -115,7 +115,8 @@
            data-pedido-adicionar-url-value="<%= artes_para_adicionar_pedidos_path(format: :json) %>">
         <h3><%= { "dtf" => "Adicionar etiqueta DTF", "tecido" => "Adicionar estampa corrida ou cor lisa" }.fetch(@pedido.tipo, "Adicionar arte") %></h3>
         <div class="pedido-adicionar-filtros">
-          <% unless @pedido.cliente_do_pedido? %>
+          <% producao = OQueProduzimos.atual %>
+          <% if !@pedido.cliente_do_pedido? && producao.produz?("calcado") %>
             <% moldes = (@pedido.client ? visiveis(Molde).ativos.where(client: @pedido.client) : visiveis(Molde).ativos).includes(:client).order(:nome) %>
             <select data-pedido-adicionar-target="molde" data-action="change->pedido-adicionar#escolherMolde">
               <option value="">Molde…</option>
@@ -125,12 +126,12 @@
             </select>
             <select data-pedido-adicionar-target="referencia" data-action="change->pedido-adicionar#escolherReferencia" hidden></select>
           <% end %>
-          <% if @pedido.dtf? || vazio %>
+          <% if @pedido.dtf? || (vazio && producao.produz?("dtf")) %>
             <input type="search" class="pedido-adicionar-busca" placeholder="Etiqueta DTF: número ou nome (863, Arcoverde…)" aria-label="Buscar etiqueta DTF"
                    data-pedido-adicionar-target="busca" data-tipo="dtf" data-action="input->pedido-adicionar#buscar">
           <% end %>
           <%# Etapa 2.7a: corridas and cores lisas, by number, name or color family. %>
-          <% if @pedido.tecido? || vazio %>
+          <% if @pedido.tecido? || (vazio && producao.tecido?) %>
             <input type="search" class="pedido-adicionar-busca pedido-adicionar-busca-tecido" placeholder="Corrida ou cor lisa: número, nome ou cor (CR-12, Laranja…)" aria-label="Buscar estampa corrida ou cor lisa"
                    data-pedido-adicionar-target="busca" data-tipo="tecido" data-action="input->pedido-adicionar#buscar">
           <% end %>

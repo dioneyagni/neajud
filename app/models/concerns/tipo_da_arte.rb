@@ -34,6 +34,11 @@ module TipoDaArte
     belongs_to :materia_prima, optional: true
     atribui_por_uuid :materia_prima
     validate :material_e_tecido, if: :materia_prima_id_changed?
+    # Primeiros passos 2/6b: no new work of a kind the factory doesn't produce;
+    # one split from an arte that exists keeps its kind (separada).
+    attr_accessor :separada
+
+    validate :tipo_que_produzimos, if: -> { (new_record? || will_save_change_to_tipo?) && !separada }
     scope :da_colecao_geral, -> { where(no_catalogo: true) }
   end
 
@@ -134,6 +139,12 @@ module TipoDaArte
 
   # A cor lisa's material is the fabric it prints on, never an insumo or a
   # ligante (28/10/2026).
+  def tipo_que_produzimos
+    return if !TipoDaArte::TIPOS.include?(tipo) || OQueProduzimos.atual.produz?(tipo)
+
+    errors.add(:tipo, "#{TipoDaArte::ROTULOS.fetch(tipo)} is turned off in Parâmetros › O que produzimos")
+  end
+
   def material_e_tecido
     return if materia_prima.nil? || materia_prima.tipo == "tecido"
 

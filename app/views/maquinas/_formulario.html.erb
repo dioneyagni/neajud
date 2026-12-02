@@ -21,7 +21,9 @@
     <fieldset class="maquina-secao" <%= "disabled" unless editavel %>>
       <legend><h3>O que ela faz</h3></legend>
       <p class="maquina-nota">Marque cada trabalho e diga a velocidade nele. Pelo menos um.</p>
-      <% TrabalhosDeMaquina.todos.each do |trabalho| %>
+      <%# 2/6b: what the factory does, plus what this machine already does (unsent = removed). %>
+      <% produzidos = OQueProduzimos.atual.trabalhos | @maquina.trabalhos.map(&:trabalho) %>
+      <% TrabalhosDeMaquina.todos.select { |t| produzidos.include?(t.chave) }.each do |trabalho| %>
         <% feito = @maquina.trabalho_de(trabalho.chave) %>
         <% campo = "maquina[trabalhos][#{trabalho.chave}]" %>
         <div class="maquina-trabalho" data-trabalho="<%= trabalho.chave %>">

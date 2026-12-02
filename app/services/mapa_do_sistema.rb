@@ -34,7 +34,9 @@ class MapaDoSistema
     "materiais" => ->(v) { v.call(MateriaPrima).count },
     "turnos" => ->(v) { v.call(Turno).ativos.count },
     "ritmos" => lambda { |v|
-      ritmos = RitmoProducao.da_fabrica(v.call(RitmoProducao).to_a, trabalhos: v.call(TrabalhoDaMaquina).ativos).values
+      producao = OQueProduzimos.atual
+      ritmos = RitmoProducao.da_fabrica(v.call(RitmoProducao).to_a, trabalhos: v.call(TrabalhoDaMaquina).ativos)
+                            .select { |(tipo, etapa), _| producao.etapa?(tipo, etapa) }.values
       [ ritmos.count { |ritmo| ritmo.maquina_de_corte? || ritmo.informado }, ritmos.size ]
     },
     "pedidos_confirmados" => ->(v) { v.call(Pedido).ativos.where(status: Pedido::EM_PRODUCAO).count }

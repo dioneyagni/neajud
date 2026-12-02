@@ -59,6 +59,8 @@ E2E_SPECS=(
   # Primeiros passos 2/6a: the wizard, resumed from the Painel's reminder —
   # last, since it creates funções' trash, materials and the kinds marked.
   assistente
+  # Primeiros passos 2/6b: "O que produzimos", from what the wizard marked.
+  o-que-produzimos
 )
 for file in e2e/*.spec.js; do
   name="$(basename "$file" .spec.js)"

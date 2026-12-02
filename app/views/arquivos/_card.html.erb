@@ -86,7 +86,8 @@
     </div>
   <% end %>
   <%# Every kind goes into pedidos: calçado, DTF (Etapa 2.6b1), corrida and cor lisa (2.7a). %>
-  <% if arquivo.category == "artes" %>
+  <% if arquivo.category == "artes" && OQueProduzimos.atual.produz?(arquivo.arte&.tipo || "calcado") %>
+    <%# Primeiros passos 2/6b: a kind turned off no longer goes into new pedidos. %>
     <%# The card goes to every client who reads a catálogo work: it never says whose it is (Etapa 2.5a). %>
     <% dono = arquivo.client unless arquivo.arte&.no_catalogo %>
     <button type="button" class="btn-add-to-order"

@@ -43,7 +43,7 @@ class AplicarPassoDoAssistente
     return @erros << "Marque pelo menos uma coisa que vocês produzem" if tipos.empty?
 
     tecido_de = dados[:tecido_de] if (tipos & TECIDOS).any? && TECIDO_DE.include?(dados[:tecido_de])
-    @empresa.update!(tipos_produzidos: tipos, tecido_de: tecido_de)
+    @erros.concat(@empresa.errors.map(&:message)) unless @empresa.update(tipos_produzidos: tipos, tecido_de: tecido_de)
   end
 
   # The default funções kept or sent to the trash (Q4a); the Cliente final
