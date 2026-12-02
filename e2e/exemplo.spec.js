@@ -30,8 +30,7 @@ runSpec("Exemplo E2E Tests", async ({ page, test }) => {
   });
 
   await test("The dono erases the sample, which goes to the Lixeira", async () => {
-    page.once("dialog", (dialogo) => dialogo.accept());
-    await banner.getByRole("button", { name: "Apagar o exemplo" }).click();
+    await banner.getByRole("button", { name: "Apagar o exemplo" }).click(); // the runner accepts the confirm dialog
     await page.getByText("O exemplo foi apagado").waitFor();
     if (await banner.count()) throw new Error("The banner stayed with no sample data left");
     if ((await lista()).includes(NOME)) throw new Error("The erased sample is still listed");

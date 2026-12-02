@@ -2,5 +2,5 @@
 # the 4/6 stage will create them — there is no screen that makes one.
 # Usage: bin/rails runner -e test e2e/support/marcar_exemplo.rb "<nome>"
 nome = ARGV.fetch(0)
-Client.create!(name: nome, exemplo: true)
+Client.create!(name: nome, responsible: "Responsável do exemplo", exemplo: true)
 puts "ok"
