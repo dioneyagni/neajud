@@ -11,7 +11,7 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 | **2/6b** | Esconder o que a fábrica não produz; "O que produzimos" em Parâmetros › Empresa (abaixo) |
 | **3/6** | A marca de exemplo: `Visibilidade`, mostrar/ocultar por pessoa, banner, "Apagar o exemplo" |
 | **4/6a** | O exemplo do DTF e o serviço `CriarExemplo` (abaixo) |
-| 4/6b | O exemplo do tecido (corrida e cor lisa) |
+| **4/6b** | O exemplo do tecido (corrida e cor lisa) (abaixo) |
 | 4/6c | O exemplo do calçado (molde e corte de amostra) e da dublagem |
 | 5/6 | A tela de boas-vindas com o play: balões que digitam e salvam o exemplo, e os atalhos |
 | 6/6 | Os tours curtos por página na primeira visita, e o "?" para refazer |
@@ -177,3 +177,21 @@ enquanto, e a 4/6 em três PRs por tipo.
   mais variedade, é só soltar outros `.tif` lá.
 - **Limite conhecido:** a página não atualiza sozinha ao fim do job; o banner
   aparece ao recarregar.
+
+## O exemplo do tecido (4/6b)
+
+Mesmo botão e mesmo `CriarExemplo`: o construtor `"tecido"` roda quando a
+fábrica produz corrida ou cor lisa (`OQueProduzimos#tecido?`).
+
+- **`ExemploTecido`:** cadastra o Oxford e o papel do assistente
+  (`CadastroDeMateriais`, sem mexer no que já existe), uma corrida (12,5 m) e
+  uma cor lisa (3 m) pelo upload e processamento reais, e quatro pedidos com as
+  duas: rascunho, confirmado, em produção (baixa da Impressão) e entregue
+  (baixa da Calandra). Sempre cria as duas obras, mesmo se só uma das duas
+  estiver marcada.
+- **Material:** o tecido é do cliente (`dono_tecido: "cliente"`, sem preço do
+  tecido da empresa) e a entrada de 200 m de tecido e de papel vem com o
+  exemplo, para nenhuma baixa esperar material. O cliente ganha o preço de
+  impressão por metro.
+- Confirma por `ConfirmarPedidoSemCorte` e confere `PedidoBloqueiosTecido` antes:
+  se o exemplo não puder ser confirmado, o job falha dizendo o que falta.
