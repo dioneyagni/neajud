@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   create_table "alteracoes_arte", force: :cascade do |t|
     t.string "uuid", null: false
     t.integer "arte_id", null: false
@@ -206,10 +206,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
     t.json "encaixe_dtf"
     t.decimal "preco_unidade_calculado", precision: 10, scale: 2
     t.decimal "preco_unidade_combinado", precision: 10, scale: 2
+    t.boolean "exemplo", default: false, null: false
     t.index ["approved_version_id"], name: "index_arquivos_on_approved_version_id"
     t.index ["arte_id"], name: "index_arquivos_on_arte_id"
     t.index ["client_id"], name: "index_arquivos_on_client_id"
     t.index ["deleted_at"], name: "index_arquivos_on_deleted_at"
+    t.index ["exemplo"], name: "index_arquivos_on_exemplo"
     t.index ["modelo_id"], name: "index_arquivos_on_modelo_id"
     t.index ["molde_id"], name: "index_arquivos_on_molde_id"
     t.index ["peca_id"], name: "index_arquivos_on_peca_id"
@@ -309,7 +311,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
     t.boolean "cobrar_excedente_dtf"
     t.decimal "preco_impressao_metro_tecido", precision: 10, scale: 2
     t.string "dono_tecido"
+    t.boolean "exemplo", default: false, null: false
     t.index ["deleted_at"], name: "index_clients_on_deleted_at"
+    t.index ["exemplo"], name: "index_clients_on_exemplo"
     t.index ["uuid"], name: "index_clients_on_uuid", unique: true
   end
 
@@ -713,10 +717,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
     t.integer "base_id"
     t.datetime "published_at"
     t.string "dono_tecido"
+    t.boolean "exemplo", default: false, null: false
     t.index ["base_id"], name: "index_moldes_on_base_id"
     t.index ["client_id", "numero"], name: "index_moldes_on_client_id_and_numero", unique: true
     t.index ["client_id"], name: "index_moldes_on_client_id"
     t.index ["deleted_at"], name: "index_moldes_on_deleted_at"
+    t.index ["exemplo"], name: "index_moldes_on_exemplo"
     t.index ["modelo_id"], name: "index_moldes_on_modelo_id"
     t.index ["uuid"], name: "index_moldes_on_uuid", unique: true
     t.index ["variacao_de_id"], name: "index_moldes_on_variacao_de_id"
@@ -842,10 +848,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
     t.datetime "confirmado_em"
     t.integer "confirmado_por_id"
     t.date "prazo_entrega"
+    t.boolean "exemplo", default: false, null: false
     t.index ["client_id"], name: "index_pedidos_on_client_id"
     t.index ["confirmado_por_id"], name: "index_pedidos_on_confirmado_por_id"
     t.index ["deleted_at"], name: "index_pedidos_on_deleted_at"
     t.index ["entregue_por_id"], name: "index_pedidos_on_entregue_por_id"
+    t.index ["exemplo"], name: "index_pedidos_on_exemplo"
     t.index ["material_impressao_id"], name: "index_pedidos_on_material_impressao_id"
     t.index ["reposicao_de_id"], name: "index_pedidos_on_reposicao_de_id"
     t.index ["status"], name: "index_pedidos_on_status"
@@ -1018,6 +1026,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_120000) do
     t.boolean "trocar_senha", default: false, null: false
     t.datetime "desativado_em"
     t.integer "desativado_por_id"
+    t.boolean "mostra_exemplo", default: true, null: false
     t.index ["cloud_user_uuid"], name: "index_users_on_cloud_user_uuid", unique: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["uuid"], name: "index_users_on_uuid", unique: true

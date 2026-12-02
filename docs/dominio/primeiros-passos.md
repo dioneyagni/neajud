@@ -9,7 +9,7 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 | **1/6** | `config/mapa.yml` e as telas vazias (esta página) |
 | **2/6a** | O assistente inicial: os passos, o que cada um grava, o aviso no Painel (abaixo) |
 | **2/6b** | Esconder o que a fábrica não produz; "O que produzimos" em Parâmetros › Empresa (abaixo) |
-| 3/6 | A marca de exemplo: `Visibilidade`, mostrar/ocultar por pessoa, banner, "Apagar o exemplo" |
+| **3/6** | A marca de exemplo: `Visibilidade`, mostrar/ocultar por pessoa, banner, "Apagar o exemplo" |
 | 4/6 | O exemplo por tipo marcado: clientes, artes com arquivos de amostra, pedidos em vários estados |
 | 5/6 | A tela de boas-vindas com o play: balões que digitam e salvam o exemplo, e os atalhos |
 | 6/6 | Os tours curtos por página na primeira visita, e o "?" para refazer |
@@ -127,3 +127,26 @@ chave por tipo que salva ao virar).
   mandar para a Lixeira (não há "cancelar" ainda). Nem o último tipo sai.
 - **Novo registro**: `Arte` e `ItemPedido` recusam um tipo desligado; o
   arquivo enviado sem tipo vira o primeiro produzido.
+
+## A marca de exemplo (3/6)
+
+Só o mecanismo: os dados de exemplo em si vêm na 4/6.
+
+- **A marca:** coluna `exemplo` (boolean, padrão falso) em `clients`, `moldes`,
+  `arquivos` e `pedidos`. Uma `Arte` não tem coluna: some quando um dos seus
+  arquivos é exemplo; `ItemPedido` e `BaixaProducao` seguem o pedido.
+- **Ocultar:** `users.mostra_exemplo` (padrão verdadeiro), por pessoa.
+  `Visibilidade.new(cliente, mostra_exemplo:)` filtra as linhas marcadas em
+  `escopo`; o cliente final nunca vê exemplo. Por isso toda leitura que passa
+  por `visiveis` já obedece, e a fila real não conta o exemplo.
+- **Aviso:** o banner do layout (`layouts/_banner_exemplo`) aparece para a
+  equipe enquanto houver exemplo ativo: "Ocultar o exemplo" /
+  "Mostrar o exemplo" (`PATCH /exemplo?mostrar=0|1`) e, só para o dono,
+  "Apagar o exemplo" (`DELETE /exemplo`).
+- **Apagar:** `ExemploDaEmpresa.apagar!` manda cada registro marcado para a
+  Lixeira (exclusão lógica, sem cascata); dá para restaurar.
+- **Limite conhecido:** as atualizações ao vivo (`CanaisAoVivo`) montam o
+  escopo sem a preferência da pessoa; quem ocultou o exemplo pode ver uma
+  linha de exemplo chegar ao vivo até recarregar.
+- Migração `AdicionaMarcaDeExemplo` (backup `20261202-090155-antes-marca-exemplo`,
+  rollback testado).

@@ -204,7 +204,7 @@ areas:
       - "app/assets/stylesheets/painel_tempo.css"
   # Primeiros passos 1/6 (26/11/2026): the map and the empty screens.
   primeiros-passos:
-    specs: [primeiros-passos, autenticacao, assistente, o-que-produzimos]
+    specs: [primeiros-passos, autenticacao, assistente, o-que-produzimos, exemplo]
     arquivos:
       - "config/assistente.yml"
       - "app/services/{passos_do_assistente,aplicar_passo_do_assistente,conteudo_do_assistente,cadastro_de_materiais}.rb"
@@ -228,6 +228,9 @@ areas:
       - "app/views/parametros_empresa/**/*"
       - "app/views/layouts/application.html.erb"
       - "app/assets/stylesheets/o_que_produzimos.css"
+      - "app/assets/stylesheets/exemplo.css"
+      - "app/{controllers/exemplo_controller,models/exemplo_da_empresa,models/visibilidade}.rb"
+      - "app/views/layouts/_banner_exemplo.html.erb"
   # Painel 2/4a (05/11/2026): the turnos, the calendar and the rhythm;
   # Máquinas 3/5a the stops of machines (maquinas.spec.js saves one).
   calendario:

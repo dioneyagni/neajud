@@ -68,9 +68,16 @@ class Visibilidade
     "ArquivoVersion" => ->(escopo) { escopo.where.not(arquivo_id: Arquivo.where(category: "corte").select(:id)) }
   }.freeze
 
+  # Primeiros passos 3/6: sample data. These models carry `exemplo`; an Arte
+  # is sample when one of its arquivos is; a pedido's children follow it.
+  COM_EXEMPLO = %w[Client Molde Arquivo Pedido].freeze
+  EXEMPLO_DO_PEDIDO = %w[ItemPedido BaixaProducao].freeze
+
   # abertos: the client's open kinds; read from its grid when not given.
-  def initialize(cliente, abertos: nil)
+  # mostra_exemplo: the person's choice; a cliente final never sees sample data.
+  def initialize(cliente, abertos: nil, mostra_exemplo: true)
     @cliente = cliente
+    @mostra_exemplo = mostra_exemplo && cliente.nil?
     @abertos = abertos || (cliente && TiposParaCliente.abertos_para(cliente))
   end
 
@@ -79,15 +86,7 @@ class Visibilidade
   # Usage: visibilidade.escopo(Molde).ativos.order(:nome)
   #        visibilidade.escopo(Arquivo, colecao_geral: true)
   def escopo(modelo, colecao_geral: false)
-    nome = modelo.name
-    regra = DO_CLIENTE[nome]
-    raise ArgumentError, "#{nome} has no visibility rule; expected one of #{(DO_CLIENTE.keys + COMUNS + DA_EQUIPE).sort.join(", ")}" unless regra || COMUNS.include?(nome) || DA_EQUIPE.include?(nome)
-    return modelo.all if @cliente.nil? || COMUNS.include?(nome)
-    return modelo.none if DA_EQUIPE.include?(nome) || fechado_por_tipo?(nome)
-
-    escopo = regra.call(@cliente)
-    escopo = escopo.or(COLECAO_GERAL[nome].call) if colecao_geral && COLECAO_GERAL.key?(nome)
-    aberto?("cortes") ? escopo : SO_ARTES.fetch(nome, :itself.to_proc).call(escopo)
+    sem_exemplo(modelo, escopo_sem_filtro_de_exemplo(modelo, colecao_geral))
   end
 
   def cliente?
@@ -103,6 +102,30 @@ class Visibilidade
   end
 
   private
+
+  def escopo_sem_filtro_de_exemplo(modelo, colecao_geral)
+    nome = modelo.name
+    regra = DO_CLIENTE[nome]
+    raise ArgumentError, "#{nome} has no visibility rule; expected one of #{(DO_CLIENTE.keys + COMUNS + DA_EQUIPE).sort.join(", ")}" unless regra || COMUNS.include?(nome) || DA_EQUIPE.include?(nome)
+    return modelo.all if @cliente.nil? || COMUNS.include?(nome)
+    return modelo.none if DA_EQUIPE.include?(nome) || fechado_por_tipo?(nome)
+
+    escopo = regra.call(@cliente)
+    escopo = escopo.or(COLECAO_GERAL[nome].call) if colecao_geral && COLECAO_GERAL.key?(nome)
+    aberto?("cortes") ? escopo : SO_ARTES.fetch(nome, :itself.to_proc).call(escopo)
+  end
+
+  # Hides the sample rows unless this person chose to see them.
+  def sem_exemplo(modelo, escopo)
+    return escopo if @mostra_exemplo
+
+    nome = modelo.name
+    return escopo.where(exemplo: false) if COM_EXEMPLO.include?(nome)
+    return escopo.where.not(pedido_id: Pedido.where(exemplo: true).select(:id)) if EXEMPLO_DO_PEDIDO.include?(nome)
+    return escopo.where.not(id: Arquivo.where(exemplo: true).where.not(arte_id: nil).select(:arte_id)) if nome == "Arte"
+
+    escopo
+  end
 
   def fechado_por_tipo?(nome)
     tipo = TIPO_DO_MODELO[nome]
