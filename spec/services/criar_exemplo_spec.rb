@@ -46,4 +46,11 @@ RSpec.describe CriarExemplo, "tecido" do
     expect(Client.where(exemplo: true).count).to eq(1)
     expect(Pedido.where(exemplo: true).group(:tipo).count).to eq("dtf" => 4, "tecido" => 4)
   end
+
+  it "raises the meters to the dono's minimum per item, so the sample can be confirmed" do
+    Empresa.atual.update!(metragem_minima_tecido: 10)
+    described_class.call(autoria: { changed_by: "127.0.0.1", user: nil }, produzimos: OQueProduzimos.new(%w[corrida]))
+    expect(Pedido.where(exemplo: true).order(:id).last.status).to eq("entregue")
+    expect(ItemPedido.where(pedido: Pedido.where(exemplo: true)).minimum(:metros)).to eq(10)
+  end
 end

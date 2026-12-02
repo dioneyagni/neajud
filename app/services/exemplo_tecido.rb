@@ -55,7 +55,7 @@ class ExemploTecido
 
   def pedido_em(estado, artes, tecido)
     pedido = Pedido.create!(client: @client, tipo: "tecido", exemplo: true, dono_tecido: "cliente")
-    artes.each { |arte| pedido.itens_pedido.create!(arquivo: arte.arquivos.first, materia_prima: tecido, metros: OBRAS.fetch(arte.tipo)[:metros]) }
+    artes.each { |arte| pedido.itens_pedido.create!(arquivo: arte.arquivos.first, materia_prima: tecido, metros: metros_da_obra(arte.tipo)) }
     return pedido if estado == "rascunho"
 
     bloqueios = PedidoBloqueiosTecido.call(pedido)
@@ -76,8 +76,15 @@ class ExemploTecido
     pedido.reload
   end
 
+  # At least the dono's minimum per item (Parâmetros "Tecido"): a sample that
+  # the factory's own rule refuses couldn't be confirmed (E2E of 4/6b, minimum 10 m).
+  def metros_da_obra(tipo)
+    [ OBRAS.fetch(tipo)[:metros].to_d, Empresa.atual&.metragem_minima_tecido.to_d ].max
+  end
+
   def baixar(pedido, etapa)
-    baixa = RegistrarBaixaService.call(pedido, etapa: etapa, nivel: "pedido", medida: format("%.1f", OBRAS.values.sum { |o| o[:metros] }).tr(".", ","), confirmar: true, **@autoria)
+    metros = format("%.1f", pedido.itens_pedido.sum(:metros)).tr(".", ",")
+    baixa = RegistrarBaixaService.call(pedido, etapa: etapa, nivel: "pedido", medida: metros, confirmar: true, **@autoria)
     raise "sample baixa #{etapa} of pedido #{pedido.uuid} refused: #{baixa.mensagem}" unless baixa.estado == :ok
   end
 end
