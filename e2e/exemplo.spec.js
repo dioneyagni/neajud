@@ -10,6 +10,7 @@ runSpec("Exemplo E2E Tests", async ({ page, test }) => {
   const NOME = `Cliente de exemplo ${Date.now()}`;
   const banner = page.locator("#banner-exemplo");
   const abrir = async () => { await page.goto(`${BASE_URL}/clients`); await page.locator("h1, h2").first().waitFor(); };
+  const entregueDoExemplo = async () => /<td>\s*Cliente de exemplo\s*<\/td>/.test(await (await page.request.get(`${BASE_URL}/pedidos?status=entregue`)).text());
   const lista = async () => (await page.locator("main").innerText());
 
   await test("The banner tells the team the sample data is shown", async () => {
@@ -34,5 +35,27 @@ runSpec("Exemplo E2E Tests", async ({ page, test }) => {
     await page.getByText("O exemplo foi apagado").waitFor();
     if (await banner.count()) throw new Error("The banner stayed with no sample data left");
     if ((await lista()).includes(NOME)) throw new Error("The erased sample is still listed");
+  });
+
+  await test("The dono creates the DTF sample from Parâmetros: a pedido per stage, then erases it", async () => {
+    await page.goto(`${BASE_URL}/parametros/edit`);
+    await page.getByRole("button", { name: "Criar o exemplo" }).click();
+    await page.getByText("Criando o exemplo").waitFor();
+    // The job processes the sample files and ends with the delivered pedido, on the list's table: that is the
+    // proof (the client alone shows earlier, in the pickers). Polled with a deadline, not slept on.
+    const prazo = Date.now() + 120000;
+    while (!(await entregueDoExemplo())) {
+      if (Date.now() > prazo) throw new Error("The sample's delivered pedido never showed on the list");
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+    await page.goto(`${BASE_URL}/pedidos`);
+    await banner.getByText("Você está vendo dados de exemplo").waitFor();
+    // One sample pedido in each stage: the list filtered by it shows the sample client.
+    for (const status of ["rascunho", "confirmado", "em_producao", "entregue"]) {
+      await page.goto(`${BASE_URL}/pedidos?status=${status}`);
+      await page.locator("table.clients-table td", { hasText: /^Cliente de exemplo$/ }).first().waitFor({ timeout: 10000 }).catch(() => { throw new Error(`No sample pedido ${status} on the list`); });
+    }
+    await banner.getByRole("button", { name: "Apagar o exemplo" }).click();
+    await page.getByText("O exemplo foi apagado").waitFor();
   });
 });

@@ -1,0 +1,10 @@
+<%# Primeiros passos 4/6a: the dono creates the sample data; once it exists, the banner takes over. %>
+<section class="producao" id="dados-de-exemplo">
+  <h3>Dados de exemplo</h3>
+  <% if ExemploDaEmpresa.existe? %>
+    <p class="producao-nota">Já há dados de exemplo: o aviso no topo da página deixa ocultar ou apagar.</p>
+  <% else %>
+    <p class="producao-nota">Um cliente, artes e pedidos em cada etapa, só para conhecer o sistema. Dá para ocultar ou apagar quando quiser.</p>
+    <%= button_to "Criar o exemplo", exemplo_path, method: :post, class: "btn btn-secondary" %>
+  <% end %>
+</section>

@@ -39,3 +39,28 @@ RSpec.describe "Dados de exemplo", type: :request do
     expect([ response.status, amostra.reload.excluido? ]).to eq([ 403, false ])
   end
 end
+
+RSpec.describe "Criar o exemplo", type: :request do
+  include ActiveJob::TestHelper
+
+  # The suite runs jobs inline; this one is only queued here (its work is in criar_exemplo_spec).
+  around do |exemplo|
+    ActiveJob::Base.queue_adapter = :test
+    exemplo.run
+  ensure
+    ActiveJob::Base.queue_adapter = :inline
+  end
+
+  it "queues the job for the dono and says it is coming" do
+    expect { post exemplo_path }.to have_enqueued_job(CriarExemploJob).with(@usuario_logado.id, anything)
+    expect(response).to redirect_to(edit_parametros_path)
+  end
+
+  it "offers the button only while there is no sample" do
+    get edit_parametros_path
+    expect(response.body).to include("Criar o exemplo")
+    create(:client, exemplo: true)
+    get edit_parametros_path
+    expect(response.body).not_to include("Criar o exemplo")
+  end
+end
