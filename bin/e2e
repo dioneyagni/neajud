@@ -61,6 +61,8 @@ E2E_SPECS=(
   assistente
   # Primeiros passos 2/6b: "O que produzimos", from what the wizard marked.
   o-que-produzimos
+  # Primeiros passos 3/6: the sample data's banner, hide/show and erase.
+  exemplo
 )
 for file in e2e/*.spec.js; do
   name="$(basename "$file" .spec.js)"

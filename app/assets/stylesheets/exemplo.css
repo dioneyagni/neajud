@@ -1,0 +1,4 @@
+/* Primeiros passos 3/6: the banner while sample data exists. */
+.banner-exemplo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 20px; background: #fef7e0; border-bottom: 1px solid #f9e2a0; font-size: 0.875rem; color: #5f4b00; }
+.banner-exemplo form { margin: 0; }
+.banner-exemplo button { background: none; border: none; padding: 0; color: #1a56c4; font: inherit; text-decoration: underline; cursor: pointer; }

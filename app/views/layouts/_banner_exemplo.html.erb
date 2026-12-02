@@ -1,0 +1,15 @@
+<%# Primeiros passos 3/6: the team is told while sample data exists. Never in a partial a broadcast renders (no user). %>
+<% if Current.user && !cliente_final? && ExemploDaEmpresa.existe? %>
+  <div class="banner-exemplo" id="banner-exemplo">
+    <% if Current.user.mostra_exemplo %>
+      <span>Você está vendo dados de exemplo.</span>
+      <%= button_to "Ocultar o exemplo", exemplo_path(mostrar: 0), method: :patch %>
+      <% if dono? %>
+        <%= button_to "Apagar o exemplo", exemplo_path, method: :delete, form: { data: { turbo_confirm: "Apagar todo o exemplo? Ele vai para a Lixeira." } } %>
+      <% end %>
+    <% else %>
+      <span>O exemplo está oculto.</span>
+      <%= button_to "Mostrar o exemplo", exemplo_path(mostrar: 1), method: :patch %>
+    <% end %>
+  </div>
+<% end %>

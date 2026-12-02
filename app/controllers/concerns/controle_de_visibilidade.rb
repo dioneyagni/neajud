@@ -47,7 +47,7 @@ module ControleDeVisibilidade
   end
 
   def visibilidade
-    @visibilidade ||= Visibilidade.new(Current.user&.cliente)
+    @visibilidade ||= Visibilidade.new(Current.user&.cliente, mostra_exemplo: Current.user.nil? || Current.user.mostra_exemplo)
   end
 
   def cliente_final?
