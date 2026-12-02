@@ -25,7 +25,7 @@ module ConfirmacaoDoPedido
   private
 
   def confirmar_calcado
-    items_by_client = @pedido.itens_pedido.includes(:arquivo).group_by { |i| i.arquivo.client_id }
+    items_by_client = itens_por_cliente
 
     if items_by_client.size == 1
       ConfirmarPedidoCalcado.call(@pedido, client_id: items_by_client.keys.first)
@@ -34,9 +34,15 @@ module ConfirmacaoDoPedido
 
     @pedido.gravar_precos!
     @pedido.gravar_dono_do_tecido!
+    # Read again: the owners were just written, and the split copies them.
+    items_by_client = itens_por_cliente
     novos = items_by_client.map { |client_id, itens| pedido_do_cliente(client_id, itens) }
     @pedido.update!(status: "cancelado")
     confirmado(novos, "Pedido confirmed! #{novos.size} order(s) created.")
+  end
+
+  def itens_por_cliente
+    @pedido.itens_pedido.includes(:arquivo).reload.group_by { |i| i.arquivo.client_id }
   end
 
   # The calçado split: one confirmed pedido per client of the artes.

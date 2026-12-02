@@ -28,7 +28,7 @@ RSpec.describe CriarExemplo do
     criar(%w[dtf])
     expect(Pedido.where(exemplo: true).pluck(:tipo).uniq).to eq(%w[dtf])
     ExemploDaEmpresa.apagar!(**autoria)
-    expect { criar(%w[calcado]) }.not_to change(Pedido, :count)
+    expect { criar(%w[dublagem]) }.not_to change(Pedido, :count)
   end
 end
 
