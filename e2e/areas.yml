@@ -208,7 +208,9 @@ areas:
     arquivos:
       - "config/assistente.yml"
       - "app/services/{passos_do_assistente,aplicar_passo_do_assistente,conteudo_do_assistente,cadastro_de_materiais}.rb"
-      - "app/controllers/{assistente,configuracao}_controller.rb"
+      - "app/controllers/{assistente,configuracao,boas_vindas}_controller.rb"
+      - "app/views/boas_vindas/**/*"
+      - "app/services/atalhos_de_boas_vindas.rb"
       - "app/views/{assistente,layouts/assistente}*"
       - "app/views/assistente/**/*"
       - "app/views/layouts/assistente.html.erb"

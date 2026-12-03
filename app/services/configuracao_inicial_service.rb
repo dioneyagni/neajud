@@ -10,7 +10,7 @@ class ConfiguracaoInicialService
   class JaConfigurada < StandardError; end
 
   def self.call(empresa_nome:, nome:, email_address:, password:)
-    new(empresa_nome, User.new(nome: nome, email_address: email_address, password: password)).call
+    new(empresa_nome, User.new(nome: nome, email_address: email_address, password: password, boas_vindas_pendente: true)).call
   end
 
   def initialize(empresa_nome, user)

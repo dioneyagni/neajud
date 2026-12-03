@@ -57,10 +57,20 @@ module Authentication
 
     # A cliente final starts on his pedidos (Etapa 2.8, 2/5) while his grid
     # shows them (3a); the team, on the gallery.
+    # Primeiros passos 5/6a: a new team member starts on the welcome screen,
+    # once; the dono only after the wizard ended (it comes first).
     # Usage: redirect_to pagina_inicial(user)
     def pagina_inicial(user)
       cliente = user.cliente
+      return boas_vindas_url if boas_vindas_agora?(user)
+
       cliente && TiposParaCliente.abertos_para(cliente).include?("pedidos") ? pedidos_url : root_url
+    end
+
+    def boas_vindas_agora?(user)
+      return false unless user.boas_vindas_pendente && user.cliente.nil?
+
+      !user.autorizacao.dono? || Empresa.atual.assistente_concluido_em.present?
     end
 
     def start_new_session_for(user)

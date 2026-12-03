@@ -42,7 +42,7 @@ class CadastroDeUsuarioService
 
   def preparar
     @user.assign_attributes(nome: @dados[:nome], email_address: @dados[:email_address])
-    @user.assign_attributes(password: @dados[:senha_provisoria], trocar_senha: true) if @user.new_record?
+    @user.assign_attributes(password: @dados[:senha_provisoria], trocar_senha: true, boas_vindas_pendente: @cliente.nil?) if @user.new_record?
     @vinculo = @user.vinculo || @user.vinculos.build(empresa: Empresa.atual, client: @cliente)
     @vinculo.assign_attributes(funcao: @funcao, acessos_extras: @extras)
   end

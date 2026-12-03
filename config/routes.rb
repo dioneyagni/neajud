@@ -204,6 +204,7 @@ Rails.application.routes.draw do
   # expansion (its row alone went with 2/4b: the page refreshes whole).
   # Primeiros passos 2/6a: the first-run wizard, a step at a time.
   get "assistente", to: "assistente#show", as: :assistente
+  get "boas_vindas", to: "boas_vindas#show", as: :boas_vindas
   post "assistente/depois", to: "assistente#depois", as: :assistente_depois
   get "assistente/:passo", to: "assistente#passo", as: :passo_do_assistente
   patch "assistente/:passo", to: "assistente#salvar"
