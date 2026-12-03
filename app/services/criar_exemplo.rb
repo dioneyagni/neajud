@@ -8,7 +8,7 @@
 class CriarExemplo
   # One builder per kind, each answering `criar!`. Kinds without one yet
   # (4/6b tecido, 4/6c calçado and dublagem) are skipped.
-  CONSTRUTORES = { "dtf" => ExemploDtf, "tecido" => ExemploTecido }.freeze
+  CONSTRUTORES = { "dtf" => ExemploDtf, "tecido" => ExemploTecido, "calcado" => ExemploCalcado }.freeze
   NOME_DO_CLIENTE = "Cliente de exemplo".freeze
 
   def self.call(autoria:, amostras: AmostrasDoExemplo.new, produzimos: OQueProduzimos.atual)

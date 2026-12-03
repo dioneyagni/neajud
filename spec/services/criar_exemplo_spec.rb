@@ -28,7 +28,7 @@ RSpec.describe CriarExemplo do
     criar(%w[dtf])
     expect(Pedido.where(exemplo: true).pluck(:tipo).uniq).to eq(%w[dtf])
     ExemploDaEmpresa.apagar!(**autoria)
-    expect { criar(%w[calcado]) }.not_to change(Pedido, :count)
+    expect { criar(%w[dublagem]) }.not_to change(Pedido, :count)
   end
 end
 
@@ -52,5 +52,19 @@ RSpec.describe CriarExemplo, "tecido" do
     described_class.call(autoria: { changed_by: "127.0.0.1", user: nil }, produzimos: OQueProduzimos.new(%w[corrida]))
     expect(Pedido.where(exemplo: true).order(:id).last.status).to eq("entregue")
     expect(ItemPedido.where(pedido: Pedido.where(exemplo: true)).minimum(:metros)).to eq(10)
+  end
+end
+
+RSpec.describe CriarExemplo, "calçado" do
+  before do
+    Empresa.atual || create(:empresa)
+    create(:modelo)
+  end
+
+  it "creates a molde with two cortes, one arte per part and a calçado pedido per stage" do
+    described_class.call(autoria: { changed_by: "127.0.0.1", user: nil }, produzimos: OQueProduzimos.new(%w[calcado]))
+    expect(Molde.where(exemplo: true).count).to eq(1)
+    expect(Arquivo.where(exemplo: true, category: "corte").pluck(:organized)).to eq([ true, true ])
+    expect(Pedido.where(exemplo: true).order(:id).pluck(:status)).to eq(%w[rascunho confirmado em_producao entregue])
   end
 end

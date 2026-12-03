@@ -9,6 +9,7 @@ class AmostrasDoExemplo
   DPI = 300
 
   def initialize(pasta: PASTA, comando: ComandoExterno.new)
+    @pasta = pasta
     @imagens = Dir[pasta.join("*.tif").to_s].sort
     @comando = comando
     raise ArgumentError, "no sample image in #{pasta}: expected at least one .tif" if @imagens.empty?
@@ -22,6 +23,16 @@ class AmostrasDoExemplo
     Tempfile.create([ "amostra", ".tif" ]) do |copia|
       redimensionar(origem, px, copia.path)
       yield ActionDispatch::Http::UploadedFile.new(tempfile: copia, filename: File.basename(origem), type: "image/tiff")
+    end
+  end
+
+  # Yields an upload of the sample corte (the .dxf in the folder), a copy the
+  # block may consume. Usage: amostras.corte { |upload| ArquivoUploadService.call(upload, …) }
+  def corte
+    origem = Dir[@pasta.join("*.dxf").to_s].min || raise(ArgumentError, "no sample corte in #{@pasta}: expected a .dxf")
+    Tempfile.create([ "corte", ".dxf" ]) do |copia|
+      FileUtils.cp(origem, copia.path)
+      yield ActionDispatch::Http::UploadedFile.new(tempfile: copia, filename: File.basename(origem), type: "image/vnd.dxf")
     end
   end
 

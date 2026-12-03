@@ -12,7 +12,8 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 | **3/6** | A marca de exemplo: `Visibilidade`, mostrar/ocultar por pessoa, banner, "Apagar o exemplo" |
 | **4/6a** | O exemplo do DTF e o serviço `CriarExemplo` (abaixo) |
 | **4/6b** | O exemplo do tecido (corrida e cor lisa) (abaixo) |
-| 4/6c | O exemplo do calçado (molde e corte de amostra) e da dublagem |
+| **4/6c** | O exemplo do calçado (molde e corte de amostra) (abaixo) |
+| 4/6d | O exemplo da dublagem |
 | 5/6 | A tela de boas-vindas com o play: balões que digitam e salvam o exemplo, e os atalhos |
 | 6/6 | Os tours curtos por página na primeira visita, e o "?" para refazer |
 
@@ -195,3 +196,24 @@ fábrica produz corrida ou cor lisa (`OQueProduzimos#tecido?`).
   impressão por metro.
 - Confirma por `ConfirmarPedidoSemCorte` e confere `PedidoBloqueiosTecido` antes:
   se o exemplo não puder ser confirmado, o job falha dizendo o que falta.
+
+## O exemplo do calçado (4/6c)
+
+Decidido em 02/12/2026: a dublagem fica para a 4/6d (precisa da rede de
+ligantes, das construções e do preço do dublado).
+
+- **`ExemploCalcado`:** um molde ("Exemplo", oficial do primeiro modelo cuja
+  grade tem 29 e 30, R$ 25 por par) com Lateral e Língua; um corte de cada
+  parte, do DXF de `config/exemplo/` (subido, processado e organizado como a
+  tela de organização faz: `TamanhoReplacementService`, `organized`, molde
+  ligado, `PreparacaoTamanhosJob`); uma arte com um arquivo por parte
+  (`config/exemplo/*.tif`) ligado ao tamanho 29-30 do corte; e quatro pedidos de
+  10 pares do 30: rascunho, confirmado, em produção (Impressão) e entregue
+  (Impressão, Corte, Estamparia e a Conferência contando tudo).
+- **Material:** o Oxford do assistente (do cliente) e o papel, com 200 m de
+  entrada cada, para nenhuma baixa esperar material.
+- **`ConfirmarPedidoCalcado`:** extraído de `ConfirmacaoDoPedido` (o caso de um
+  só cliente: preços por par, dono do tecido, status); a divisão por vários
+  clientes continua no controller.
+- Exige um modelo oficial com 29 e 30 na grade (`catalogo:sincronizar`); sem
+  ele o job falha dizendo isso.
