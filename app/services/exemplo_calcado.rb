@@ -8,11 +8,13 @@
 #
 # Usage: ExemploCalcado.new(client: cliente, amostras: AmostrasDoExemplo.new, autoria: { changed_by: "exemplo" }).criar!
 class ExemploCalcado
+  include ConstrutorDeExemplo
+
   PARTES = %w[Lateral Língua].freeze
   NUMEROS = %w[29 30].freeze
   PARES = 10
   PRECO_DO_PAR = 25
-  METROS_EM_ESTOQUE = 200
+  MEDIDA_DA_BAIXA = "20".freeze
 
   def initialize(client:, amostras:, autoria:)
     @client = client
@@ -21,7 +23,7 @@ class ExemploCalcado
   end
 
   def criar!
-    tecido, papel = materiais
+    tecido, papel = cadastrar_materiais(%w[oxford_branco papel])
     estocar(tecido, client: @client)
     estocar(papel)
     molde = criar_molde
@@ -32,17 +34,6 @@ class ExemploCalcado
   end
 
   private
-
-  def materiais
-    ids = ConteudoDoAssistente.materiais.slice("oxford_branco", "papel")
-    grupos = ConteudoDoAssistente.grupos.select { |g| ids.values.map { |m| m[:grupo] }.include?(g[:nome]) }
-    cadastro = CadastroDeMateriais.new(grupos: grupos, materiais: ids).call
-    cadastro[:materiais].values_at("oxford_branco", "papel").tap { |lista| raise "sample materials not registered: #{cadastro[:recusados].inspect}" if lista.any?(&:nil?) }
-  end
-
-  def estocar(material, client: nil)
-    MovimentoEstoque.create!(materia_prima: material, client: client, da_empresa: client.nil?, tipo: "entrada", quantidade: METROS_EM_ESTOQUE)
-  end
 
   # Any official modelo whose produto's grade has the sample's numbers.
   def modelo_do_exemplo
@@ -61,8 +52,7 @@ class ExemploCalcado
   # The corte of a part, organized like the Mold Organization form saves it.
   def criar_corte(molde, peca)
     corte = Arquivo.new(client: @client, exemplo: true, tipo_corte: "apenas_corte")
-    @amostras.corte { |upload| subir(corte, upload) }
-    ArquivoProcessingJob.perform_now(corte.approved_version_id)
+    @amostras.corte { |upload| subir_e_processar(corte, upload) }
     TamanhoReplacementService.new(corte.reload, { "0" => { "tamanhos" => NUMEROS.last } }, tipo: "par").call
     corte.update!(organized: true, modelo: molde.modelo, peca: peca, tipo_grade: "par")
     corte.moldes << molde
@@ -75,17 +65,11 @@ class ExemploCalcado
     cortes.map.with_index do |(peca, corte), indice|
       @amostras.amostra(indice, 80) do |upload|
         arquivo = Arquivo.new(client: @client, molde: molde, peca: peca, tamanho: corte.tamanhos.first, nome: "Estampa de exemplo", exemplo: true, arte: arte)
-        subir(arquivo, upload)
-        ArquivoProcessingJob.perform_now(arquivo.approved_version_id)
+        subir_e_processar(arquivo, upload)
         arte ||= arquivo.arte
         arquivo.reload
       end
     end
-  end
-
-  def subir(arquivo, upload)
-    ArquivoUploadService.call(upload, remote_ip: @autoria[:changed_by], arquivo: arquivo)
-    raise "sample file #{arquivo.filename.inspect} not saved: #{arquivo.errors.full_messages.to_sentence}" unless arquivo.persisted?
   end
 
   def pedido_em(estado, arquivo, tecido)
@@ -102,10 +86,10 @@ class ExemploCalcado
   def avancar(pedido, estado)
     return pedido if estado == "confirmado"
 
-    baixar(pedido, "impressao")
+    baixar(pedido, "impressao", MEDIDA_DA_BAIXA)
     return pedido.reload if estado == "em_producao"
 
-    %w[corte estamparia].each { |etapa| baixar(pedido, etapa) }
+    %w[corte estamparia].each { |etapa| baixar(pedido, etapa, MEDIDA_DA_BAIXA) }
     contar_na_conferencia(pedido)
     EntregarPedidoService.call(pedido.reload, confirmar: true, user: @autoria[:user])
     pedido.reload
@@ -115,10 +99,5 @@ class ExemploCalcado
     linhas = LinhasDeProducao.call(pedido, EtapasProducao.etapa("calcado", "conferencia")).map(&:chave)
     baixa = RegistrarBaixaService.call(pedido, etapa: "conferencia", nivel: "pedido", medida: (PARES * linhas.size).to_s, contagens: linhas.index_with { PARES.to_s }, **@autoria)
     raise "sample Conferência of pedido #{pedido.uuid} refused: #{baixa.mensagem}" unless baixa.estado == :ok
-  end
-
-  def baixar(pedido, etapa)
-    baixa = RegistrarBaixaService.call(pedido, etapa: etapa, nivel: "pedido", medida: "20", confirmar: true, **@autoria)
-    raise "sample baixa #{etapa} of pedido #{pedido.uuid} refused: #{baixa.mensagem}" unless baixa.estado == :ok
   end
 end

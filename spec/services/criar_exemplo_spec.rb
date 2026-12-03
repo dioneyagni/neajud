@@ -18,17 +18,33 @@ RSpec.describe CriarExemplo do
     expect(Pedido.where(exemplo: true).order(:id).pluck(:status)).to eq(%w[rascunho confirmado em_producao entregue])
   end
 
+  # CI of #243: queued as well as processed by the builder, a file was
+  # processed twice at once and the job failed on its metadata.
+  it "processes each file once: the builder does it, the queue is never asked to" do
+    ActiveJob::Base.queue_adapter = :test
+    criar(%w[dtf])
+    expect(ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job[:job] }).not_to include(ArquivoProcessingJob)
+    expect(Arquivo.where(exemplo: true).map { |arquivo| arquivo.approved_version.reload.status }.uniq).to eq(%w[processed])
+  ensure
+    ActiveJob::Base.queue_adapter = :inline
+  end
+
   it "does nothing while a sample exists" do
     criar(%w[dtf])
     expect { criar(%w[dtf]) }.not_to change(Pedido, :count)
     expect(criar(%w[dtf])).to eq(:ja_existe)
   end
 
-  it "creates nothing for a kind it has no sample of" do
+  it "creates nothing, not even the client, when no kind is produced" do
+    expect(criar([])).to eq(:nada_a_criar)
+    expect(Client.where(exemplo: true)).to be_empty
+  end
+
+  it "can be made again after the dono erased it" do
     criar(%w[dtf])
-    expect(Pedido.where(exemplo: true).pluck(:tipo).uniq).to eq(%w[dtf])
     ExemploDaEmpresa.apagar!(**autoria)
-    expect { criar(%w[dublagem]) }.not_to change(Pedido, :count)
+    expect(criar(%w[dtf])).to eq(:criado)
+    expect(Client.where(exemplo: true, deleted_at: nil).pluck(:name)).to eq([ "Cliente de exemplo 2" ])
   end
 end
 
@@ -66,5 +82,28 @@ RSpec.describe CriarExemplo, "calçado" do
     expect(Molde.where(exemplo: true).count).to eq(1)
     expect(Arquivo.where(exemplo: true, category: "corte").pluck(:organized)).to eq([ true, true ])
     expect(Pedido.where(exemplo: true).order(:id).pluck(:status)).to eq(%w[rascunho confirmado em_producao entregue])
+  end
+end
+
+RSpec.describe CriarExemplo, "dublagem" do
+  before { Empresa.atual || create(:empresa) }
+
+  it "creates a construção, its done ordem and a dubbed tecido pedido per stage, and can be made again" do
+    produzimos = OQueProduzimos.new(%w[dublagem])
+    autoria = { changed_by: "127.0.0.1", user: nil }
+    described_class.call(autoria: autoria, produzimos: produzimos)
+    expect(Construcao.where(exemplo: true).count).to eq(1)
+    expect(OrdemDublagem.pluck(:status)).to eq(%w[feita])
+    expect(Pedido.where(exemplo: true).order(:id).pluck(:status)).to eq(%w[rascunho confirmado em_producao entregue])
+    expect(ItemPedido.where(pedido: Pedido.where(exemplo: true)).pluck(:construcao_id).uniq).to eq([ Construcao.find_by(exemplo: true).id ])
+  end
+
+  it "makes the dublagem sample again after it was erased" do
+    produzimos = OQueProduzimos.new(%w[dublagem])
+    autoria = { changed_by: "127.0.0.1", user: nil }
+    described_class.call(autoria: autoria, produzimos: produzimos)
+    ExemploDaEmpresa.apagar!(**autoria)
+    expect(described_class.call(autoria: autoria, produzimos: produzimos)).to eq(:criado)
+    expect(Pedido.where(exemplo: true, deleted_at: nil).pluck(:status).sort).to eq(%w[confirmado em_producao entregue rascunho])
   end
 end
