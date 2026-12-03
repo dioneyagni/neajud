@@ -17,7 +17,9 @@ class MapaDoSistema
   TIPOS_DE_ACAO = %w[link post dialogo ancora].freeze
 
   Bloco = Struct.new(:id, :nome, :cor, keyword_init: true)
-  Parte = Struct.new(:id, :nome, :bloco, :pagina, :icone, :precisa, :alimenta, :preenche, :vazio, keyword_init: true)
+  Parte = Struct.new(:id, :nome, :bloco, :pagina, :icone, :precisa, :alimenta, :preenche, :vazio, :tour, keyword_init: true)
+  # One balloon of a page tour: texto, and alvo (a CSS selector to highlight, or nil).
+  PassoDoTour = Struct.new(:texto, :alvo, keyword_init: true)
   Vazio = Struct.new(:titulo, :texto, :acao, :falta, :depois, keyword_init: true)
   Acao = Struct.new(:rotulo, :tipo, :alvo, :permissao, keyword_init: true)
   Contagem = Struct.new(:id, :parte, :rotulo, :nenhum, :algum, keyword_init: true)

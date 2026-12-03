@@ -66,6 +66,20 @@ class User < ApplicationRecord
     update!(password: nova, trocar_senha: false)
   end
 
+  # Primeiros passos 6/6: has the person finished or skipped this part's page tour?
+  # Usage: user.viu_o_tour?("painel") # => false
+  def viu_o_tour?(parte_id)
+    tours_vistos.include?(parte_id.to_s)
+  end
+
+  # Idempotent; the "?" button replays a tour without touching this.
+  # Usage: user.viu_o_tour!("painel")
+  def viu_o_tour!(parte_id)
+    return if viu_o_tour?(parte_id)
+
+    update!(tours_vistos: tours_vistos + [ parte_id.to_s ])
+  end
+
   # What this user may do; without a vínculo, nothing.
   # Usage: user.autorizacao.pode?(:pedidos, :editar)
   def autorizacao

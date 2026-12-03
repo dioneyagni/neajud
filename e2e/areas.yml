@@ -204,7 +204,7 @@ areas:
       - "app/assets/stylesheets/painel_tempo.css"
   # Primeiros passos 1/6 (26/11/2026): the map and the empty screens.
   primeiros-passos:
-    specs: [primeiros-passos, autenticacao, assistente, o-que-produzimos, exemplo, passeio]
+    specs: [primeiros-passos, autenticacao, assistente, o-que-produzimos, exemplo, passeio, tours]
     arquivos:
       - "config/assistente.yml"
       - "app/services/{passos_do_assistente,aplicar_passo_do_assistente,conteudo_do_assistente,cadastro_de_materiais}.rb"
@@ -216,6 +216,11 @@ areas:
       - "app/views/layouts/_balao_do_passeio.html.erb"
       - "app/services/passeio_do_exemplo.rb"
       - "app/helpers/passeio_helper.rb"
+      - "app/controllers/tours_controller.rb"
+      - "app/helpers/tour_helper.rb"
+      - "app/views/layouts/_tour_da_pagina.html.erb"
+      - "app/javascript/controllers/tour_controller.js"
+      - "app/assets/stylesheets/tours.css"
       - "app/views/{assistente,layouts/assistente}*"
       - "app/views/assistente/**/*"
       - "app/views/layouts/assistente.html.erb"

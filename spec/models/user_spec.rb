@@ -75,4 +75,15 @@ RSpec.describe User do
       expect(described_class.com_acesso).to be_empty
     end
   end
+
+  # Primeiros passos 6/6: a page tour opens by itself until it is seen once.
+  describe "#viu_o_tour!" do
+    it "remembers a seen tour once, per part" do
+      user = create(:user)
+      expect(user.viu_o_tour?("painel")).to be(false)
+      user.viu_o_tour!(:painel)
+      user.viu_o_tour!("painel")
+      expect([ user.reload.tours_vistos, user.viu_o_tour?(:painel), user.viu_o_tour?("pedido") ]).to eq([ [ "painel" ], true, false ])
+    end
+  end
 end

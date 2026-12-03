@@ -35,6 +35,12 @@ RSpec.describe MapaDoSistema do
       'maquinas: action target "sem_rota" has no route'))
   end
 
+  # Primeiros passos 6/6: the page tours live in the map too.
+  it "reads the tour steps of a part, and refuses a step with no texto" do
+    expect(described_class.parte(:painel).tour.map(&:texto)).to all(be_present)
+    expect { mapa(cliente: { tour: [ { "alvo" => ".x" } ] }) }.to raise_error(MapaDoSistema::Invalido, /cliente: tour step .* needs a texto/)
+  end
+
   it "says an unknown part's name and the ones expected" do
     expect { described_class.parte(:fantasma) }.to raise_error(MapaDoSistema::Invalido, /unknown part :fantasma of the map; expected one of empresa, funcoes/)
   end

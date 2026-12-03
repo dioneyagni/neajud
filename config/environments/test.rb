@@ -44,6 +44,11 @@ Rails.application.configure do
   # The E2E server (bin/e2e sets E2E_SOLID_QUEUE=1) uses Solid Queue like
   # production, so uploads return before processing and specs wait for the
   # status the UI shows (plano Etapa 0.3).
+  # Primeiros passos 6/6: the page tours open by themselves on a first visit;
+  # the E2E server turns that off so a balloon never covers another spec's
+  # clicks (the tour's own spec replays it with the "?").
+  config.x.tours_automaticos = ENV["E2E_SOLID_QUEUE"] != "1"
+
   if ENV["E2E_SOLID_QUEUE"] == "1"
     config.active_job.queue_adapter = :solid_queue
     config.solid_queue.connects_to = { database: { writing: :queue } }
