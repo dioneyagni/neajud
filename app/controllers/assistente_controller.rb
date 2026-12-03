@@ -66,7 +66,9 @@ class AssistenteController < ApplicationController
 
   def concluir
     empresa.update!(assistente_passo: nil, assistente_concluido_em: Time.current)
-    redirect_to painel_path, notice: "Pronto! A fábrica está configurada. Dá para refazer o assistente em Parâmetros › Empresa."
+    # 5/6a: the welcome screen next, once; Painel when the dono has seen it.
+    destino = Current.user.boas_vindas_pendente ? boas_vindas_path : painel_path
+    redirect_to destino, notice: "Pronto! A fábrica está configurada. Dá para refazer o assistente em Parâmetros › Empresa."
   end
 
   # What each step shows: the kinds marked, and what already exists (done).

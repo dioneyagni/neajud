@@ -1,0 +1,26 @@
+<%# Primeiros passos 5/6a: the welcome screen — shortcuts by the map's parts, the sample data for the dono. %>
+<% content_for :title, "Boas-vindas · Neajud" %>
+<section class="boas-vindas" data-boas-vindas>
+  <h2>Bem-vindo<%= ", #{Current.user.nome}" %>!</h2>
+  <p class="boas-vindas-lead">Por onde começar? Escolha um atalho — ou conheça o sistema com dados de exemplo.</p>
+  <ul class="boas-vindas-atalhos">
+    <% @atalhos.each do |id, frase| %>
+      <% parte = MapaDoSistema.parte(id) %>
+      <% next if parte.vazio&.acao && !pode_a_acao_do_mapa?(parte.vazio.acao) %>
+      <li class="boas-vindas-atalho estado-vazio--<%= MapaDoSistema.blocos.fetch(parte.bloco).cor %>" data-atalho="<%= id %>">
+        <span class="estado-vazio-icone"><%= icone_da_parte(parte.icone) %></span>
+        <div>
+          <%= link_to parte.nome, caminho_da_parte(parte) %>
+          <p><%= frase %></p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <% if dono? && !ExemploDaEmpresa.existe? %>
+    <div class="boas-vindas-exemplo" data-boas-vindas-exemplo>
+      <p>Prefere ver funcionando? O exemplo cria um cliente, artes e pedidos em cada etapa. Dá para ocultar ou apagar quando quiser.</p>
+      <%= button_to "Criar o exemplo", exemplo_path, method: :post, class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+  <p class="boas-vindas-fim"><%= link_to "Ir para o Painel", painel_path, class: "btn btn-primary" %></p>
+</section>

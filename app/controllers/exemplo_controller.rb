@@ -16,7 +16,7 @@ class ExemploController < ApplicationController
   # Usage: POST /exemplo — the job creates it; the banner shows when it ends.
   def create
     CriarExemploJob.perform_later(Current.user.id, request.remote_ip)
-    redirect_to edit_parametros_path, status: :see_other, notice: "Criando o exemplo… o aviso no topo da página aparece quando terminar."
+    redirect_back_or_to edit_parametros_path, status: :see_other, notice: "Criando o exemplo… o aviso no topo da página aparece quando terminar."
   end
 
   # Usage: DELETE /exemplo

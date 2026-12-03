@@ -14,7 +14,8 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 | **4/6b** | O exemplo do tecido (corrida e cor lisa) (abaixo) |
 | **4/6c** | O exemplo do calçado (molde e corte de amostra) (abaixo) |
 | **4/6d** | O exemplo da dublagem (abaixo) |
-| 5/6 | A tela de boas-vindas com o play: balões que digitam e salvam o exemplo, e os atalhos |
+| **5/6a** | A tela de boas-vindas e os atalhos (abaixo) |
+| 5/6b | O play: balões que digitam e salvam o exemplo |
 | 6/6 | Os tours curtos por página na primeira visita, e o "?" para refazer |
 
 Decisões (26/11/2026): Q1 dados de exemplo com exibir/ocultar; Q2a no mesmo
@@ -241,3 +242,21 @@ baixa e o mínimo de metros do dono.
   cliente) quando a fábrica não produz nenhum tipo.
 - **Fora do exemplo:** a dublagem feita no pedido (depois da estampa, com cola)
   não tem exemplo; só a que passa pelo estoque.
+
+## A tela de boas-vindas (5/6a)
+
+Decidido em 03/12/2026: só a tela e os atalhos agora (o play com balões é o
+5/6b), e a equipe também vê, uma vez.
+
+- **Quem e quando:** `users.boas_vindas_pendente` (padrão falso: quem já existe
+  não é "novo"). Liga em `ConfiguracaoInicialService` (o dono) e em
+  `CadastroDeUsuarioService` (usuário novo da equipe; cliente final não). O
+  dono cai nela ao **concluir o assistente**; os outros, no primeiro login
+  (`pagina_inicial`). O dono com o assistente por terminar não é desviado.
+- **Abrir marca como vista** (`GET /boas_vindas`): clicar num atalho não a
+  traz de volta; a rota continua aberta para quem quiser rever. Só a equipe.
+- **Atalhos:** `AtalhosDeBoasVindas::PARTES` (cliente, arte, pedido, painel),
+  com ícone, nome e página do `config/mapa.yml`; o que a pessoa não pode fazer
+  (a `permissao` da ação vazia do mapa) não aparece. O dono vê também "Criar o
+  exemplo" (o mesmo `POST /exemplo`, que volta para a tela) enquanto não há
+  exemplo.

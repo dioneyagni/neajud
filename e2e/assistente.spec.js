@@ -45,11 +45,14 @@ runSpec("Assistente E2E Tests", async ({ page, test }) => {
     await page.waitForURL("**/assistente/materiais");
   });
 
-  await test("Concluir registers the typical materials and ends on the Painel, the reminder gone", async () => {
+  await test("Concluir registers the typical materials and ends on the welcome screen, the reminder gone", async () => {
     if (!(await page.locator("[data-material='filme_dtf']").count())) throw new Error("The DTF film isn't offered");
     await page.locator("input.assistente-avancar[value='Concluir']").click();
-    await page.waitForURL("**/painel");
+    await page.waitForURL("**/boas_vindas");
     await waitForText(page, "Pronto! A fábrica está configurada.");
+    await page.locator("[data-atalho='painel'] a").waitFor();
+    await page.locator('a:has-text("Ir para o Painel")').click();
+    await page.waitForURL("**/painel");
     // Ended, the wizard reminds no one.
     if (await page.locator("[data-aviso-do-assistente]").count()) throw new Error("The reminder stayed after Concluir");
   });

@@ -433,6 +433,14 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       expect([ turno.reload.nome, ExcecaoCalendario.count, RitmoProducao.count ]).to eq([ "Manhã", 1, 0 ])
     end
 
+    # Primeiros passos 5/6a: the welcome screen is the team's, never a cliente final's.
+    it "the welcome screen is the team's: a cliente final gets a 403" do
+      funcao = create(:funcao, :para_cliente, niveis: Autorizacao::NIVEL_MAXIMO_PARA_CLIENTE)
+      entrar_como(create(:vinculo, user: create(:user), client: client, funcao: funcao).user)
+      get boas_vindas_path
+      expect(response).to have_http_status(:forbidden)
+    end
+
     it "a stop is created and ended by who programs the production, not removed" do
       parada = ExcecaoCalendario.create!(data: Date.current, nome: "Calandra parada", etapa: "calandra")
       entrar_com_funcao(niveis: { "pedidos" => 1 })
