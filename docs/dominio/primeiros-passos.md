@@ -15,7 +15,7 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 | **4/6c** | O exemplo do calçado (molde e corte de amostra) (abaixo) |
 | **4/6d** | O exemplo da dublagem (abaixo) |
 | **5/6a** | A tela de boas-vindas e os atalhos (abaixo) |
-| 5/6b | O play: balões que digitam e salvam o exemplo |
+| **5/6b** | O passeio: balões sobre o exemplo (abaixo) |
 | 6/6 | Os tours curtos por página na primeira visita, e o "?" para refazer |
 
 Decisões (26/11/2026): Q1 dados de exemplo com exibir/ocultar; Q2a no mesmo
@@ -260,3 +260,23 @@ Decidido em 03/12/2026: só a tela e os atalhos agora (o play com balões é o
   (a `permissao` da ação vazia do mapa) não aparece. O dono vê também "Criar o
   exemplo" (o mesmo `POST /exemplo`, que volta para a tela) enquanto não há
   exemplo.
+
+## O passeio (5/6b)
+
+Decidido em 03/12/2026: o play virou **passeio** — o sistema não digita em
+formulários (frágil a cada mudança de campo); os balões levam por telas reais
+sobre o exemplo que já existe, e a pessoa clica Próximo. Toda a equipe pode
+fazer.
+
+- **Começar:** "Fazer o passeio" na boas-vindas (`POST /passeio`): liga
+  `mostra_exemplo` da pessoa; sem exemplo, enfileira `CriarExemploJob` (nunca
+  na requisição) e a espera (`GET /passeio`, recarrega a cada 2 s, desiste em
+  ~90 s com "Tentar de novo"); sem nenhum tipo que o exemplo construa, volta à
+  boas-vindas com aviso.
+- **Passos:** `PasseioDoExemplo::PASSOS` (cliente, arte, pedido, painel), cada
+  um com a parte do mapa e o texto. Quem não pode abrir a página do passo não o
+  vê (`PasseioHelper#passos_do_passeio`).
+- **Balão:** `layouts/_balao_do_passeio`, desenhado pelo `?passeio=N` da URL
+  (sem estado no servidor): "Próximo" vai a `GET /passeio?passo=N+1`, que
+  redireciona à página do passo; "Sair"/"Terminar" voltam à página sem o
+  parâmetro. Nunca em parcial de broadcast.

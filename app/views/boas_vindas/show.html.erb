@@ -6,7 +6,7 @@
   <ul class="boas-vindas-atalhos">
     <% @atalhos.each do |id, frase| %>
       <% parte = MapaDoSistema.parte(id) %>
-      <% next if parte.vazio&.acao && !pode_a_acao_do_mapa?(parte.vazio.acao) %>
+      <% next unless parte_ao_alcance?(parte) %>
       <li class="boas-vindas-atalho estado-vazio--<%= MapaDoSistema.blocos.fetch(parte.bloco).cor %>" data-atalho="<%= id %>">
         <span class="estado-vazio-icone"><%= icone_da_parte(parte.icone) %></span>
         <div>
@@ -22,5 +22,9 @@
       <%= button_to "Criar o exemplo", exemplo_path, method: :post, class: "btn btn-secondary" %>
     </div>
   <% end %>
+  <div class="boas-vindas-passeio" data-boas-vindas-passeio>
+    <p>Quer um passeio guiado? Balões mostram, nas telas de verdade, o que o exemplo já criou.</p>
+    <%= button_to "Fazer o passeio", passeio_path, method: :post, class: "btn btn-secondary" %>
+  </div>
   <p class="boas-vindas-fim"><%= link_to "Ir para o Painel", painel_path, class: "btn btn-primary" %></p>
 </section>

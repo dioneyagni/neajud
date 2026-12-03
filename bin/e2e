@@ -61,6 +61,8 @@ E2E_SPECS=(
   assistente
   # Primeiros passos 2/6b: "O que produzimos", from what the wizard marked.
   o-que-produzimos
+  # Primeiros passos 5/6b: the guided tour, over a marked sample it erases.
+  passeio
   # Primeiros passos 3/6: the sample data's banner, hide/show and erase.
   exemplo
 )

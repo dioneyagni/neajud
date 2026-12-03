@@ -50,6 +50,12 @@ module EstadoVazioHelper
     end
   end
 
+  # May the person open the part? Its empty screen's action decides; a part
+  # with none is open to the team.
+  def parte_ao_alcance?(parte)
+    parte.vazio&.acao.nil? || pode_a_acao_do_mapa?(parte.vazio.acao)
+  end
+
   # Where a part's empty screen sends: its page, at the anchor of its action.
   def caminho_da_parte(parte)
     return unless parte.pagina
