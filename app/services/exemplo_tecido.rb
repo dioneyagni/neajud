@@ -8,11 +8,10 @@
 #
 # Usage: ExemploTecido.new(client: cliente, amostras: AmostrasDoExemplo.new, autoria: { changed_by: "exemplo" }).criar!
 class ExemploTecido
+  include ConstrutorDeExemplo
+
   OBRAS = { "corrida" => { metros: 12.5, lado_mm: 300 }, "cor_lisa" => { metros: 3, lado_mm: 200 } }.freeze
-  MATERIAIS = %w[oxford_branco papel].freeze
   PRECO_DA_IMPRESSAO = 12
-  # Stock that comes in with the sample: more than the four pedidos use.
-  METROS_EM_ESTOQUE = 200
 
   def initialize(client:, amostras:, autoria:)
     @client = client
@@ -22,7 +21,7 @@ class ExemploTecido
 
   def criar!
     @client.update!(preco_impressao_metro_tecido: PRECO_DA_IMPRESSAO)
-    tecido, papel = materiais
+    tecido, papel = cadastrar_materiais(%w[oxford_branco papel])
     estocar(tecido, client: @client)
     estocar(papel)
     artes = OBRAS.keys.each_with_index.map { |tipo, indice| criar_obra(tipo, indice, tecido) }
@@ -31,24 +30,10 @@ class ExemploTecido
 
   private
 
-  def materiais
-    ids = ConteudoDoAssistente.materiais.slice(*MATERIAIS)
-    cadastro = CadastroDeMateriais.new(grupos: ConteudoDoAssistente.grupos.select { |g| ids.values.map { |m| m[:grupo] }.include?(g[:nome]) }, materiais: ids).call
-    cadastro[:materiais].values_at(*MATERIAIS).tap { |lista| raise "sample materials not registered: #{cadastro[:recusados].inspect}" if lista.any?(&:nil?) }
-  end
-
-  def estocar(material, client: nil)
-    MovimentoEstoque.create!(materia_prima: material, client: client, da_empresa: client.nil?, tipo: "entrada", quantidade: METROS_EM_ESTOQUE)
-  end
-
   def criar_obra(tipo, indice, tecido)
     arte = Arte.novo_do_tipo(tipo).tap { |nova| nova.materia_prima = tecido }.tap(&:save!)
     @amostras.amostra(indice, OBRAS.fetch(tipo)[:lado_mm]) do |upload|
-      arquivo = arte.arquivos.build(client: @client, nome: "#{tipo == 'corrida' ? 'Estampa corrida' : 'Cor lisa'} de exemplo", exemplo: true)
-      ArquivoUploadService.call(upload, remote_ip: @autoria[:changed_by], arquivo: arquivo)
-      raise "sample file of #{tipo} not saved: #{arquivo.errors.full_messages.to_sentence}" unless arquivo.persisted?
-
-      ArquivoProcessingJob.perform_now(arquivo.approved_version_id)
+      subir_e_processar(arte.arquivos.build(client: @client, nome: "#{tipo == 'corrida' ? 'Estampa corrida' : 'Cor lisa'} de exemplo", exemplo: true), upload)
     end
     arte.reload
   end
@@ -68,23 +53,16 @@ class ExemploTecido
   def avancar(pedido, estado)
     return pedido if estado == "confirmado"
 
-    baixar(pedido, "impressao")
+    baixar(pedido, "impressao", metros_do_pedido(pedido))
     return pedido.reload if estado == "em_producao"
 
-    baixar(pedido, "calandra")
+    baixar(pedido, "calandra", metros_do_pedido(pedido))
     EntregarPedidoService.call(pedido.reload, confirmar: true, user: @autoria[:user])
     pedido.reload
   end
 
-  # At least the dono's minimum per item (Parâmetros "Tecido"): a sample that
-  # the factory's own rule refuses couldn't be confirmed (E2E of 4/6b, minimum 10 m).
+  # E2E of 4/6b: the shared database has a 10 m minimum.
   def metros_da_obra(tipo)
-    [ OBRAS.fetch(tipo)[:metros].to_d, Empresa.atual&.metragem_minima_tecido.to_d ].max
-  end
-
-  def baixar(pedido, etapa)
-    metros = format("%.1f", pedido.itens_pedido.sum(:metros)).tr(".", ",")
-    baixa = RegistrarBaixaService.call(pedido, etapa: etapa, nivel: "pedido", medida: metros, confirmar: true, **@autoria)
-    raise "sample baixa #{etapa} of pedido #{pedido.uuid} refused: #{baixa.mensagem}" unless baixa.estado == :ok
+    metros_com_minimo(OBRAS.fetch(tipo)[:metros])
   end
 end

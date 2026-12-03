@@ -70,7 +70,7 @@ class Visibilidade
 
   # Primeiros passos 3/6: sample data. These models carry `exemplo`; an Arte
   # is sample when one of its arquivos is; a pedido's children follow it.
-  COM_EXEMPLO = %w[Client Molde Arquivo Pedido].freeze
+  COM_EXEMPLO = %w[Client Molde Arquivo Pedido Construcao].freeze
   EXEMPLO_DO_PEDIDO = %w[ItemPedido BaixaProducao].freeze
 
   # abertos: the client's open kinds; read from its grid when not given.

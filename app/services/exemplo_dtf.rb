@@ -6,6 +6,8 @@
 #
 # Usage: ExemploDtf.new(client: cliente, amostras: AmostrasDoExemplo.new, autoria: { changed_by: "exemplo" }).criar!
 class ExemploDtf
+  include ConstrutorDeExemplo
+
   TAMANHOS = { "P" => 40, "M" => 60 }.freeze
   QUANTIDADES = { "P" => 120, "M" => 60 }.freeze
   # The film the Impressão baixa reports, in meters.
@@ -35,10 +37,7 @@ class ExemploDtf
 
   def subir(arte, rotulo, upload)
     arquivo = arte.arquivos.build(client: @client, tamanho_rotulo: rotulo, nome: "Etiqueta de exemplo", exemplo: true)
-    ArquivoUploadService.call(upload, remote_ip: @autoria[:changed_by], arquivo: arquivo)
-    raise "sample file #{rotulo} not saved: #{arquivo.errors.full_messages.to_sentence}" unless arquivo.persisted?
-
-    ArquivoProcessingJob.perform_now(arquivo.approved_version_id)
+    subir_e_processar(arquivo, upload)
   end
 
   def pedido_em(estado, arte)
@@ -53,9 +52,7 @@ class ExemploDtf
   def avancar(pedido, estado)
     return pedido if estado == "confirmado"
 
-    baixa = RegistrarBaixaService.call(pedido, etapa: "impressao", nivel: "pedido", medida: METROS_DE_FILME, confirmar: true, **@autoria)
-    raise "sample baixa of pedido #{pedido.uuid} refused: #{baixa.mensagem}" unless baixa.estado == :ok
-
+    baixar(pedido, "impressao", METROS_DE_FILME)
     return pedido.reload if estado == "em_producao"
 
     EntregarPedidoService.call(pedido.reload, confirmar: true, user: @autoria[:user])

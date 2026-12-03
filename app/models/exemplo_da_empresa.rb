@@ -6,7 +6,7 @@
 # Usage: ExemploDaEmpresa.existe?            # => true while any sample remains
 #        ExemploDaEmpresa.apagar!(**autoria) # => number of records trashed
 class ExemploDaEmpresa
-  MODELOS = [ Pedido, Arquivo, Molde, Client ].freeze
+  MODELOS = [ Pedido, Arquivo, Molde, Construcao, Client ].freeze
 
   def self.existe?
     MODELOS.any? { |modelo| modelo.ativos.exists?(exemplo: true) }

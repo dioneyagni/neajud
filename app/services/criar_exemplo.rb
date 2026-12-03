@@ -4,11 +4,10 @@
 # nothing. Run by CriarExemploJob (the files are processed there, never in
 # the request); the 5/6 play calls it too.
 #
-# Usage: CriarExemplo.call(autoria: { changed_by: ip, user: user }) # => :criado | :ja_existe
+# Usage: CriarExemplo.call(autoria: { changed_by: ip, user: user }) # => :criado | :ja_existe | :nada_a_criar
 class CriarExemplo
-  # One builder per kind, each answering `criar!`. Kinds without one yet
-  # (4/6b tecido, 4/6c calçado and dublagem) are skipped.
-  CONSTRUTORES = { "dtf" => ExemploDtf, "tecido" => ExemploTecido, "calcado" => ExemploCalcado }.freeze
+  # One builder per kind of the wizard, each answering `criar!`.
+  CONSTRUTORES = { "dtf" => ExemploDtf, "tecido" => ExemploTecido, "calcado" => ExemploCalcado, "dublagem" => ExemploDublagem }.freeze
   NOME_DO_CLIENTE = "Cliente de exemplo".freeze
 
   def self.call(autoria:, amostras: AmostrasDoExemplo.new, produzimos: OQueProduzimos.atual)
@@ -24,10 +23,11 @@ class CriarExemplo
   def call
     return :ja_existe if ExemploDaEmpresa.existe?
 
+    construtores = CONSTRUTORES.select { |tipo, _| produz?(tipo) }.values
+    return :nada_a_criar if construtores.empty?
+
     client = Client.create!(name: nome_livre, responsible: "Equipe de exemplo", exemplo: true)
-    CONSTRUTORES.each do |tipo, construtor|
-      construtor.new(client: client, amostras: @amostras, autoria: @autoria).criar! if produz?(tipo)
-    end
+    construtores.each { |construtor| construtor.new(client: client, amostras: @amostras, autoria: @autoria).criar! }
     :criado
   end
 

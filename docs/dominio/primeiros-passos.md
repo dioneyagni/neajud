@@ -13,7 +13,7 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 | **4/6a** | O exemplo do DTF e o serviço `CriarExemplo` (abaixo) |
 | **4/6b** | O exemplo do tecido (corrida e cor lisa) (abaixo) |
 | **4/6c** | O exemplo do calçado (molde e corte de amostra) (abaixo) |
-| 4/6d | O exemplo da dublagem |
+| **4/6d** | O exemplo da dublagem (abaixo) |
 | 5/6 | A tela de boas-vindas com o play: balões que digitam e salvam o exemplo, e os atalhos |
 | 6/6 | Os tours curtos por página na primeira visita, e o "?" para refazer |
 
@@ -217,3 +217,27 @@ ligantes, das construções e do preço do dublado).
   clientes continua no controller.
 - Exige um modelo oficial com 29 e 30 na grade (`catalogo:sincronizar`); sem
   ele o job falha dizendo isso.
+
+## O exemplo da dublagem (4/6d)
+
+Fecha a 4/6: todo tipo do assistente tem seu construtor em `CriarExemplo`. As
+partes comuns dos quatro (`ExemploDtf`, `ExemploTecido`, `ExemploCalcado`,
+`ExemploDublagem`) ficam em `ConstrutorDeExemplo`: cadastrar os materiais do
+assistente, dar entrada no estoque, subir e processar um arquivo, registrar a
+baixa e o mínimo de metros do dono.
+
+- **`ExemploDublagem`:** importa a rede de dublagens (só acrescenta), cadastra o
+  Oxford, a Lona, o papel e um filme de 35 µm e monta a construção Oxford
+  sobre Lona (R$ 46 por metro, dubla antes da estampa, marcada `exemplo`). Dá
+  entrada nos componentes, gera e faz uma ordem de 50 m (o dublado entra no
+  estoque) e cria uma corrida de 12,5 m com quatro pedidos estampados no
+  dublado: rascunho, confirmado, em produção (Impressão) e entregue
+  (Calandra). O dublado do estoque cobre os três confirmados.
+- **Apagar e criar de novo:** o nome da construção continua único na Lixeira, então
+  o exemplo seguinte restaura a construção do exemplo apagado em vez de criar
+  outra. `construcoes.exemplo` é a marca (migração `AdicionaExemploAConstrucoes`,
+  backup `20261203-082833-antes-exemplo-dublagem`, rollback testado).
+- **Sem exemplo, sem cliente:** `CriarExemplo` devolve `:nada_a_criar` (e não cria o
+  cliente) quando a fábrica não produz nenhum tipo.
+- **Fora do exemplo:** a dublagem feita no pedido (depois da estampa, com cola)
+  não tem exemplo; só a que passa pelo estoque.

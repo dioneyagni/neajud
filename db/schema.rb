@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   create_table "alteracoes_arte", force: :cascade do |t|
     t.string "uuid", null: false
     t.integer "arte_id", null: false
@@ -330,8 +330,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.integer "restored_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "exemplo", default: false, null: false
     t.index ["client_id"], name: "index_construcoes_on_client_id"
     t.index ["deleted_at"], name: "index_construcoes_on_deleted_at"
+    t.index ["exemplo"], name: "index_construcoes_on_exemplo"
     t.index ["materia_prima_id"], name: "index_construcoes_on_materia_prima_id", unique: true
     t.index ["uuid"], name: "index_construcoes_on_uuid", unique: true
   end
