@@ -28,6 +28,15 @@ RSpec.describe ArquivoUploadService do
     FileUtils.rm_rf(File.join(ArquivoVersion::STORAGE_BASE, arquivo.uuid)) if arquivo&.persisted?
   end
 
+  # CI of #243: the sample data processes its files itself; queued as well,
+  # the two runs raced on the version's metadata.
+  it "leaves the version pending, unprocessed, when it isn't to be queued" do
+    arquivo = described_class.call(upload(fixtures.join("02-no_spot.tif")), remote_ip: "1.2.3.4", em_fila: false)
+    expect([ arquivo.persisted?, arquivo.approved_version.status ]).to eq([ true, "pending" ])
+  ensure
+    FileUtils.rm_rf(File.join(ArquivoVersion::STORAGE_BASE, arquivo.uuid)) if arquivo&.persisted?
+  end
+
   # Etapa 1.2 (3/3, parte 3c): "…-ESQ" in the name is the side; one already
   # set (the upload's conference) wins.
   it "reads the side from the file name unless it was set" do

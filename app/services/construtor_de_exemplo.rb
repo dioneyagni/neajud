@@ -25,9 +25,10 @@ module ConstrutorDeExemplo
     MovimentoEstoque.create!(materia_prima: material, client: client, da_empresa: client.nil?, tipo: "entrada", quantidade: metros)
   end
 
-  # The upload flow of a gallery file, then its processing (here, in the job).
+  # The upload flow of a gallery file, then its processing here, in the job —
+  # never also queued: both would write the version's metadata (CI of #243).
   def subir_e_processar(arquivo, upload)
-    ArquivoUploadService.call(upload, remote_ip: @autoria[:changed_by], arquivo: arquivo)
+    ArquivoUploadService.call(upload, remote_ip: @autoria[:changed_by], arquivo: arquivo, em_fila: false)
     raise "sample file #{arquivo.filename.inspect} not saved: #{arquivo.errors.full_messages.to_sentence}" unless arquivo.persisted?
 
     ArquivoProcessingJob.perform_now(arquivo.approved_version_id)

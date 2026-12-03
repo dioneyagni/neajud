@@ -6,14 +6,18 @@
 # never inside the request (plano Etapa 0.3). The version starts "pending".
 # Returns the arquivo: persisted on success, with errors otherwise.
 #
+# `em_fila: false` leaves the processing to the caller (the sample data
+# processes each file itself, in its own job: queued as well, the two runs
+# would race on the version's metadata).
+#
 # Usage: arquivo = ArquivoUploadService.call(upload, remote_ip: request.remote_ip,
 #                                            arquivo: Arquivo.new(client_id: 3))
 #        arquivo.persisted? # => true
 class ArquivoUploadService
   MAX_FILE_SIZE = 1.gigabyte
 
-  def self.call(upload, remote_ip:, arquivo: Arquivo.new)
-    new(upload, remote_ip, arquivo).call
+  def self.call(upload, remote_ip:, arquivo: Arquivo.new, em_fila: true)
+    new(upload, remote_ip, arquivo, em_fila).call
   end
 
   # [attribute, message] when the file's real format doesn't match extension,
@@ -31,17 +35,19 @@ class ArquivoUploadService
     nil
   end
 
-  def initialize(upload, remote_ip, arquivo)
+  def initialize(upload, remote_ip, arquivo, em_fila = true)
     @upload = upload
     @remote_ip = remote_ip
     @arquivo = arquivo
+    @em_fila = em_fila
   end
 
   def call
     preencher_metadados
     return @arquivo unless tamanho_ok? && tipo_ok? && @arquivo.save
 
-    ArquivoProcessingJob.perform_later(criar_versao!.id)
+    versao = criar_versao!
+    ArquivoProcessingJob.perform_later(versao.id) if @em_fila
     @arquivo
   end
 

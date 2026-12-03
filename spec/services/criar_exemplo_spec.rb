@@ -18,6 +18,17 @@ RSpec.describe CriarExemplo do
     expect(Pedido.where(exemplo: true).order(:id).pluck(:status)).to eq(%w[rascunho confirmado em_producao entregue])
   end
 
+  # CI of #243: queued as well as processed by the builder, a file was
+  # processed twice at once and the job failed on its metadata.
+  it "processes each file once: the builder does it, the queue is never asked to" do
+    ActiveJob::Base.queue_adapter = :test
+    criar(%w[dtf])
+    expect(ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job[:job] }).not_to include(ArquivoProcessingJob)
+    expect(Arquivo.where(exemplo: true).map { |arquivo| arquivo.approved_version.reload.status }.uniq).to eq(%w[processed])
+  ensure
+    ActiveJob::Base.queue_adapter = :inline
+  end
+
   it "does nothing while a sample exists" do
     criar(%w[dtf])
     expect { criar(%w[dtf]) }.not_to change(Pedido, :count)
