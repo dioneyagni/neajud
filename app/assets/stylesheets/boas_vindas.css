@@ -9,3 +9,10 @@
 .boas-vindas-exemplo { background: #fef7e0; border: 1px solid #f9e2a0; border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; }
 .boas-vindas-exemplo form { margin: 0; }
 .boas-vindas-fim { text-align: right; }
+
+.boas-vindas-passeio { margin: 16px 0; padding: 12px 16px; border: 1px solid #dadce0; border-radius: 8px; }
+/* The tour's balloon (5/6b): fixed at the corner so it sits over any page. */
+.balao-passeio { position: fixed; right: 24px; bottom: 24px; z-index: 50; width: min(340px, calc(100vw - 32px)); padding: 14px 16px; background: #fff; border: 2px solid #1a73e8; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+.balao-passeio p { margin: 0 0 8px; }
+.balao-passeio-passo { font-size: 12px; color: #1a73e8; font-weight: 600; }
+.balao-passeio-acoes { display: flex; justify-content: flex-end; gap: 8px; }

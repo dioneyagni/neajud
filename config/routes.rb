@@ -15,6 +15,7 @@ Rails.application.routes.draw do
   end
   # What a cliente final sees by default, by kind (Etapa 2.8, 3a).
   # Primeiros passos 3/6: show/hide the sample data, and the dono erases it.
+  resource :passeio, only: %i[show create], controller: "passeio"
   resource :exemplo, only: %i[create update destroy], controller: "exemplo"
   resource :visibilidade, only: %i[edit update], controller: "visibilidade_padrao"
   # The dono's production parameters (Etapa 2.2, 1/3).

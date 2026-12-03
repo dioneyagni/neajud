@@ -441,6 +441,15 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       expect(response).to have_http_status(:forbidden)
     end
 
+    # Primeiros passos 5/6b: the tour is the team's, never a cliente final's.
+    it "the tour is the team's: a cliente final gets a 403" do
+      funcao = create(:funcao, :para_cliente, niveis: Autorizacao::NIVEL_MAXIMO_PARA_CLIENTE)
+      entrar_como(create(:vinculo, user: create(:user), client: client, funcao: funcao).user)
+      get passeio_path
+      post passeio_path
+      expect(response).to have_http_status(:forbidden)
+    end
+
     it "a stop is created and ended by who programs the production, not removed" do
       parada = ExcecaoCalendario.create!(data: Date.current, nome: "Calandra parada", etapa: "calandra")
       entrar_com_funcao(niveis: { "pedidos" => 1 })

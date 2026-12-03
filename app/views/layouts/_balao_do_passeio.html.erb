@@ -1,0 +1,17 @@
+<%# Primeiros passos 5/6b: the tour's balloon, drawn by the URL (?passeio=N). Never in a partial a broadcast renders (no user). %>
+<% if Current.user && !cliente_final? && (numero = passo_atual_do_passeio) %>
+  <% passos = passos_do_passeio %>
+  <% parte = MapaDoSistema.parte(passos[numero - 1][:parte]) %>
+  <aside class="balao-passeio" role="dialog" aria-label="Passeio" data-balao-passeio="<%= numero %>">
+    <p class="balao-passeio-passo">Passo <%= numero %> de <%= passos.size %> · <%= parte.nome %></p>
+    <p><%= passos[numero - 1][:texto] %></p>
+    <div class="balao-passeio-acoes">
+      <%= link_to "Sair do passeio", request.path, class: "btn btn-secondary btn-sm", data: { balao_sair: true } %>
+      <% if numero < passos.size %>
+        <%= link_to "Próximo", passeio_path(passo: numero + 1), class: "btn btn-primary btn-sm", data: { balao_proximo: true } %>
+      <% else %>
+        <%= link_to "Terminar", request.path, class: "btn btn-primary btn-sm", data: { balao_proximo: true } %>
+      <% end %>
+    </div>
+  </aside>
+<% end %>

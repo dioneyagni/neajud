@@ -1,0 +1,15 @@
+<%# Primeiros passos 5/6b: waits for the job that creates the sample, then the tour starts. %>
+<% content_for :title, "Preparando o passeio · Neajud" %>
+<% unless @desistiu %>
+  <% content_for :head do %><meta http-equiv="refresh" content="2;url=<%= passeio_path(passo: params[:passo], tentativa: @tentativa + 1) %>"><% end %>
+<% end %>
+<section class="boas-vindas" data-passeio-espera>
+  <% if @desistiu %>
+    <h2>O exemplo demorou demais</h2>
+    <p class="boas-vindas-lead">Algo impediu a criação do exemplo. Veja o registro do servidor ou tente de novo.</p>
+    <%= button_to "Tentar de novo", passeio_path, method: :post, class: "btn btn-primary" %>
+  <% else %>
+    <h2>Preparando o exemplo…</h2>
+    <p class="boas-vindas-lead">O sistema está criando o cliente, as artes e os pedidos. O passeio começa sozinho.</p>
+  <% end %>
+</section>
