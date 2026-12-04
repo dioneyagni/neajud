@@ -7,8 +7,14 @@
   · calculadas agora; somem sozinhas quando o arquivo resolve
 </p>
 
-<nav class="pedidos-filtro" aria-label="Filtrar por área">
-  <%= link_to "Todas (#{@resultado.total})", pendencias_path, "aria-current": (@area.nil? ? "page" : nil) %>
+<% if pode_acao?(:gerenciar_usuarios) %>
+  <%= render "pendencias/responsaveis" %>
+<% end %>
+
+<nav class="pedidos-filtro" aria-label="Filtrar">
+  <%= link_to "Todas (#{@resultado.total})", pendencias_path, "aria-current": (@area.nil? && @ver.nil? ? "page" : nil) %>
+  <%= link_to "Minhas (#{@resultado.contagem_de(:minhas)})", pendencias_path(ver: :minhas), "aria-current": (@ver == :minhas ? "page" : nil), data: { ver: "minhas" } %>
+  <%= link_to "Sem responsável (#{@resultado.contagem_de(:sem_responsavel)})", pendencias_path(ver: :sem_responsavel), "aria-current": (@ver == :sem_responsavel ? "page" : nil), data: { ver: "sem_responsavel" } %>
   <% PendenciasAbertas::ROTULOS.each do |area, rotulo| %>
     <%= link_to "#{rotulo} (#{@resultado.contagem(area)})", pendencias_path(area: area), "aria-current": (@area == area ? "page" : nil), data: { area: area } %>
   <% end %>
@@ -30,9 +36,10 @@
     </header>
     <ul>
       <% grupo.pendencias.each do |pendencia| %>
-        <li data-tipo="<%= pendencia.bloqueio.tipo %>">
+        <li data-tipo="<%= pendencia.bloqueio.tipo %>"<%= " class=pendencias-minha" if pendencia.minha %>>
           <span class="pendencias-area pendencias-area--<%= pendencia.area %>"><%= PendenciasAbertas::ROTULOS[pendencia.area] %></span>
           <span class="pendencias-texto"><%= pendencia.bloqueio.descricao %></span>
+          <span class="pendencias-responsavel<%= " pendencias-responsavel--nenhum" if pendencia.sem_responsavel %>"><%= pendencia.minha ? "Você (#{pendencia.responsavel})" : pendencia.responsavel %></span>
           <% if pendencia.bloqueio.molde %>
             <%= link_to "Resolver no molde", molde_path(pendencia.bloqueio.molde, anchor: "molde-precos") %>
           <% else %>
