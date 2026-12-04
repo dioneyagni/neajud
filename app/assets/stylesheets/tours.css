@@ -6,3 +6,8 @@
 .balao-tour-acoes { display: flex; justify-content: flex-end; gap: 8px; }
 .tour-alvo { outline: 3px solid #188038; outline-offset: 2px; border-radius: 4px; }
 .header-tour-ajuda { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 50%; font-weight: 600; text-decoration: none; }
+/* Own classes, not .btn-primary/.btn-secondary: E2E specs click "the first .btn-primary on the page" and the hidden balloon sits first in the DOM (CI #247, pedidos.spec.js). */
+.balao-tour-proximo { background: #188038; color: #fff; }
+.balao-tour-proximo:hover { background: #0d652d; }
+.balao-tour-sair { background: #fff; color: #5f6368; border: 1px solid #dadce0; }
+.balao-tour-sair:hover { background: #f1f3f4; }

@@ -31,6 +31,12 @@ RSpec.describe "Tours por página", type: :request do
     expect(balao).to be_nil
   end
 
+  # Regression (CI #247): pedidos.spec.js clicks the first .btn-primary of /pedidos; the hidden balloon comes before <main>.
+  it "uses no .btn-primary or .btn-secondary, which E2E specs pick by position" do
+    get pedidos_path
+    expect(balao.css(".btn-primary, .btn-secondary")).to be_empty
+  end
+
   it "stays off for the cliente final" do
     funcao = create(:funcao, :para_cliente, niveis: Autorizacao::NIVEL_MAXIMO_PARA_CLIENTE)
     delete session_path
