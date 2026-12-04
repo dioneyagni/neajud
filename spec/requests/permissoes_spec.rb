@@ -240,6 +240,13 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       expect(response).to have_http_status(:forbidden)
     end
 
+    # Etapa 2.13 (2/3): who answers for an área of pendências is set with gerenciar_usuarios.
+    it "setting the responsável of an área of pendências needs gerenciar_usuarios" do
+      entrar_com_funcao(niveis: { "pedidos" => 3 }, acoes: %w[baixar_producao])
+      patch responsavel_da_pendencia_path("preco"), params: { funcao_uuid: "" }
+      expect(response).to have_http_status(:forbidden)
+    end
+
     # Etapa 2.8 (2/5): a client's access is a password too — gerenciar_usuarios.
     it "a client's Acesso ao sistema needs gerenciar_usuarios" do
       client = create(:client)

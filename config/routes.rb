@@ -212,6 +212,7 @@ Rails.application.routes.draw do
   patch "assistente/:passo", to: "assistente#salvar"
   # Etapa 2.13 (1/3): everything pending in the unconfirmed pedidos.
   get "pendencias", to: "pendencias#index", as: :pendencias
+  patch "pendencias/responsaveis/:area", to: "pendencias#responsavel", as: :responsavel_da_pendencia
   get "painel", to: "paineis#show", as: :painel
   get "painel/pedidos/:uuid/itens", to: "paineis#itens", as: :itens_do_painel
   get "painel/fila/impacto", to: "movimentos_da_fila#impacto", as: :impacto_na_fila

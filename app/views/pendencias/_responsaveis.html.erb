@@ -1,0 +1,30 @@
+<%# Etapa 2.13 (2/3), canvas "2/3 · Pendências com responsável": área > função > pessoa. Each row is its own form (no table: a <form> can't sit between rows), submitted when a select changes. %>
+<details class="pendencias-responsaveis" <%= "open" if @linhas.empty? %>>
+  <summary>Responsáveis <span>· só quem gerencia usuários vê e edita este bloco</span></summary>
+  <div class="pendencias-responsaveis-grade">
+    <div class="pendencias-responsaveis-linha pendencias-responsaveis-cabecalho"><span>Área</span><span>Função responsável</span><span>Pessoa (opcional)</span><span>Quem vê</span></div>
+    <% PendenciasAbertas::ROTULOS.each do |area, rotulo| %>
+      <% linha = @linhas[area] %>
+      <% funcao = linha&.funcao unless linha&.funcao&.excluido? %>
+      <% pessoas = funcao ? @pessoas.fetch(funcao.id, []) : [] %>
+      <%= form_with url: responsavel_da_pendencia_path(area), method: :patch, class: "pendencias-responsaveis-linha", data: { controller: "auto-submit", turbo: false, area: area } do %>
+        <span><%= rotulo %></span>
+        <select name="funcao_uuid" aria-label="Função de <%= rotulo %>" data-action="change->auto-submit#submit">
+          <option value="">Sem responsável</option>
+          <%= options_for_select(@funcoes.map { |f| [ f.nome, f.uuid ] }, funcao&.uuid) %>
+        </select>
+        <select name="user_uuid" aria-label="Pessoa de <%= rotulo %>" data-action="change->auto-submit#submit" <%= "disabled" unless funcao %>>
+          <option value="">Todos da função</option>
+          <%= options_for_select(pessoas.map { |u| [ u.nome, u.uuid ] }, linha&.pessoa&.uuid) %>
+        </select>
+        <span class="pendencias-quem-ve<%= " pendencias-quem-ve--nenhum" unless funcao %>">
+          <% if !funcao %>Ninguém: a pendência aparece como “sem responsável”
+          <% elsif linha.pessoa %>Só <%= linha.pessoa.nome %>
+          <% else %><%= pluralize(pessoas.size, "pessoa") %> (<%= funcao.nome %>)
+          <% end %>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
+  <p class="pendencias-resumo">Salva ao escolher. A pessoa precisa ser da função e estar ativa; se ela sair ou mudar de função, vale a função inteira.</p>
+</details>
