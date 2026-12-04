@@ -9,6 +9,17 @@ require_relative "../support/producao_tecido"
 RSpec.describe "Painel", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 
+  # The previsões ("hoje", "amanhã", "+N turnos") count from the real clock
+  # and turno_o_dia_todo ends at 23:59: run near midnight, these examples
+  # failed in CI #247 (02:51Z = 23:51 in Brasília). A fixed midday clock keeps
+  # them deterministic; the example with its own travel_to opts out, since
+  # travel_to blocks cannot nest.
+  around do |exemplo|
+    next exemplo.run if exemplo.metadata[:relogio_proprio]
+
+    travel_to(Time.zone.parse("2026-11-04 10:00")) { exemplo.run }
+  end
+
   def entrar_como_cliente_final(cliente)
     funcao = create(:funcao, :para_cliente, niveis: Autorizacao::NIVEL_MAXIMO_PARA_CLIENTE)
     entrar_como(create(:vinculo, user: create(:user), client: cliente, funcao: funcao).user)
@@ -74,7 +85,7 @@ RSpec.describe "Painel", type: :request do
 
   # Q1a: a machine doing two sectors' trabalhos — its lane shows the other
   # sector's piece hatched, naming it and its tab.
-  it "hatches another sector's piece on a machine's lane" do
+  it "hatches another sector's piece on a machine's lane", :relogio_proprio do
     travel_to(Time.zone.parse("2026-11-04 10:00")) do
       turno_o_dia_todo
       Maquina.new(nome: "Combo").tap { |m| m.trabalhos.build(trabalho: "impressao_papel", por_hora: 31) && m.trabalhos.build(trabalho: "calandra", por_hora: 31) }.save!
@@ -117,6 +128,8 @@ RSpec.describe "Painel", type: :request do
       turno_o_dia_todo
       ritmos_do_calcado
       pedido = pedido_calcado_confirmado
+      # The "feito" segment is the time since it started: with the clock fixed, let some pass.
+      travel 5.minutes
       html = pagina(visao: "tempo")
 
       expect([ html.css("[data-painel-target=etapas]").sole.key?("hidden"), html.css("[data-painel-target=tempo]").sole.key?("hidden") ]).to eq([ true, false ])
