@@ -1,0 +1,45 @@
+<%# Etapa 2.13 (1/3), canvas "Pendências 1/3": read only; every line leads to
+    where the pedido already settles it ("Falta para confirmar"). %>
+<h2>Pendências</h2>
+<p class="pendencias-resumo">
+  <%= @resultado.total %> <%= @resultado.total == 1 ? "pendência" : "pendências" %> em <%= @resultado.pedidos_com_pendencia %>
+  <%= @resultado.pedidos_com_pendencia == 1 ? "pedido não confirmado" : "pedidos não confirmados" %>
+  · calculadas agora; somem sozinhas quando o arquivo resolve
+</p>
+
+<nav class="pedidos-filtro" aria-label="Filtrar por área">
+  <%= link_to "Todas (#{@resultado.total})", pendencias_path, "aria-current": (@area.nil? ? "page" : nil) %>
+  <% PendenciasAbertas::ROTULOS.each do |area, rotulo| %>
+    <%= link_to "#{rotulo} (#{@resultado.contagem(area)})", pendencias_path(area: area), "aria-current": (@area == area ? "page" : nil), data: { area: area } %>
+  <% end %>
+</nav>
+
+<% if @resultado.grupos.empty? %>
+  <section class="pendencias-vazio">
+    <h3>Nada pendente</h3>
+    <p>Todos os rascunhos e pedidos enviados estão prontos para confirmar. Quando um pedido ganhar algo a resolver, ele aparece aqui.</p>
+  </section>
+<% end %>
+
+<% @resultado.grupos.each do |grupo| %>
+  <section class="pendencias-pedido" data-pedido="<%= grupo.pedido.uuid %>">
+    <header>
+      <%= link_to "Pedido ##{grupo.pedido.uuid.first(8)}", pedido_path(grupo.pedido) %>
+      <span><%= grupo.pedido.client&.name || "sem cliente" %> · <%= grupo.pedido.tipo %> · <%= rotulo_do_status(grupo.pedido.status) %></span>
+      <span class="pendencias-contagem"><%= pluralize(grupo.pendencias.size, "pendência") %></span>
+    </header>
+    <ul>
+      <% grupo.pendencias.each do |pendencia| %>
+        <li data-tipo="<%= pendencia.bloqueio.tipo %>">
+          <span class="pendencias-area pendencias-area--<%= pendencia.area %>"><%= PendenciasAbertas::ROTULOS[pendencia.area] %></span>
+          <span class="pendencias-texto"><%= pendencia.bloqueio.descricao %></span>
+          <% if pendencia.bloqueio.molde %>
+            <%= link_to "Resolver no molde", molde_path(pendencia.bloqueio.molde, anchor: "molde-precos") %>
+          <% else %>
+            <%= link_to "Resolver no pedido", pedido_path(grupo.pedido) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

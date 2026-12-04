@@ -202,6 +202,14 @@ areas:
       - "app/javascript/controllers/painel_controller.js"
       - "app/assets/stylesheets/painel.css"
       - "app/assets/stylesheets/painel_tempo.css"
+  # Etapa 2.13 (1/3): everything pending in the unconfirmed pedidos, read only.
+  pendencias:
+    specs: [pendencias]
+    arquivos:
+      - "app/controllers/pendencias_controller.rb"
+      - "app/views/pendencias/**/*"
+      - "app/services/{pendencias_abertas,pedido_bloqueios_service,pedido_bloqueios_dtf,pedido_bloqueios_tecido,bloqueios_do_cliente_do_pedido}.rb"
+      - "app/assets/stylesheets/pendencias.css"
   # Primeiros passos 1/6 (26/11/2026): the map and the empty screens.
   primeiros-passos:
     specs: [primeiros-passos, autenticacao, assistente, o-que-produzimos, exemplo, passeio, tours]
