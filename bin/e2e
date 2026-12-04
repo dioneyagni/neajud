@@ -63,6 +63,8 @@ E2E_SPECS=(
   o-que-produzimos
   # Primeiros passos 5/6b: the guided tour, over a marked sample it erases.
   passeio
+  # Primeiros passos 6/6: the page tours, replayed with the "?".
+  tours
   # Primeiros passos 3/6: the sample data's banner, hide/show and erase.
   exemplo
 )

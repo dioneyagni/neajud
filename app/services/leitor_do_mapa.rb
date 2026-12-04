@@ -28,7 +28,14 @@ class LeitorDoMapa
 
   def parte(id, dados)
     M::Parte.new(id: id, nome: dados.fetch("nome"), bloco: dados.fetch("bloco"), pagina: dados["pagina"], icone: dados.fetch("icone"),
-                 precisa: Array(dados["precisa"]), alimenta: Array(dados["alimenta"]), preenche: dados.fetch("preenche"), vazio: vazio(dados["vazio"]))
+                 precisa: Array(dados["precisa"]), alimenta: Array(dados["alimenta"]), preenche: dados.fetch("preenche"), vazio: vazio(dados["vazio"]), tour: tour(id, dados["tour"]))
+  end
+
+  def tour(id, passos)
+    Array(passos).map do |passo|
+      @erros << "#{id}: tour step #{passo.inspect} needs a texto" if passo["texto"].to_s.strip.empty?
+      M::PassoDoTour.new(texto: passo["texto"], alvo: passo["alvo"])
+    end
   end
 
   def vazio(dados)

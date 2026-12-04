@@ -16,7 +16,7 @@ Objetivo: o sistema não começar vazio e ensinar o próximo passo.
 | **4/6d** | O exemplo da dublagem (abaixo) |
 | **5/6a** | A tela de boas-vindas e os atalhos (abaixo) |
 | **5/6b** | O passeio: balões sobre o exemplo (abaixo) |
-| 6/6 | Os tours curtos por página na primeira visita, e o "?" para refazer |
+| **6/6** | Os tours curtos por página na primeira visita, e o "?" para refazer (abaixo) |
 
 Decisões (26/11/2026): Q1 dados de exemplo com exibir/ocultar; Q2a no mesmo
 banco, cada registro marcado, ocultar pela `Visibilidade`, a fila real nunca
@@ -280,3 +280,20 @@ fazer.
   (sem estado no servidor): "Próximo" vai a `GET /passeio?passo=N+1`, que
   redireciona à página do passo; "Sair"/"Terminar" voltam à página sem o
   parâmetro. Nunca em parcial de broadcast.
+
+## Os tours por página (6/6)
+
+Decidido em 03/12/2026: cada parte do mapa pode ter `tour:` em
+`config/mapa.yml` (lista de `texto` e, opcional, `alvo`, um seletor CSS que
+fica destacado). Nesta etapa: Clientes, Artes, Pedidos, Estoque e Painel; as
+outras partes entram depois, só com texto no mapa.
+
+- **Quando abre:** sozinho na primeira visita à página (`User#tours_vistos`,
+  lista de ids de partes; `TourHelper#tour_abre_agora?`), ou sempre que a
+  pessoa clica no **"?"** do cabeçalho (`?tour=1`). Equipe só; cliente final
+  nunca vê; nunca dentro do passeio (5/6b).
+- **Balão:** `layouts/_tour_da_pagina` + `tour_controller.js` (passos no JSON
+  da página). "Sair do tour" e "Terminar" fazem `POST /tours` (`parte`), que
+  grava o visto (204; 422 para parte sem tour).
+- **E2E:** `config.x.tours_automaticos` é falso no servidor do E2E (balão não
+  cobre cliques de outros specs); `tours.spec.js` refaz o tour pelo "?".

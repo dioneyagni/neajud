@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_180000) do
   create_table "alteracoes_arte", force: :cascade do |t|
     t.string "uuid", null: false
     t.integer "arte_id", null: false
@@ -1030,6 +1030,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150000) do
     t.integer "desativado_por_id"
     t.boolean "mostra_exemplo", default: true, null: false
     t.boolean "boas_vindas_pendente", default: false, null: false
+    t.json "tours_vistos", default: [], null: false
     t.index ["cloud_user_uuid"], name: "index_users_on_cloud_user_uuid", unique: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["uuid"], name: "index_users_on_uuid", unique: true

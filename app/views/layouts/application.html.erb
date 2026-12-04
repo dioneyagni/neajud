@@ -80,6 +80,9 @@
         <% end %>
       </nav>
       <div class="header-user">
+        <% if (parte_do_tour = tour_da_pagina) %>
+          <%= link_to "?", url_for(tour: 1), class: "header-tour-ajuda", title: "Refazer o tour desta página", data: { tour_ajuda: parte_do_tour.id } %>
+        <% end %>
         <%= link_to Current.user.nome, edit_senha_path, class: "header-user-nome", title: "#{Current.user.email_address} — change my password" %>
         <% if (cliente = Current.user.cliente) %><span class="header-user-cliente"><%= cliente.name %></span><% end %>
         <%= button_to "Sign out", session_path, method: :delete, class: "btn btn-secondary btn-sm", form: { class: "header-user-sair" } %>
@@ -89,6 +92,7 @@
 
     <%= render "layouts/banner_exemplo" %>
     <%= render "layouts/balao_do_passeio" %>
+    <%= render "layouts/tour_da_pagina" %>
 
     <main>
       <% if notice %>

@@ -13,6 +13,9 @@
 # "dono". falta lists the contagens shown as "what comes before" — the first
 # one missing becomes the main action.
 #
+# tour (6/6): the page's first-visit balloons — texto, and an optional alvo
+# (a CSS selector to highlight); the "?" in the header replays it.
+#
 # preenche: vem (comes ready), assistente (the 2/6 wizard), pessoa, sistema.
 
 blocos:
@@ -116,6 +119,10 @@ partes:
     precisa: [arquivo]
     alimenta: [aprovacao, pedido]
     preenche: pessoa
+    tour:
+      - texto: "Esta é a galeria de arquivos: artes, moldes e cortes enviados pela equipe e pelos clientes."
+      - texto: "Envie arquivos pelo botão de upload; o sistema gera a prévia sozinho, sem travar a tela."
+      - texto: "Cada arte tem número, tipo e aprovação do cliente. Clique em uma para ver os detalhes."
     vazio:
       titulo: "Nenhuma arte ainda"
       texto: "Arraste os arquivos da estampa aqui em cima; o sistema agrupa por referência, mede e gera as prévias."
@@ -145,6 +152,10 @@ partes:
     precisa: []
     alimenta: [molde, arte, pedido, clientefinal]
     preenche: pessoa
+    tour:
+      - texto: "Aqui ficam os clientes. Quase tudo no Neajud é de alguém: moldes, artes e pedidos."
+      - texto: "Use o botão “+ Novo cliente” para cadastrar; o nome basta, o resto vem depois."
+      - texto: "Abra um cliente para ver os moldes, as artes e os pedidos dele num lugar só."
     vazio:
       titulo: "Nenhum cliente ainda"
       texto: "Quase tudo começa por um cliente: os moldes, as artes e os pedidos são de alguém. Cadastre o primeiro com o nome; o resto vem depois."
@@ -158,6 +169,10 @@ partes:
     precisa: [cliente, arte, molde, material]
     alimenta: [etapas]
     preenche: pessoa
+    tour:
+      - texto: "Um pedido junta o cliente e a arte; no calçado, também o molde e o material."
+      - texto: "Use “+ Novo pedido” para começar. Confirmar o pedido o coloca na fila de produção."
+      - texto: "Os filtros no alto mostram só os pedidos em produção, os entregues ou os rascunhos."
     vazio:
       titulo: "Nenhum pedido ainda"
       texto: "Um pedido junta o cliente e a arte; no calçado, também o molde e o material. Antes do primeiro:"
@@ -213,6 +228,10 @@ partes:
     precisa: [material]
     alimenta: [painel]
     preenche: pessoa
+    tour:
+      - texto: "Aqui ficam as entradas, saídas e ajustes do estoque de materiais."
+      - texto: "Cada movimento diz o material, a quantidade e quem fez; nada é apagado, só ajustado."
+      - texto: "A saída da produção desconta sozinha quando o pedido dá baixa."
 
   etapas:
     nome: "Etapas"
@@ -295,6 +314,10 @@ partes:
     precisa: [turnos, ritmos]
     alimenta: [tempo]
     preenche: sistema
+    tour:
+      - texto: "O Painel mostra cada pedido confirmado nas etapas da produção."
+      - texto: "Cada setor tem a sua fila, e a previsão conta com os turnos e as máquinas cadastradas."
+      - texto: "Dê baixa e entregue direto daqui; o resto da tela se atualiza ao vivo."
     vazio:
       titulo: "O Painel ainda está vazio"
       texto: "Ele mostra cada pedido confirmado nas etapas, a fila de cada setor e quando cada um fica pronto. Para isso ele precisa de:"

@@ -1,0 +1,14 @@
+<%# Primeiros passos 6/6: the page's tour balloon, stepped by the Stimulus controller. Never in a partial a broadcast renders (no user). %>
+<% if (parte = tour_da_pagina) %>
+  <aside class="balao-tour" role="dialog" aria-label="Tour da página" hidden
+         data-controller="tour" data-tour-passos-value="<%= passos_do_tour(parte).to_json %>"
+         data-tour-parte-value="<%= parte.id %>" data-tour-url-value="<%= tours_path %>"
+         data-tour-abrir-value="<%= tour_abre_agora?(parte) %>" data-balao-tour="<%= parte.id %>">
+    <p class="balao-tour-passo" data-tour-target="contador"></p>
+    <p data-tour-target="texto"></p>
+    <div class="balao-tour-acoes">
+      <button type="button" class="btn btn-sm balao-tour-sair" data-action="tour#fechar" data-tour-target="sair">Sair do tour</button>
+      <button type="button" class="btn btn-sm balao-tour-proximo" data-action="tour#proximo" data-tour-target="proximo">Próximo</button>
+    </div>
+  </aside>
+<% end %>
