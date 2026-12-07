@@ -1,13 +1,23 @@
 class FileCategory
   CATEGORIES = {
     "artes" => {
-      extensions: %w[tif tiff psd ai eps cdr pdf],
+      extensions: %w[tif tiff psd eps pdf],
       preview: true,
       spot_detection: true,
       label: "Art",
       notes: {
         "pdf" => "PDF for print"
       }
+    },
+    # Etapa 2.14 (1/3): the montagem the cliente sends (.cdr/.ai with the
+    # photos inside) is reference material, never an arte or a corte: it
+    # stays out of the grade, the encaixe and the impressão.
+    "complemento" => {
+      extensions: %w[cdr ai],
+      preview: true,
+      spot_detection: false,
+      label: "Complemento",
+      notes: {}
     },
     "corte" => {
       extensions: %w[dxf svg dwg cad],

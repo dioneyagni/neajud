@@ -18,6 +18,17 @@ RSpec.describe ArquivoUploadService do
 
   after { FileUtils.rm_f(Dir[tmp.join("upload-spec-*")]) }
 
+  # Etapa 2.14 (1/3): cdr/ai are the cliente's montagem, a complemento, with no
+  # tamanho or lado read from the name.
+  it "saves an .ai as a complemento" do
+    path = tmp.join("upload-spec-montagem-29-30.ai").to_s
+    system("convert", "-size", "10x10", "xc:red", "PDF:#{path}", exception: true)
+    arquivo = described_class.call(upload(path, "application/pdf"), remote_ip: "1.2.3.4", em_fila: false)
+    expect([ arquivo.persisted?, arquivo.category, arquivo.complemento?, arquivo.tamanho_rotulo ]).to eq([ true, "complemento", true, nil ])
+  ensure
+    FileUtils.rm_rf(File.join(ArquivoVersion::STORAGE_BASE, arquivo.uuid)) if arquivo&.persisted?
+  end
+
   it "saves the arquivo from the file, stores version 1 and processes it" do
     arquivo = described_class.call(upload(fixtures.join("02-no_spot.tif")), remote_ip: "1.2.3.4")
     version = arquivo.approved_version

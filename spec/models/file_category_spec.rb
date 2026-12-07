@@ -10,7 +10,7 @@ RSpec.describe FileCategory do
 
   describe ".keys" do
     it "returns category names" do
-      expect(described_class.keys).to contain_exactly("artes", "corte")
+      expect(described_class.keys).to contain_exactly("artes", "complemento", "corte")
     end
   end
 
@@ -24,6 +24,12 @@ RSpec.describe FileCategory do
   end
 
   describe ".for_extension" do
+    it "makes cdr and ai complemento, never arte (Etapa 2.14, 1/3)" do
+      expect(%w[cdr CDR ai].map { |ext| described_class.for_extension(ext) }).to all(eq("complemento"))
+      expect(described_class.preview_enabled?("complemento")).to be(true)
+      expect(described_class.spot_detection_enabled?("complemento")).to be(false)
+    end
+
     it "returns 'artes' for TIFF" do
       expect(described_class.for_extension("tif")).to eq("artes")
       expect(described_class.for_extension("TIFF")).to eq("artes")

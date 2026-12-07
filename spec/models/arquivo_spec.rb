@@ -42,7 +42,7 @@ RSpec.describe Arquivo, type: :model do
 
   describe "SUPPORTED_EXTENSIONS" do
     it "includes all Artes formats" do
-      artes = %w[tif tiff psd ai eps cdr pdf]
+      artes = %w[tif tiff psd ai eps cdr pdf]  # complemento (cdr, ai) included
       expect(Arquivo::SUPPORTED_EXTENSIONS).to include(*artes)
     end
 

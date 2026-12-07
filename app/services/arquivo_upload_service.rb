@@ -61,7 +61,7 @@ class ArquivoUploadService
     @arquivo.mime_type = @upload.content_type if @arquivo.mime_type.blank?
     @arquivo.category = FileCategory.for_extension(@arquivo.extension) if @arquivo.category.blank?
     @arquivo.category_notes = FileCategory.notes(@arquivo.extension, @arquivo.category) if @arquivo.category_notes.blank?
-    return if @arquivo.corte?
+    return if @arquivo.corte? || @arquivo.complemento?
 
     @arquivo.tamanho_rotulo ||= nome_lido[:tamanho]
     @arquivo.lado ||= nome_lido[:lado]
@@ -85,7 +85,11 @@ class ArquivoUploadService
     false
   end
 
+  # A complemento (.cdr/.ai montagem) is only kept: some are Zstandard .ai
+  # ImageMagick can't identify (plano 2.14), so its format is not checked.
   def tipo_ok?
+    return true if @arquivo.complemento?
+
     erro = self.class.erro_de_tipo(@arquivo.extension, @upload)
     @arquivo.errors.add(*erro) if erro
     erro.nil?
