@@ -61,6 +61,17 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
   const linhaDaArea = (area) => page.locator(`.pendencias-responsaveis-linha[data-area="${area}"]`);
   // Open by itself only while nothing is set: never toggle, set it.
   const abrirResponsaveis = () => page.evaluate(() => { document.querySelector("details.pendencias-responsaveis").open = true; });
+  // The page is already at /pendencias, so waiting for that URL returns at once
+  // and the next goto cancels the PATCH (CI, 07/12/2026): wait for the page the
+  // PATCH redirects to, with its notice.
+  const salvando = async (acao) => {
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "GET" && r.url().endsWith("/pendencias") && r.request().redirectedFrom() !== null),
+      acao,
+    ]);
+    // The response comes before the new page commits: its notice is the proof.
+    await page.getByText("Responsável por Cliente salvo.").waitFor({ timeout: 10000 });
+  };
   const cartaoDoPedido = () => page.locator(`.pendencias-pedido[data-pedido="${ids.pedido}"]`);
 
   await test("Without a responsável the pendência is sem responsável; choosing the função makes it Minhas", async () => {
@@ -68,7 +79,7 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"] .pendencias-responsavel--nenhum').waitFor({ timeout: 5000 });
     await page.goto(`${BASE_URL}/pendencias`);
     await abrirResponsaveis();
-    await Promise.all([page.waitForURL(/\/pendencias$/), linhaDaArea("cliente").locator('select[name="funcao_uuid"]').selectOption({ label: "Dono" })]);
+    await salvando(linhaDaArea("cliente").locator('select[name="funcao_uuid"]').selectOption({ label: "Dono" }));
     await page.locator(`.pendencias-responsaveis-linha[data-area="cliente"] select[name="funcao_uuid"] option:checked`).waitFor({ state: "attached" });
     await page.goto(`${BASE_URL}/pendencias?ver=minhas`);
     const texto = await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"]').innerText();
@@ -81,12 +92,12 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     const pessoa = linhaDaArea("cliente").locator('select[name="user_uuid"]');
     const opcoes = await pessoa.locator("option").count();
     if (opcoes < 2) throw new Error("The Dono função lists no person");
-    await Promise.all([page.waitForURL(/\/pendencias$/), pessoa.selectOption({ index: 1 })]);
+    await salvando(pessoa.selectOption({ index: 1 }));
     await page.goto(`${BASE_URL}/pendencias?ver=minhas`);
     if (!(await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"]').count())) throw new Error("The person it was set to doesn't see it as hers");
     await page.goto(`${BASE_URL}/pendencias`);
     await abrirResponsaveis();
-    await Promise.all([page.waitForURL(/\/pendencias$/), linhaDaArea("cliente").locator('select[name="funcao_uuid"]').selectOption({ value: "" })]);
+    await salvando(linhaDaArea("cliente").locator('select[name="funcao_uuid"]').selectOption({ value: "" }));
     await page.goto(`${BASE_URL}/pendencias?ver=sem_responsavel`);
     await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"]').waitFor({ timeout: 5000 });
   });
