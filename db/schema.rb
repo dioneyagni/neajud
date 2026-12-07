@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
   create_table "alteracoes_arte", force: :cascade do |t|
     t.string "uuid", null: false
     t.integer "arte_id", null: false
@@ -901,6 +901,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_180000) do
     t.index ["uuid"], name: "index_referencias_on_uuid", unique: true
   end
 
+  create_table "responsaveis_de_pendencia", force: :cascade do |t|
+    t.string "uuid", null: false
+    t.string "area", null: false
+    t.integer "funcao_id"
+    t.integer "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["area"], name: "index_responsaveis_de_pendencia_on_area", unique: true
+    t.index ["funcao_id"], name: "index_responsaveis_de_pendencia_on_funcao_id"
+    t.index ["user_id"], name: "index_responsaveis_de_pendencia_on_user_id"
+    t.index ["uuid"], name: "index_responsaveis_de_pendencia_on_uuid", unique: true
+  end
+
   create_table "ritmos_producao", force: :cascade do |t|
     t.string "uuid", null: false
     t.string "tipo", null: false
@@ -1195,6 +1208,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_180000) do
   add_foreign_key "pedidos", "users", column: "entregue_por_id"
   add_foreign_key "planos_da_etapa", "pedidos"
   add_foreign_key "referencias", "moldes"
+  add_foreign_key "responsaveis_de_pendencia", "funcoes"
+  add_foreign_key "responsaveis_de_pendencia", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "solicitacoes_aprovacao", "arquivo_versions"
   add_foreign_key "solicitacoes_aprovacao", "arquivos"

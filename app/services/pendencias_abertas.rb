@@ -7,6 +7,7 @@
 #
 # Usage: PendenciasAbertas.call(visiveis(Pedido).ativos).total # => 23
 #        PendenciasAbertas.call(pedidos, area: :preco).grupos.map { |g| g.pedido.uuid }
+#        PendenciasAbertas.call(pedidos, quem: quem, ver: :minhas) # only the signed-in person's (2/3)
 class PendenciasAbertas
   AREAS = {
     preco: %i[sem_preco sem_preco_dtf sem_preco_impressao sem_preco_dublado sem_preco_tecido],
@@ -17,11 +18,14 @@ class PendenciasAbertas
   }.freeze
   ROTULOS = { preco: "Preço", arquivo: "Arquivo e corte", cliente: "Cliente", quantidade: "Quantidade", material: "Material" }.freeze
 
-  Pendencia = Struct.new(:area, :bloqueio, keyword_init: true)
+  VISOES = %i[minhas sem_responsavel].freeze
+
+  # responsavel: the label (QuemRespondePelaPendencia); minha: it is the viewer's.
+  Pendencia = Struct.new(:area, :bloqueio, :responsavel, :minha, :sem_responsavel, keyword_init: true)
   Grupo = Struct.new(:pedido, :pendencias, keyword_init: true)
 
-  def self.call(pedidos, area: nil)
-    new(pedidos, area).call
+  def self.call(pedidos, area: nil, quem: nil, ver: nil)
+    new(pedidos, area, quem, ver&.to_sym).call
   end
 
   def self.area_do(tipo)
@@ -29,33 +33,43 @@ class PendenciasAbertas
     raise ArgumentError, "bloqueio type #{tipo.inspect} has no área; expected one of #{AREAS.values.flatten.join(", ")}"
   end
 
-  def initialize(pedidos, area)
+  def initialize(pedidos, area, quem, ver)
     @pedidos = pedidos
     @area = area&.to_sym
+    @quem = quem
+    @ver = ver
   end
 
   # The oldest pedido first; a pedido with nothing in the área is left out.
   def call
     todos = @pedidos.nao_confirmados.includes(:client).order(:created_at, :id).filter_map { |pedido| grupo_de(pedido) }
-    Resultado.new(todos, @area)
+    Resultado.new(todos, @area, @ver)
   end
 
   private
 
   def grupo_de(pedido)
-    pendencias = pedido.bloqueios_confirmacao.map { |b| Pendencia.new(area: self.class.area_do(b.tipo), bloqueio: b) }
+    pendencias = pedido.bloqueios_confirmacao.map { |b| pendencia_de(b) }
     Grupo.new(pedido: pedido, pendencias: pendencias) if pendencias.any?
+  end
+
+  def pendencia_de(bloqueio)
+    area = self.class.area_do(bloqueio.tipo)
+    return Pendencia.new(area: area, bloqueio: bloqueio, minha: false, sem_responsavel: false) unless @quem
+
+    Pendencia.new(area: area, bloqueio: bloqueio, responsavel: @quem.rotulo(area), minha: @quem.minha?(area), sem_responsavel: !@quem.responsavel?(area))
   end
 
   # The groups of one área (or all), with the counts of every área for the filter.
   class Resultado
-    def initialize(grupos, area)
+    def initialize(grupos, area, ver)
       @todos = grupos
       @area = area
+      @ver = ver
     end
 
     def grupos
-      return @todos unless @area
+      return @todos unless @area || @ver
 
       @todos.filter_map { |g| filtrado(g) }
     end
@@ -67,11 +81,18 @@ class PendenciasAbertas
     # Usage: resultado.contagem(:preco) # => 6
     def contagem(area) = @todos.sum { |g| g.pendencias.count { |p| p.area == area } }
 
+    # Usage: resultado.contagem_de(:minhas) # => 14
+    def contagem_de(visao) = @todos.sum { |g| g.pendencias.count { |p| da_visao?(p, visao) } }
+
     private
 
     def filtrado(grupo)
-      pendencias = grupo.pendencias.select { |p| p.area == @area }
+      pendencias = grupo.pendencias.select { |p| (@area.nil? || p.area == @area) && (@ver.nil? || da_visao?(p, @ver)) }
       Grupo.new(pedido: grupo.pedido, pendencias: pendencias) if pendencias.any?
+    end
+
+    def da_visao?(pendencia, visao)
+      visao == :minhas ? pendencia.minha : pendencia.sem_responsavel
     end
   end
 end

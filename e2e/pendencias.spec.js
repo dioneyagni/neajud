@@ -1,7 +1,9 @@
 // Etapa 2.13 (1/3): the Pendências page lists, read only, what keeps the
 // unconfirmed pedidos from being confirmed, by pedido and área. A tecido draft
 // made of a corrida with no client is pending at once; the page links to
-// the pedido, filters by área and has a link in the menu.
+// the pedido, filters by área and has a link in the menu. 2/3: the dono
+// chooses the função that answers for an área (then a person of it), and
+// "Minhas" and "Sem responsável" follow it.
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -54,6 +56,50 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     await page.waitForURL(/area=cliente/);
     await page.locator(`.pendencias-pedido[data-pedido="${ids.pedido}"] li a`).first().click();
     await page.waitForURL(new RegExp(`/pedidos/${ids.pedido}`));
+  });
+
+  const linhaDaArea = (area) => page.locator(`.pendencias-responsaveis-linha[data-area="${area}"]`);
+  // Open by itself only while nothing is set: never toggle, set it.
+  const abrirResponsaveis = () => page.evaluate(() => { document.querySelector("details.pendencias-responsaveis").open = true; });
+  // The page is already at /pendencias, so waiting for that URL returns at once
+  // and the next goto cancels the PATCH (CI, 07/12/2026): wait for the page the
+  // PATCH redirects to, with its notice.
+  const salvando = async (acao) => {
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "GET" && r.url().endsWith("/pendencias") && r.request().redirectedFrom() !== null),
+      acao,
+    ]);
+    // The response comes before the new page commits: its notice is the proof.
+    await page.getByText("Responsável por Cliente salvo.").waitFor({ timeout: 10000 });
+  };
+  const cartaoDoPedido = () => page.locator(`.pendencias-pedido[data-pedido="${ids.pedido}"]`);
+
+  await test("Without a responsável the pendência is sem responsável; choosing the função makes it Minhas", async () => {
+    await page.goto(`${BASE_URL}/pendencias?ver=sem_responsavel`);
+    await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"] .pendencias-responsavel--nenhum').waitFor({ timeout: 5000 });
+    await page.goto(`${BASE_URL}/pendencias`);
+    await abrirResponsaveis();
+    await salvando(linhaDaArea("cliente").locator('select[name="funcao_uuid"]').selectOption({ label: "Dono" }));
+    await page.locator(`.pendencias-responsaveis-linha[data-area="cliente"] select[name="funcao_uuid"] option:checked`).waitFor({ state: "attached" });
+    await page.goto(`${BASE_URL}/pendencias?ver=minhas`);
+    const texto = await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"]').innerText();
+    if (!texto.includes("Você (Dono)")) throw new Error(`The cliente pendência isn't mine: ${texto.replace(/\s+/g, " ")}`);
+  });
+
+  await test("Choosing a person of the função narrows it to her; clearing the função frees it again", async () => {
+    await page.goto(`${BASE_URL}/pendencias`);
+    await abrirResponsaveis();
+    const pessoa = linhaDaArea("cliente").locator('select[name="user_uuid"]');
+    const opcoes = await pessoa.locator("option").count();
+    if (opcoes < 2) throw new Error("The Dono função lists no person");
+    await salvando(pessoa.selectOption({ index: 1 }));
+    await page.goto(`${BASE_URL}/pendencias?ver=minhas`);
+    if (!(await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"]').count())) throw new Error("The person it was set to doesn't see it as hers");
+    await page.goto(`${BASE_URL}/pendencias`);
+    await abrirResponsaveis();
+    await salvando(linhaDaArea("cliente").locator('select[name="funcao_uuid"]').selectOption({ value: "" }));
+    await page.goto(`${BASE_URL}/pendencias?ver=sem_responsavel`);
+    await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"]').waitFor({ timeout: 5000 });
   });
 
   fs.rmSync(pasta, { recursive: true, force: true });
