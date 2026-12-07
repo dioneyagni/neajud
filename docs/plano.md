@@ -545,7 +545,7 @@ O que o chão de fábrica precisa desde o primeiro cliente, antes das saídas de
 
 **Etapa 2.14 — Pendências de arquivo recebido (proposta em 07/12/2026, a decidir; entra antes da Fase 3).** Estende a caixa da Etapa 2.13 às pendências de **trabalho sobre o que chega**, não de bloqueio de pedido. Duas famílias agora, outras depois:
   - **Montagem do Corel (`.cdr`/`.ai`):** a família "arquivo recebido a destrinchar" já decidida na 2.13 (por foto dentro do arquivo; categoria `complemento`; extração em job). Detalhes na 2.13.
-  - **Envio de fotos pelo cliente (decidido em 07/12/2026):** cada foto recebida do cliente final vira uma pendência para a equipe tratar (dar número e modelo, ligar à Arte). Calculada e fecha sozinha quando a foto é tratada. Como o cliente envia (portal, link, WhatsApp) e quem é o responsável: a decidir, com a forma visual no canvas antes de construir.
+  - **Envio de fotos pelo cliente (decidido em 07/12/2026):** cada foto recebida do cliente final vira uma pendência para a equipe tratar (dar número e modelo, ligar à Arte). Calculada e fecha sozinha quando a foto é tratada. **Primeiro pelo portal** do cliente final. **Depois, atalho na galeria do celular:** ao selecionar as fotos aparece a opção "Enviar para o Neajud" (compartilhamento do sistema, como PWA com Web Share Target; a decidir na hora, pois exige o app instalado e HTTPS). Quem é o responsável: a decidir, com a forma visual no canvas antes de construir.
   - **Outras famílias virão depois** (a listar pelo Dione); cada uma entra como tipo de pendência calculada, com responsável por tipo, como na 2.13.
 
 ## Fase 3 — Operação na nuvem (plano hospedado)
