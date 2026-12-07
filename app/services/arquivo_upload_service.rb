@@ -48,6 +48,7 @@ class ArquivoUploadService
 
     versao = criar_versao!
     ArquivoProcessingJob.perform_later(versao.id) if @em_fila
+    ExtracaoDaMontagemJob.perform_later(@arquivo.id) if @em_fila && @arquivo.montagem?
     @arquivo
   end
 

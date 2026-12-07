@@ -263,6 +263,6 @@ class ArquivoProcessingJob < ApplicationJob
   end
 
   def preview_enabled?(version)
-    FileCategory.preview_enabled?(version.category)
+    FileCategory.preview_enabled?(version.category, version.extension)
   end
 end

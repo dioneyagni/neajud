@@ -265,3 +265,16 @@ free `nome` ("Bluey Azul"). `NomeDeArte` (concern in `Arquivo`):
   `ArquivosController#parse_hmm`.
 
 - Form upload needs `html: { enctype: "multipart/form-data", data: { turbo: false } }`
+
+## Montagem recebida (Etapa 2.14)
+
+`.cdr` and `.ai` are `complemento` by default (`FileCategory`): reference
+material, never an arte or a corte. A montagem is uploaded from the client's
+page ("Arquivos recebidos") or the gallery. `ExtracaoDaMontagemJob` runs
+`bin/extrair-montagem.py` (through `ExtratorDeMontagem`) and turns each photo
+into a complemento `Arquivo` with `montagem_id` (TIFF, own preview); the
+montagem keeps `extracao_estado` (`extraida`, `sem_fotos`, `falhou`) and its
+page lists the photos. The photos stay out of the gallery and the client's list
+(`montagem_id: nil`). The montagem itself has no preview (vector phase, later).
+Python (Pillow, numpy, zstandard) is a system dependency; without `zstandard`
+only the Illustrator 2021 `.ai` fail (exit 3, the job marks `falhou`).

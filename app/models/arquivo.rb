@@ -28,6 +28,9 @@ class Arquivo < ApplicationRecord
   belongs_to :peca, optional: true
   belongs_to :molde, optional: true
   belongs_to :tamanho, optional: true
+  # Etapa 2.14 (2/3): a photo extracted from a montagem points at it.
+  belongs_to :montagem, class_name: "Arquivo", optional: true
+  has_many :fotos, -> { order(:id) }, class_name: "Arquivo", foreign_key: :montagem_id, inverse_of: :montagem, dependent: :restrict_with_error
   atribui_por_uuid :client, :modelo, :peca, :molde, :tamanho
   has_one :corte, through: :tamanho, source: :arquivo
 
@@ -69,6 +72,11 @@ class Arquivo < ApplicationRecord
   # outside artes and cortes.
   def complemento?
     category == "complemento"
+  end
+
+  # A montagem (.cdr/.ai) whose photos get extracted, not one of the photos.
+  def montagem?
+    complemento? && montagem_id.nil? && %w[cdr ai].include?(extension)
   end
 
   # A queued task marked longer ago than this is stale (the job died): the

@@ -468,7 +468,7 @@ class ArquivosController < ApplicationController
     # Etapa 1.2 (2/3): one card per arte (its first file), not one per file.
     # Etapa 2.5a: ?tipo=dtf lists one kind of work.
     @tipo = params[:tipo] if TipoDaArte::TIPOS.include?(params[:tipo])
-    base = visiveis(Arquivo).ativos.where(category: visiveis(Arquivo).categorias_visiveis(autorizacao))
+    base = visiveis(Arquivo).ativos.where(category: visiveis(Arquivo).categorias_visiveis(autorizacao)).where(montagem_id: nil)
     base = base.where(arte_id: Arte.where(tipo: @tipo).select(:id)) if @tipo
     base = base.principais_das_artes
                   .includes(:client, :tamanhos, approved_version: :image_metadata, molde: :modelo).order(created_at: :desc)

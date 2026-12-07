@@ -8,7 +8,7 @@ const { BASE_URL, runSpec } = require("./support/runner");
 // there is lost) but the client's arquivos count doesn't take it.
 runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
   const UNIQ = `RC${Date.now()}`;
-  const nomes = { cliente: `Recebidos Client ${UNIQ}`, montagem: `e2e-montagem-${UNIQ}` };
+  const nomes = { cliente: `Recebidos Client ${UNIQ}`, montagem: `e2e-montagem-${UNIQ}`, cdr: `e2e-cdr-${UNIQ}` };
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "neajud-recebidos-"));
   let clienteUuid;
 
@@ -34,6 +34,27 @@ runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
     await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
     await enviar(ai);
     await page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.montagem }).waitFor({ timeout: 10000 });
+  });
+
+  await test("A .cdr is extracted: its page shows the photo, which stays out of the client's list", async () => {
+    const cdr = path.join(pasta, `${nomes.cdr}.cdr`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "montagem.cdr"), cdr);
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    await enviar(cdr);
+    const card = page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.cdr });
+    await card.waitFor({ timeout: 10000 });
+    await card.locator("a").first().click();
+    await page.locator("#fotos-da-montagem .stamp-card").filter({ hasText: `${nomes.cdr}-foto-01` }).waitFor({ timeout: 30000 });
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    // Absence on purpose: the photos are listed on the montagem's page, not here.
+    if (await page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: "-foto-01" }).count() !== 0) throw new Error("A photo must not be listed among the client's arquivos recebidos");
+  });
+
+  await test("A .ai with no photo says nothing was extracted", async () => {
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    const card = page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.montagem });
+    await card.locator("a").first().click();
+    await page.locator("#montagem-falhou, #montagem-sem-fotos").waitFor({ timeout: 30000 });
   });
 
   await test("The gallery still finds it, so a montagem sent there without a client is never lost", async () => {

@@ -15,6 +15,9 @@ class FileCategory
     "complemento" => {
       extensions: %w[cdr ai],
       preview: true,
+      # The montagem itself (vector) has no preview here — its photos do; the
+      # montagem's own comes with the vector phase of 2.14.
+      sem_preview: %w[cdr ai],
       spot_detection: false,
       label: "Complemento",
       notes: {}
@@ -50,9 +53,13 @@ class FileCategory
     nil
   end
 
-  def self.preview_enabled?(category)
+  # Usage: FileCategory.preview_enabled?("complemento", "cdr") # => false
+  def self.preview_enabled?(category, extension = nil)
     config = CATEGORIES[category]
-    config ? config[:preview] : true
+    return true unless config
+    return false if extension && config.fetch(:sem_preview, []).include?(extension.downcase)
+
+    config[:preview]
   end
 
   def self.spot_detection_enabled?(category)
