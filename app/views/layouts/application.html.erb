@@ -36,7 +36,10 @@
             and for a cliente final the kinds his grid opens (2.8, 3a). %>
         <%# Painel 1/4: the team's view of production, first (Q12b). %>
         <%= link_to "Painel", painel_path, class: "header-nav-link header-nav-painel" if pode?(:pedidos, :ver) && aberto_ao_cliente?(:pedidos) %>
-        <%= link_to "Pendências", pendencias_path, class: "header-nav-link header-nav-pendencias" if pode?(:pedidos, :ver) && !cliente_final? %>
+        <% if pode?(:pedidos, :ver) && !cliente_final? %>
+          <% minhas = minhas_pendencias.contagem_de(:minhas) %>
+          <%= link_to pendencias_path, class: "header-nav-link header-nav-pendencias" do %>Pendências<% if minhas.positive? %> <span class="pendencias-selo" title="Pendências suas"><%= minhas %></span><% end %><% end %>
+        <% end %>
         <% if pode?(:clientes, :ver) %>
           <%= link_to "Clients", clients_path, class: "header-nav-link" %>
         <% end %>

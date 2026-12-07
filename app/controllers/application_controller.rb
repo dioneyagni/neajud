@@ -2,6 +2,7 @@ class ApplicationController < ActionController::Base
   include Authentication
   include ControleDeAcesso
   include ControleDeVisibilidade
+  include MinhasPendencias
   allow_browser versions: :modern
   stale_when_importmap_changes
 

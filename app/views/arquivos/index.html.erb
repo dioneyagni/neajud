@@ -1,5 +1,7 @@
 <h2>Tracker</h2>
 
+<%= render "arquivos/minhas_pendencias" %>
+
 <% if pode?(:artes, :editar) || pode?(:catalogo, :editar) %>
 <section id="upload">
   <h3>Upload New File</h3>

@@ -210,6 +210,8 @@ areas:
       - "app/views/pendencias/**/*"
       - "app/services/{pendencias_abertas,quem_responde_pela_pendencia,pedido_bloqueios_service,pedido_bloqueios_dtf,pedido_bloqueios_tecido,bloqueios_do_cliente_do_pedido}.rb"
       - "app/models/responsavel_de_pendencia.rb"
+      - "app/controllers/concerns/minhas_pendencias.rb"
+      - "app/views/arquivos/_minhas_pendencias.html.erb"
       - "app/assets/stylesheets/pendencias.css"
   # Primeiros passos 1/6 (26/11/2026): the map and the empty screens.
   primeiros-passos:
