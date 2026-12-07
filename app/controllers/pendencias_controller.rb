@@ -8,12 +8,13 @@ class PendenciasController < ApplicationController
   exige_equipe
   exige_acao :gerenciar_usuarios, only: :responsavel
 
-  # Usage: GET /pendencias (?area=preco, ?ver=minhas|sem_responsavel)
+  # Usage: GET /pendencias (?area=preco, ?ver=minhas|sem_responsavel|todas)
+  # 3/3: with no filter it opens on "Minhas" when the person has any; `ver=todas` is the way to see all.
   def index
     @area = params[:area].to_s.to_sym if PendenciasAbertas::AREAS.key?(params[:area].to_s.to_sym)
     @ver = params[:ver].to_s.to_sym if PendenciasAbertas::VISOES.include?(params[:ver].to_s.to_sym)
-    quem = QuemRespondePelaPendencia.new(visiveis(ResponsavelDePendencia), Current.user)
-    @resultado = PendenciasAbertas.call(visiveis(Pedido).ativos, area: @area, quem: quem, ver: @ver)
+    @ver = :minhas if params[:area].blank? && params[:ver].blank? && minhas_pendencias.contagem_de(:minhas).positive?
+    @resultado = minhas_pendencias.filtrado_por(area: @area, ver: @ver)
     preparar_responsaveis if pode_acao?(:gerenciar_usuarios)
   end
 

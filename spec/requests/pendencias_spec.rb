@@ -54,3 +54,40 @@ RSpec.describe "Responsáveis das pendências", type: :request do
     expect(response.body).not_to include("Responsáveis <span")
   end
 end
+
+RSpec.describe "Pendências por perfil (3/3)", type: :request do
+  let(:atendimento) { create(:funcao, nome: "Atendimento", niveis: { "pedidos" => 1, "artes" => 1 }) }
+  let(:ana) { create(:vinculo, funcao: atendimento).user }
+
+  before do
+    create(:pedido, tipo: "dtf")
+    ResponsavelDePendencia.create!(area: "cliente", funcao: atendimento)
+  end
+
+  it "shows the count in the header and the strip on the home, only to who answers for something" do
+    entrar_como(ana)
+    get root_path
+    expect(response.body).to include("pendencias-selo", "minhas-pendencias-faixa", "Abrir minhas pendências")
+
+    ResponsavelDePendencia.find_by!(area: "cliente").update!(funcao: nil)
+    get root_path
+    expect(response.body).not_to include("pendencias-selo", "minhas-pendencias-faixa")
+  end
+
+  it "opens on Minhas when the person has some, and 'todas' lists everything" do
+    entrar_como(ana)
+    get pendencias_path
+    expect(response.body).to include('aria-current="page"').and include("Minhas (")
+    expect(response.body).to match(/aria-current="page"[^>]*data-ver="minhas"|data-ver="minhas"[^>]*aria-current="page"/)
+
+    get pendencias_path(ver: "todas")
+    expect(response.body).not_to match(/aria-current="page"[^>]*data-ver="minhas"|data-ver="minhas"[^>]*aria-current="page"/)
+  end
+
+  it "counts by área and pedido only what is the person's own" do
+    ResponsavelDePendencia.create!(area: "preco", funcao: create(:funcao))
+    resultado = PendenciasAbertas.call(Pedido.all, quem: QuemRespondePelaPendencia.new(ResponsavelDePendencia.all, ana))
+    expect([ resultado.contagem(:cliente, :minhas), resultado.contagem(:preco, :minhas), resultado.pedidos_de(:minhas) ]).to eq([ 1, 0, 1 ])
+    expect(resultado.filtrado_por(ver: :minhas).grupos.size).to eq(1)
+  end
+end

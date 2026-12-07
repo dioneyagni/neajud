@@ -12,7 +12,7 @@
 <% end %>
 
 <nav class="pedidos-filtro" aria-label="Filtrar">
-  <%= link_to "Todas (#{@resultado.total})", pendencias_path, "aria-current": (@area.nil? && @ver.nil? ? "page" : nil) %>
+  <%= link_to "Todas (#{@resultado.total})", pendencias_path(ver: :todas), "aria-current": (@area.nil? && @ver.nil? ? "page" : nil), data: { ver: "todas" } %>
   <%= link_to "Minhas (#{@resultado.contagem_de(:minhas)})", pendencias_path(ver: :minhas), "aria-current": (@ver == :minhas ? "page" : nil), data: { ver: "minhas" } %>
   <%= link_to "Sem responsável (#{@resultado.contagem_de(:sem_responsavel)})", pendencias_path(ver: :sem_responsavel), "aria-current": (@ver == :sem_responsavel ? "page" : nil), data: { ver: "sem_responsavel" } %>
   <% PendenciasAbertas::ROTULOS.each do |area, rotulo| %>

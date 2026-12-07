@@ -74,12 +74,20 @@ class PendenciasAbertas
       @todos.filter_map { |g| filtrado(g) }
     end
 
+    # The same pendências under another filter, without walking the pedidos again (3/3).
+    # Usage: resultado.filtrado_por(area: :preco, ver: :minhas)
+    def filtrado_por(area: nil, ver: nil) = self.class.new(@todos, area&.to_sym, ver&.to_sym)
+
     def total = @todos.sum { |g| g.pendencias.size }
 
     def pedidos_com_pendencia = @todos.size
 
     # Usage: resultado.contagem(:preco) # => 6
-    def contagem(area) = @todos.sum { |g| g.pendencias.count { |p| p.area == area } }
+    # Usage: resultado.contagem(:preco, :minhas) # => 3, only the person's own
+    def contagem(area, visao = nil) = @todos.sum { |g| g.pendencias.count { |p| p.area == area && (visao.nil? || da_visao?(p, visao)) } }
+
+    # Pedidos with at least one pendência of the visão.
+    def pedidos_de(visao) = @todos.count { |g| g.pendencias.any? { |p| da_visao?(p, visao) } }
 
     # Usage: resultado.contagem_de(:minhas) # => 14
     def contagem_de(visao) = @todos.sum { |g| g.pendencias.count { |p| da_visao?(p, visao) } }

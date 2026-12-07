@@ -3,7 +3,8 @@
 // made of a corrida with no client is pending at once; the page links to
 // the pedido, filters by área and has a link in the menu. 2/3: the dono
 // chooses the função that answers for an área (then a person of it), and
-// "Minhas" and "Sem responsável" follow it.
+// "Minhas" and "Sem responsável" follow it. 3/3: the header count, the
+// home's strip and the page opening on "Minhas" follow it too.
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -84,6 +85,22 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     await page.goto(`${BASE_URL}/pendencias?ver=minhas`);
     const texto = await cartaoDoPedido().locator('li[data-tipo="pedido_sem_cliente"]').innerText();
     if (!texto.includes("Você (Dono)")) throw new Error(`The cliente pendência isn't mine: ${texto.replace(/\s+/g, " ")}`);
+  });
+
+  // 3/3: who answers for something sees the count, the home's strip, and the page opens on Minhas.
+  await test("The header count and the home's strip show the person's own; the page opens on Minhas", async () => {
+    await page.goto(`${BASE_URL}/`);
+    const selo = await page.locator("a.header-nav-pendencias .pendencias-selo").innerText();
+    if (!(Number(selo) >= 1)) throw new Error(`The header count is "${selo}"`);
+    const faixa = await page.locator(".minhas-pendencias-faixa").innerText();
+    if (!faixa.includes("pendência") || !faixa.includes("Cliente")) throw new Error(`The home's strip: ${faixa.replace(/\s+/g, " ")}`);
+    await page.locator(".minhas-pendencias-faixa a").click();
+    await page.waitForURL(/ver=minhas/);
+    await page.goto(`${BASE_URL}/pendencias`);
+    await page.locator('.pedidos-filtro a[data-ver="minhas"][aria-current="page"]').waitFor({ timeout: 5000 });
+    await page.locator('.pedidos-filtro a[data-ver="todas"]').click();
+    await page.waitForURL(/ver=todas/);
+    await page.locator('.pedidos-filtro a[data-ver="todas"][aria-current="page"]').waitFor({ timeout: 5000 });
   });
 
   await test("Choosing a person of the função narrows it to her; clearing the função frees it again", async () => {
