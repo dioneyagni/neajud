@@ -134,6 +134,8 @@ Rails.application.routes.draw do
       patch :precos_dtf, to: "precos_dtf_do_cliente#update"
       # Etapa 2.7b: the tecido's print price agreed with him.
       patch :precos_tecido, to: "precos_tecido_do_cliente#update"
+      # Etapa 2.14 (1/3): the montagem (.cdr/.ai) he sent, kept as complemento.
+      post :recebidos, to: "recebidos_do_cliente#create"
     end
   end
 

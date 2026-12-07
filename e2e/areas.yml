@@ -92,9 +92,9 @@ areas:
       - "app/jobs/{abuse_detection,preparacao_tamanhos,tamanho_auto_assign,metros_por_peca}_job.rb"
       - "bin/{generate-preview.js,generate-dxf-preview.js,detect-tamanhos.js,extract-tamanho-dxf.js,measure-dxf.js,encaixe-dxf.js}"
   cadastros:
-    specs: [clients, clients-cortes, moldes, modelos]
+    specs: [clients, clients-cortes, clients-recebidos, moldes, modelos]
     arquivos:
-      - "app/controllers/{clients,moldes,modelos,pecas}_controller.rb"
+      - "app/controllers/{clients,recebidos_do_cliente,moldes,modelos,pecas}_controller.rb"
       - "app/views/{clients,moldes,modelos,pecas}/**/*"
       - "app/models/{molde,molde_peca,modelo,produto,referencia}.rb"
       - "app/services/{catalogo_oficial,molde_composicao_service}.rb"

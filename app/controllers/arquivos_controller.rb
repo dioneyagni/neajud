@@ -457,7 +457,7 @@ class ArquivosController < ApplicationController
 
   # Only arte files go into an arte; a DXF sent with one stays a corte.
   def arquivo_de_arte?(upload)
-    upload.respond_to?(:original_filename) && FileCategory.for_extension(File.extname(upload.original_filename).delete(".").downcase) == "artes"
+    upload.respond_to?(:original_filename) && FileCategory.for_extension(File.extname(upload.original_filename).delete(".").downcase).in?(%w[artes complemento])
   end
 
   def load_gallery

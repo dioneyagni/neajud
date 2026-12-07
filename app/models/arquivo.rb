@@ -65,6 +65,12 @@ class Arquivo < ApplicationRecord
     category == "corte"
   end
 
+  # Etapa 2.14 (1/3): reference material (the cliente's montagem), kept
+  # outside artes and cortes.
+  def complemento?
+    category == "complemento"
+  end
+
   # A queued task marked longer ago than this is stale (the job died): the
   # page stops waiting for it.
   TAREFA_EM_FILA_EXPIRA = 10.minutes
@@ -109,7 +115,7 @@ class Arquivo < ApplicationRecord
   # Usage: Arquivo.where(category: Arquivo.categorias_visiveis(autorizacao))
   def self.categorias_visiveis(autorizacao)
     categorias = []
-    categorias += [ "artes", nil ] if autorizacao.pode?(:artes, :ver)
+    categorias += [ "artes", "complemento", nil ] if autorizacao.pode?(:artes, :ver)
     categorias << "corte" if autorizacao.pode?(:catalogo, :ver)
     categorias
   end

@@ -11,7 +11,7 @@
           <dt>Responsible</dt>
           <dd><%= @client.responsible %></dd>
           <dt>Arquivos</dt>
-          <dd><%= visiveis(Arquivo).where(client: @client).count %></dd>
+          <dd><%= visiveis(Arquivo).where(client: @client).where.not(category: "complemento").count %></dd>
           <%# Etapa 2.3d1: whose fabric his pedidos take, unless a molde or the pedido says. %>
           <dt>Fabric</dt>
           <dd class="cliente-dono-tecido">
@@ -44,6 +44,27 @@
           <div class="gallery">
             <% @cortes_pendentes.each do |corte| %>
               <%= render partial: "arquivos/card", locals: { arquivo: corte } %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <%# Etapa 2.14 (1/3): the montagem he sent (.cdr/.ai), reference material
+          outside the artes and cortes. Team only: a cliente final doesn't see it. %>
+      <% if pode?(:artes, :ver) && !cliente_final? %>
+        <div class="stamp-detail-section stamp-detail-section--full" id="arquivos-recebidos">
+          <h3>Arquivos recebidos <span class="badge-count"><%= @recebidos.size %></span></h3>
+          <p class="page-hint">The montagem (.cdr or .ai) this client sent. Kept for reference: it is not an arte nor a corte.</p>
+          <% if pode?(:artes, :editar) %>
+            <%= form_with url: recebidos_client_path(@client), html: { enctype: "multipart/form-data", id: "form-recebido", class: "client-form" } do %>
+              <input type="file" name="arquivo[original_file]" accept=".cdr,.ai" required>
+              <button type="submit" class="btn btn-primary">Send montagem</button>
+            <% end %>
+          <% end %>
+          <%= canal_dos_cartoes %>
+          <div class="gallery">
+            <% @recebidos.each do |recebido| %>
+              <%= render partial: "arquivos/card", locals: { arquivo: recebido } %>
             <% end %>
           </div>
         </div>

@@ -341,6 +341,13 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       expect(rascunho.reload.status).to eq("rascunho")
     end
 
+    # Etapa 2.14 (1/3): sending a client's montagem is Artes: editar, and the team's.
+    it "sending a client's montagem needs artes: editar" do
+      entrar_com_funcao(niveis: { "artes" => 1 })
+      post recebidos_client_path(create(:client))
+      expect(response).to have_http_status(:forbidden)
+    end
+
     # Etapa 2.4: prices and costs are management's, not the factory floor's.
     it "pricing a molde needs ver_valores and catalogo: editar" do
       preco = -> { post molde_faixas_path(molde), params: { faixa: { tamanho_inicial: "20", tamanho_final: "30", preco_par: "9" } } }
