@@ -1,0 +1,21 @@
+<%# Etapa 2.14 (conversão): the montagem's PDF, whole drawing (canvas "Baixar montagem em PDF").
+    Four states: gerando (page polls, in case the broadcast is lost), falhou,
+    pronto, and never made (an older montagem). %>
+<div class="stamp-detail-section stamp-detail-section--full pdf-da-montagem" id="pdf-da-montagem" data-estado="<%= montagem.pdf_pronto? ? "pronto" : montagem.gerando_pdf? ? "gerando" : montagem.pdf_estado.presence || "nenhum" %>">
+  <h3>PDF da montagem</h3>
+  <% if montagem.pdf_pronto? %>
+    <p class="page-hint">O desenho inteiro, não só a página: texto continua texto e as fotos vêm como imagem, para seguir editando em outros programas.</p>
+    <p class="page-hint" id="pdf-resumo"><%= pluralize(montagem.pdf_paginas, "página") %> · <%= number_to_human_size(File.size(montagem.pdf_path)) %> · gerado em <%= l(montagem.pdf_gerado_em, format: "%d/%m às %H:%M") %></p>
+    <% if pode_baixar_original? %>
+      <%= link_to "Baixar PDF", arquivo_pdf_path(montagem), class: "btn btn-primary", id: "pdf-baixar" %>
+    <% end %>
+  <% elsif montagem.gerando_pdf? %>
+    <p class="page-hint" id="pdf-gerando" data-controller="processamento" data-processamento-url-value="<%= processamento_arquivo_path(montagem, format: :json) %>">Gerando o PDF… esta página se atualiza quando terminar.</p>
+  <% else %>
+    <% falhou = montagem.pdf_estado == "falhou" %>
+    <p class="page-hint" id="<%= falhou ? "pdf-falhou" : "pdf-nenhum" %>"><%= falhou ? "Não foi possível gerar o PDF deste arquivo. O log do servidor tem o motivo." : "Ainda não há PDF deste arquivo." %></p>
+    <% if pode?(:artes, :editar) && !cliente_final? %>
+      <%= button_to (falhou ? "Tentar de novo" : "Gerar PDF"), arquivo_pdf_path(montagem), method: :post, class: "btn btn-secondary", id: "pdf-gerar" %>
+    <% end %>
+  <% end %>
+</div>

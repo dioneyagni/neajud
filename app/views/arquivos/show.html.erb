@@ -19,6 +19,7 @@
 <%# Etapa 2.14 (2/3): a montagem's photos, extracted by ExtracaoDaMontagemJob
     (the page morph-refreshes when it ends). %>
 <% if @arquivo.montagem? %>
+  <%= render "arquivos/pdf_da_montagem", montagem: @arquivo if @arquivo.converte_para_pdf? %>
   <%= render "arquivos/fotos_da_montagem", montagem: @arquivo %>
 <% elsif @arquivo.montagem %>
   <p class="page-hint">Photo of the montagem <%= link_to @arquivo.montagem.filename, arquivo_path(@arquivo.montagem) %>.</p>

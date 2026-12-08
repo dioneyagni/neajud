@@ -9,7 +9,7 @@ const { BASE_URL, runSpec } = require("./support/runner");
 // there is lost) but the client's arquivos count doesn't take it.
 runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
   const UNIQ = `RC${Date.now()}`;
-  const nomes = { cliente: `Recebidos Client ${UNIQ}`, montagem: `e2e-montagem-${UNIQ}`, cdr: `e2e-cdr-${UNIQ}`, galeria: `e2e-galeria-${UNIQ}` };
+  const nomes = { cliente: `Recebidos Client ${UNIQ}`, montagem: `e2e-montagem-${UNIQ}`, cdr: `e2e-cdr-${UNIQ}`, galeria: `e2e-galeria-${UNIQ}`, vetorial: `e2e-vetorial-${UNIQ}` };
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "neajud-recebidos-"));
   let clienteUuid;
 
@@ -55,6 +55,30 @@ runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
     await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
     // Absence on purpose: the photos are listed on the montagem's page, not here.
     if (await page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: "-foto-01" }).count() !== 0) throw new Error("A photo must not be listed among the client's arquivos recebidos");
+  });
+
+  // Etapa 2.14 (conversão): the PDF of a .cdr is made in a job and downloaded from the montagem's page.
+  await test("A .cdr gets its PDF, downloadable from the montagem's page", async () => {
+    const cdr = path.join(pasta, `${nomes.vetorial}.cdr`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "montagem-vetorial.cdr"), cdr);
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    await enviar(cdr);
+    const card = page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.vetorial });
+    await card.waitFor({ timeout: 10000 });
+    await card.locator("a").first().click();
+    const baixar = page.locator("#pdf-baixar");
+    await baixar.waitFor({ timeout: 30000 });
+    const resposta = await page.request.get(new URL(await baixar.getAttribute("href"), page.url()).href);
+    if (resposta.status() !== 200 || !resposta.headers()["content-type"].includes("application/pdf")) throw new Error(`PDF download answered ${resposta.status()} ${resposta.headers()["content-type"]}`);
+    if (!(await resposta.body()).subarray(0, 5).toString().startsWith("%PDF-")) throw new Error("The downloaded file is not a PDF");
+  });
+
+  await test("A .cdr libcdr can't read shows the failed state and a way to try again", async () => {
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    const card = page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.cdr });
+    await card.locator("a").first().click();
+    await page.locator("#pdf-falhou").waitFor({ timeout: 30000 });
+    await page.locator("#pdf-gerar").waitFor({ timeout: 5000 });
   });
 
   await test("A .ai with no photo says nothing was extracted", async () => {

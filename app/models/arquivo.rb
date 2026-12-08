@@ -81,6 +81,32 @@ class Arquivo < ApplicationRecord
     montagem? && extracao_estado.nil? && created_at > TAREFA_EM_FILA_EXPIRA.ago
   end
 
+  # Only a .cdr converts to PDF (libcdr reads no .ai).
+  def converte_para_pdf?
+    montagem? && extension == "cdr"
+  end
+
+  # Where the montagem's PDF is written: beside its original (Etapa 2.14).
+  def pdf_path
+    File.join(approved_version.storage_dir, "pdf", "montagem.pdf")
+  end
+
+  def pdf_pronto?
+    pdf_estado == "pronto" && File.exist?(pdf_path)
+  end
+
+  # Queued or running: asked recently enough for the job to still be expected.
+  def gerando_pdf?
+    pdf_estado == "gerando" && pdf_pedido_em.present? && pdf_pedido_em > TAREFA_EM_FILA_EXPIRA.ago
+  end
+
+  # Marks the PDF as being made and queues the job.
+  # Usage: arquivo.pedir_pdf! # the page shows "Gerando…" until it ends
+  def pedir_pdf!
+    update_columns(pdf_estado: "gerando", pdf_pedido_em: Time.current)
+    ConversaoDaMontagemJob.perform_later(id)
+  end
+
   # A montagem (.cdr/.ai) whose photos get extracted, not one of the photos.
   def montagem?
     complemento? && montagem_id.nil? && %w[cdr ai].include?(extension)

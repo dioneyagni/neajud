@@ -255,7 +255,7 @@ class ArquivosController < ApplicationController
   #        GET /arquivos/:uuid/processamento (turbo-stream) → replaces the card
   def processamento
     respond_to do |format|
-      format.json { render json: { status: @arquivo.status, final: !(@arquivo.pending? || @arquivo.processing? || @arquivo.extraindo?) } }
+      format.json { render json: { status: @arquivo.status, final: !(@arquivo.pending? || @arquivo.processing? || @arquivo.extraindo? || @arquivo.gerando_pdf?) } }
       format.turbo_stream { render turbo_stream: turbo_stream.replace(CanaisAoVivo.id_do_cartao(@arquivo), partial: "arquivos/card", locals: { arquivo: @arquivo }) }
     end
   end
