@@ -14,6 +14,11 @@
   <% when "falhou" %>
     <p class="page-hint" id="montagem-falhou">The extraction failed; the file could not be read. The server log has the reason.</p>
   <% else %>
-    <p class="page-hint" id="montagem-extraindo">Extracting the photos… this page updates when it finishes.</p>
+    <% if montagem.extraindo? %>
+      <%# Safety net for a lost broadcast (docs/codigo/jobs.md): polls until the extraction ends. %>
+      <p class="page-hint" id="montagem-extraindo" data-controller="processamento" data-processamento-url-value="<%= processamento_arquivo_path(montagem, format: :json) %>">Extracting the photos… this page updates when it finishes.</p>
+    <% else %>
+      <p class="page-hint" id="montagem-nao-extraida">The photos of this file were not extracted.</p>
+    <% end %>
   <% end %>
 </div>

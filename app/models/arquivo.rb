@@ -74,6 +74,13 @@ class Arquivo < ApplicationRecord
     category == "complemento"
   end
 
+  # Queued or running: nothing recorded yet, and young enough for the job to
+  # still be expected (an older one, from before 2.14, is simply not extracted).
+  # Usage: arquivo.extraindo? # => true right after the upload of a .cdr
+  def extraindo?
+    montagem? && extracao_estado.nil? && created_at > TAREFA_EM_FILA_EXPIRA.ago
+  end
+
   # A montagem (.cdr/.ai) whose photos get extracted, not one of the photos.
   def montagem?
     complemento? && montagem_id.nil? && %w[cdr ai].include?(extension)

@@ -1,6 +1,7 @@
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
+const { uploadFileAndWait } = require("./support/upload");
 const { BASE_URL, runSpec } = require("./support/runner");
 
 // Etapa 2.14 (1/3): the montagem a cliente sent (.cdr/.ai) is kept on his page
@@ -8,7 +9,7 @@ const { BASE_URL, runSpec } = require("./support/runner");
 // there is lost) but the client's arquivos count doesn't take it.
 runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
   const UNIQ = `RC${Date.now()}`;
-  const nomes = { cliente: `Recebidos Client ${UNIQ}`, montagem: `e2e-montagem-${UNIQ}`, cdr: `e2e-cdr-${UNIQ}` };
+  const nomes = { cliente: `Recebidos Client ${UNIQ}`, montagem: `e2e-montagem-${UNIQ}`, cdr: `e2e-cdr-${UNIQ}`, galeria: `e2e-galeria-${UNIQ}` };
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "neajud-recebidos-"));
   let clienteUuid;
 
@@ -60,6 +61,21 @@ runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
   await test("The gallery still finds it, so a montagem sent there without a client is never lost", async () => {
     await page.goto(`${BASE_URL}/arquivos`);
     await page.locator(".stamp-card").filter({ hasText: nomes.montagem }).waitFor({ timeout: 10000 });
+  });
+
+  // Regression (08/12/2026): a .cdr sent here, with a kind of work (calçado…)
+  // chosen, was given an arte and stuck in that flow instead of being a complemento.
+  await test("A .cdr sent through the gallery is a complemento: no arte, no kind of work", async () => {
+    const cdr = path.join(pasta, `${nomes.galeria}.cdr`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "montagem.cdr"), cdr);
+    await page.goto(`${BASE_URL}/arquivos`);
+    await uploadFileAndWait(page, cdr);
+    const card = page.locator(".stamp-card").filter({ hasText: nomes.galeria });
+    await card.first().waitFor({ timeout: 10000 });
+    await card.first().locator("a").first().click();
+    await page.locator("#fotos-da-montagem").waitFor({ timeout: 10000 });
+    // Absence on purpose: reference material has no arte (no kind-of-work box, no arte files).
+    if (await page.locator(".tipo-da-arte-atual").count() !== 0) throw new Error("A complemento must not show an arte's kind of work or files");
   });
 
   await test("A file that is not a montagem is refused with the expected types", async () => {

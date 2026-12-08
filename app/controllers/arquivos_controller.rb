@@ -40,7 +40,7 @@ class ArquivosController < ApplicationController
       return responder_upload_recusado
     end
     # Cortes are the catálogo, organized by the team (Etapa 2.8, 4b).
-    if cliente_final? && !arquivo_de_arte?(params[:arquivo][:original_file])
+    if cliente_final? && !arquivo_de_cliente?(params[:arquivo][:original_file])
       @arquivo.errors.add(:original_file, "#{params[:arquivo][:original_file].original_filename} is not an arte; send cortes (DXF) to the factory")
       return responder_upload_recusado
     end
@@ -255,7 +255,7 @@ class ArquivosController < ApplicationController
   #        GET /arquivos/:uuid/processamento (turbo-stream) → replaces the card
   def processamento
     respond_to do |format|
-      format.json { render json: { status: @arquivo.status, final: !(@arquivo.pending? || @arquivo.processing?) } }
+      format.json { render json: { status: @arquivo.status, final: !(@arquivo.pending? || @arquivo.processing? || @arquivo.extraindo?) } }
       format.turbo_stream { render turbo_stream: turbo_stream.replace(CanaisAoVivo.id_do_cartao(@arquivo), partial: "arquivos/card", locals: { arquivo: @arquivo }) }
     end
   end
@@ -457,7 +457,19 @@ class ArquivosController < ApplicationController
 
   # Only arte files go into an arte; a DXF sent with one stays a corte.
   def arquivo_de_arte?(upload)
-    upload.respond_to?(:original_filename) && FileCategory.for_extension(File.extname(upload.original_filename).delete(".").downcase).in?(%w[artes complemento])
+    categoria_do_upload(upload) == "artes"
+  end
+
+  # Etapa 2.14: a cliente final may send a montagem (complemento) too, but it
+  # never gets an arte nor a kind of work: it is reference material.
+  def arquivo_de_cliente?(upload)
+    categoria_do_upload(upload).in?(%w[artes complemento])
+  end
+
+  def categoria_do_upload(upload)
+    return nil unless upload.respond_to?(:original_filename)
+
+    FileCategory.for_extension(File.extname(upload.original_filename).delete(".").downcase)
   end
 
   def load_gallery

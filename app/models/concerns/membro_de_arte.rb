@@ -105,7 +105,8 @@ module MembroDeArte
     assign_attributes(arte.campos_fora_do_tipo) if arte && !arte.calcado?
   end
 
+  # A complemento (Etapa 2.14) is reference material: it never has an arte.
   def criar_arte
-    self.arte ||= Arte.novo_do_tipo(OQueProduzimos.atual.primeiro_tipo_de_arte) unless corte?
+    self.arte ||= Arte.novo_do_tipo(OQueProduzimos.atual.primeiro_tipo_de_arte) unless corte? || complemento?
   end
 end
