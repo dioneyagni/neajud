@@ -56,4 +56,18 @@ RSpec.describe "Recebidos do cliente", type: :request do
     get processamento_arquivo_path(montagem, format: :json)
     expect(response.parsed_body["final"]).to be(true)
   end
+
+  # A montagem's effects leave residues among the extracted photos: each one can be
+  # sent to the trash, and the page goes back to the montagem without it.
+  it "trashes a photo of the montagem and returns to the montagem's page" do
+    montagem = create(:arquivo, extension: "cdr", category: "complemento", extracao_estado: "extraida")
+    foto = create(:arquivo, extension: "tif", category: "complemento", montagem: montagem)
+    get arquivo_path(montagem)
+    expect(response.body).to include(%(action="#{arquivo_path(foto)}"), "Excluir")
+    delete arquivo_path(foto)
+    expect(response).to redirect_to(arquivo_path(montagem))
+    expect(foto.reload).to be_excluido
+    get arquivo_path(montagem)
+    expect(response.body).not_to include(%(action="#{arquivo_path(foto)}"))
+  end
 end

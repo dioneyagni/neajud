@@ -336,7 +336,8 @@ class ArquivosController < ApplicationController
   # and it can be restored from /lixeira.
   def destroy
     @arquivo.excluir!(**autoria)
-    redirect_to arquivos_path, notice: "Arquivo moved to the trash."
+    # A photo of a montagem goes back to the montagem's page (Etapa 2.14).
+    redirect_to (@arquivo.montagem || arquivos_path), notice: "Arquivo moved to the trash."
   end
 
   def batch_destroy

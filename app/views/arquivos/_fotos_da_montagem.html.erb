@@ -6,7 +6,14 @@
     <%= canal_dos_cartoes %>
     <div class="gallery">
       <% montagem.fotos.ativos.includes(approved_version: :image_metadata).each do |foto| %>
-        <%= render partial: "arquivos/card", locals: { arquivo: foto } %>
+        <div class="foto-da-montagem">
+          <%= render partial: "arquivos/card", locals: { arquivo: foto } %>
+          <%# Residues of the montagem's effects are not photos worth keeping: to the trash, back to this page. %>
+          <% if pode?(:artes, :excluir) %>
+            <%= button_to "Excluir", arquivo_path(foto), method: :delete, class: "btn btn-secondary btn-sm foto-excluir",
+                          form: { class: "foto-excluir-form" }, title: "Move this photo to the trash" %>
+          <% end %>
+        </div>
       <% end %>
     </div>
   <% when "sem_fotos" %>

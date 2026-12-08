@@ -46,6 +46,12 @@ runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
     await card.waitFor({ timeout: 10000 });
     await card.locator("a").first().click();
     await page.locator("#fotos-da-montagem .stamp-card").filter({ hasText: `${nomes.cdr}-foto-01` }).waitFor({ timeout: 30000 });
+    // Residues of the montagem's effects can be trashed from this page.
+    const foto = page.locator("#fotos-da-montagem .foto-da-montagem").filter({ hasText: `${nomes.cdr}-foto-01` });
+    await foto.locator(".foto-excluir").click();
+    await foto.waitFor({ state: "detached", timeout: 10000 });
+    // Absence on purpose: the trashed photo is no longer listed.
+    if (await page.locator("#fotos-da-montagem .stamp-card").filter({ hasText: `${nomes.cdr}-foto-01` }).count() !== 0) throw new Error("A trashed photo must leave the montagem's page");
     await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
     // Absence on purpose: the photos are listed on the montagem's page, not here.
     if (await page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: "-foto-01" }).count() !== 0) throw new Error("A photo must not be listed among the client's arquivos recebidos");

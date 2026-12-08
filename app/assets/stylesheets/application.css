@@ -4048,3 +4048,7 @@ li.aprovacao--cancelada {
 .material-aguardando { display: block; color: #8a1c13; }
 .movimento-nao-conta { display: block; color: var(--text-muted); }
 .movimento-etapa { color: var(--text-muted); }
+
+/* Etapa 2.14: a photo extracted from a montagem, with its own "Excluir" below. */
+.foto-da-montagem { display: flex; flex-direction: column; gap: 0.25rem; }
+.foto-excluir-form { margin: 0; }
