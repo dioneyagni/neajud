@@ -71,6 +71,9 @@ runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
     const resposta = await page.request.get(new URL(await baixar.getAttribute("href"), page.url()).href);
     if (resposta.status() !== 200 || !resposta.headers()["content-type"].includes("application/pdf")) throw new Error(`PDF download answered ${resposta.status()} ${resposta.headers()["content-type"]}`);
     if (!(await resposta.body()).subarray(0, 5).toString().startsWith("%PDF-")) throw new Error("The downloaded file is not a PDF");
+    // The preview made from the PDF is what the gallery card shows.
+    await page.goto(`${BASE_URL}/arquivos`);
+    await page.locator(".stamp-card").filter({ hasText: nomes.vetorial }).locator(`img[alt="${nomes.vetorial}"]`).waitFor({ timeout: 10000 });
   });
 
   await test("A .cdr libcdr can't read shows the failed state and a way to try again", async () => {

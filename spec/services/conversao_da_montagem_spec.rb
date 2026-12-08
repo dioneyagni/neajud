@@ -13,6 +13,21 @@ RSpec.describe ConversaoDaMontagem do
     expect(montagem.pdf_pronto?).to be(true)
   end
 
+  it "makes the preview from the PDF, so the gallery card shows the montagem" do
+    described_class.call(montagem)
+    versao = montagem.reload.approved_version
+    expect([ File.exist?(versao.preview_file.to_s), versao.preview_file.to_s.end_with?("preview/preview.png") ]).to eq([ true, true ])
+    expect(`identify #{Shellwords.escape(versao.preview_file)}`).to match(/PNG \d+x\d+/)
+  end
+
+  it "keeps the PDF and logs one line when the preview can't be made" do
+    previa = class_double(PreviaDoPdf)
+    allow(previa).to receive(:call).and_raise(PreviaDoPdf::Falha, "not made")
+    expect(Rails.logger).to receive(:error).with(/preview failed montagem #{montagem.uuid}: not made/)
+    described_class.call(montagem, previa: previa)
+    expect([ montagem.reload.pdf_pronto?, montagem.approved_version.preview_file ]).to eq([ true, nil ])
+  end
+
   it "reports only a .cdr as convertible" do
     ai = create(:arquivo, extension: "ai", category: "complemento")
     expect([ montagem.converte_para_pdf?, ai.converte_para_pdf? ]).to eq([ true, false ])

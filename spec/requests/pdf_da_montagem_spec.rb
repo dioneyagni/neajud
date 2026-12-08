@@ -13,7 +13,15 @@ RSpec.describe "PDF da montagem", type: :request do
     post arquivo_pdf_path(montagem)
     expect(response).to redirect_to(arquivo_path(montagem))
     get arquivo_path(montagem)
-    expect(response.body).to include("1 página", "Baixar PDF")
+    expect(response.body).to include("1 página", "Baixar PDF", "Gerar de novo")
+  end
+
+  it "shows the preview on the montagem's page once the PDF is made" do
+    ConversaoDaMontagem.call(montagem)
+    get arquivo_path(montagem)
+    expect(response.body).to include(preview_arquivo_path(montagem))
+    get preview_arquivo_path(montagem)
+    expect([ response.status, response.media_type ]).to eq([ 200, "image/png" ])
   end
 
   it "downloads the PDF under the montagem's name" do

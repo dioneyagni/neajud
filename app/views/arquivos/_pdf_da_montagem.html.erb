@@ -9,6 +9,9 @@
     <% if pode_baixar_original? %>
       <%= link_to "Baixar PDF", arquivo_pdf_path(montagem), class: "btn btn-primary", id: "pdf-baixar" %>
     <% end %>
+    <% if pode?(:artes, :editar) && !cliente_final? %>
+      <%= button_to "Gerar de novo", arquivo_pdf_path(montagem), method: :post, class: "btn btn-secondary", id: "pdf-refazer", title: "Make the PDF and its preview again" %>
+    <% end %>
   <% elsif montagem.gerando_pdf? %>
     <p class="page-hint" id="pdf-gerando" data-controller="processamento" data-processamento-url-value="<%= processamento_arquivo_path(montagem, format: :json) %>">Gerando o PDF… esta página se atualiza quando terminar.</p>
   <% else %>
