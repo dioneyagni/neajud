@@ -34,4 +34,40 @@ RSpec.describe "Recebidos do cliente", type: :request do
     expect { enviar(pdf) }.not_to change(Arquivo, :count)
     expect(response).to have_http_status(:forbidden)
   end
+
+  # Regression: a .cdr sent through the gallery with a kind of work chosen
+  # (calçado, etiqueta…) was given an arte of that kind, as if it were one.
+  it "a montagem sent through the gallery is a complemento with no arte, whatever kind is chosen" do
+    post arquivos_path, params: { arquivo: { tipo: "calcado", original_file: Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/montagem.cdr"), "application/octet-stream") } },
+                        headers: { "Accept" => "application/json" }
+    expect(response).to have_http_status(:created)
+    expect(response.parsed_body["arte_uuid"]).to be_nil
+    montagem = Arquivo.find_by!(uuid: response.parsed_body["uuid"])
+    expect([ montagem.category, montagem.arte_id ]).to eq([ "complemento", nil ])
+  end
+
+  # Safety net for a lost broadcast: the page polls this until the extraction ends.
+  it "reports the processamento as not final while the montagem is still being extracted, and final after" do
+    montagem = create(:arquivo, extension: "cdr", category: "complemento", extracao_estado: nil)
+    create(:arquivo_version, arquivo: montagem, status: :processed)
+    get processamento_arquivo_path(montagem, format: :json)
+    expect(response.parsed_body["final"]).to be(false)
+    montagem.update!(extracao_estado: "extraida")
+    get processamento_arquivo_path(montagem, format: :json)
+    expect(response.parsed_body["final"]).to be(true)
+  end
+
+  # A montagem's effects leave residues among the extracted photos: each one can be
+  # sent to the trash, and the page goes back to the montagem without it.
+  it "trashes a photo of the montagem and returns to the montagem's page" do
+    montagem = create(:arquivo, extension: "cdr", category: "complemento", extracao_estado: "extraida")
+    foto = create(:arquivo, extension: "tif", category: "complemento", montagem: montagem)
+    get arquivo_path(montagem)
+    expect(response.body).to include(%(action="#{arquivo_path(foto)}"), "Excluir")
+    delete arquivo_path(foto)
+    expect(response).to redirect_to(arquivo_path(montagem))
+    expect(foto.reload).to be_excluido
+    get arquivo_path(montagem)
+    expect(response.body).not_to include(%(action="#{arquivo_path(foto)}"))
+  end
 end

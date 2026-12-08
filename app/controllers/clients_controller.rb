@@ -26,7 +26,7 @@ class ClientsController < ApplicationController
     @cortes_por_molde = @moldes.to_h { |molde| [ molde, visiveis(Arquivo).cortes_ligados_ao_molde(molde).includes(approved_version: :image_metadata).order(:filename) ] }
     @cortes_pendentes = visiveis(Arquivo).cortes_pendentes_do_cliente(@client).includes(approved_version: :image_metadata).order(created_at: :desc)
 
-    @recebidos = visiveis(Arquivo).ativos.where(client_id: @client.id, category: "complemento").includes(approved_version: :image_metadata).order(created_at: :desc)
+    @recebidos = visiveis(Arquivo).ativos.where(client_id: @client.id, category: "complemento", montagem_id: nil).includes(approved_version: :image_metadata).order(created_at: :desc)
 
     @client_materiais = MateriaPrima
       .joins(:movimento_estoques)

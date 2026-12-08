@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_200000) do
   create_table "alteracoes_arte", force: :cascade do |t|
     t.string "uuid", null: false
     t.integer "arte_id", null: false
@@ -207,6 +207,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
     t.decimal "preco_unidade_calculado", precision: 10, scale: 2
     t.decimal "preco_unidade_combinado", precision: 10, scale: 2
     t.boolean "exemplo", default: false, null: false
+    t.integer "montagem_id"
+    t.string "extracao_estado"
     t.index ["approved_version_id"], name: "index_arquivos_on_approved_version_id"
     t.index ["arte_id"], name: "index_arquivos_on_arte_id"
     t.index ["client_id"], name: "index_arquivos_on_client_id"
@@ -214,6 +216,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
     t.index ["exemplo"], name: "index_arquivos_on_exemplo"
     t.index ["modelo_id"], name: "index_arquivos_on_modelo_id"
     t.index ["molde_id"], name: "index_arquivos_on_molde_id"
+    t.index ["montagem_id"], name: "index_arquivos_on_montagem_id"
     t.index ["peca_id"], name: "index_arquivos_on_peca_id"
     t.index ["referencia_id"], name: "index_arquivos_on_referencia_id"
     t.index ["tamanho_id"], name: "index_arquivos_on_tamanho_id"
@@ -1121,6 +1124,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
   add_foreign_key "arquivo_vinculo_logs", "pedidos"
   add_foreign_key "arquivo_vinculo_logs", "users"
   add_foreign_key "arquivos", "arquivo_versions", column: "approved_version_id"
+  add_foreign_key "arquivos", "arquivos", column: "montagem_id"
   add_foreign_key "arquivos", "artes"
   add_foreign_key "arquivos", "clients"
   add_foreign_key "arquivos", "modelos"

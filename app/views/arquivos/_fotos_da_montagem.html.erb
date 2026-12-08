@@ -1,0 +1,31 @@
+<%# Etapa 2.14 (2/3). The photos are cards of complemento arquivos. %>
+<div class="stamp-detail-section stamp-detail-section--full" id="fotos-da-montagem">
+  <h3>Fotos da montagem <span class="badge-count"><%= montagem.fotos.ativos.size %></span></h3>
+  <% case montagem.extracao_estado %>
+  <% when "extraida" %>
+    <%= canal_dos_cartoes %>
+    <div class="gallery">
+      <% montagem.fotos.ativos.includes(approved_version: :image_metadata).each do |foto| %>
+        <div class="foto-da-montagem">
+          <%= render partial: "arquivos/card", locals: { arquivo: foto } %>
+          <%# Residues of the montagem's effects are not photos worth keeping: to the trash, back to this page. %>
+          <% if pode?(:artes, :excluir) %>
+            <%= button_to "Excluir", arquivo_path(foto), method: :delete, class: "btn btn-secondary btn-sm foto-excluir",
+                          form: { class: "foto-excluir-form" }, title: "Move this photo to the trash" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% when "sem_fotos" %>
+    <p class="page-hint" id="montagem-sem-fotos">No photos found in this file (only vectors?). Nothing was extracted.</p>
+  <% when "falhou" %>
+    <p class="page-hint" id="montagem-falhou">The extraction failed; the file could not be read. The server log has the reason.</p>
+  <% else %>
+    <% if montagem.extraindo? %>
+      <%# Safety net for a lost broadcast (docs/codigo/jobs.md): polls until the extraction ends. %>
+      <p class="page-hint" id="montagem-extraindo" data-controller="processamento" data-processamento-url-value="<%= processamento_arquivo_path(montagem, format: :json) %>">Extracting the photos… this page updates when it finishes.</p>
+    <% else %>
+      <p class="page-hint" id="montagem-nao-extraida">The photos of this file were not extracted.</p>
+    <% end %>
+  <% end %>
+</div>

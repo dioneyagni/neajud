@@ -26,7 +26,8 @@ RSpec.describe FileCategory do
   describe ".for_extension" do
     it "makes cdr and ai complemento, never arte (Etapa 2.14, 1/3)" do
       expect(%w[cdr CDR ai].map { |ext| described_class.for_extension(ext) }).to all(eq("complemento"))
-      expect(described_class.preview_enabled?("complemento")).to be(true)
+      expect(described_class.preview_enabled?("complemento", "tif")).to be(true)
+      expect(described_class.preview_enabled?("complemento", "cdr")).to be(false)
       expect(described_class.spot_detection_enabled?("complemento")).to be(false)
     end
 

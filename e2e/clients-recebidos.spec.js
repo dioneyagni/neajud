@@ -1,6 +1,7 @@
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
+const { uploadFileAndWait } = require("./support/upload");
 const { BASE_URL, runSpec } = require("./support/runner");
 
 // Etapa 2.14 (1/3): the montagem a cliente sent (.cdr/.ai) is kept on his page
@@ -8,7 +9,7 @@ const { BASE_URL, runSpec } = require("./support/runner");
 // there is lost) but the client's arquivos count doesn't take it.
 runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
   const UNIQ = `RC${Date.now()}`;
-  const nomes = { cliente: `Recebidos Client ${UNIQ}`, montagem: `e2e-montagem-${UNIQ}` };
+  const nomes = { cliente: `Recebidos Client ${UNIQ}`, montagem: `e2e-montagem-${UNIQ}`, cdr: `e2e-cdr-${UNIQ}`, galeria: `e2e-galeria-${UNIQ}` };
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "neajud-recebidos-"));
   let clienteUuid;
 
@@ -36,9 +37,51 @@ runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
     await page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.montagem }).waitFor({ timeout: 10000 });
   });
 
+  await test("A .cdr is extracted: its page shows the photo, which stays out of the client's list", async () => {
+    const cdr = path.join(pasta, `${nomes.cdr}.cdr`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "montagem.cdr"), cdr);
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    await enviar(cdr);
+    const card = page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.cdr });
+    await card.waitFor({ timeout: 10000 });
+    await card.locator("a").first().click();
+    await page.locator("#fotos-da-montagem .stamp-card").filter({ hasText: `${nomes.cdr}-foto-01` }).waitFor({ timeout: 30000 });
+    // Residues of the montagem's effects can be trashed from this page.
+    const foto = page.locator("#fotos-da-montagem .foto-da-montagem").filter({ hasText: `${nomes.cdr}-foto-01` });
+    await foto.locator(".foto-excluir").click();
+    await foto.waitFor({ state: "detached", timeout: 10000 });
+    // Absence on purpose: the trashed photo is no longer listed.
+    if (await page.locator("#fotos-da-montagem .stamp-card").filter({ hasText: `${nomes.cdr}-foto-01` }).count() !== 0) throw new Error("A trashed photo must leave the montagem's page");
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    // Absence on purpose: the photos are listed on the montagem's page, not here.
+    if (await page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: "-foto-01" }).count() !== 0) throw new Error("A photo must not be listed among the client's arquivos recebidos");
+  });
+
+  await test("A .ai with no photo says nothing was extracted", async () => {
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    const card = page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.montagem });
+    await card.locator("a").first().click();
+    await page.locator("#montagem-falhou, #montagem-sem-fotos").waitFor({ timeout: 30000 });
+  });
+
   await test("The gallery still finds it, so a montagem sent there without a client is never lost", async () => {
     await page.goto(`${BASE_URL}/arquivos`);
     await page.locator(".stamp-card").filter({ hasText: nomes.montagem }).waitFor({ timeout: 10000 });
+  });
+
+  // Regression (08/12/2026): a .cdr sent here, with a kind of work (calçado…)
+  // chosen, was given an arte and stuck in that flow instead of being a complemento.
+  await test("A .cdr sent through the gallery is a complemento: no arte, no kind of work", async () => {
+    const cdr = path.join(pasta, `${nomes.galeria}.cdr`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "montagem.cdr"), cdr);
+    await page.goto(`${BASE_URL}/arquivos`);
+    await uploadFileAndWait(page, cdr);
+    const card = page.locator(".stamp-card").filter({ hasText: nomes.galeria });
+    await card.first().waitFor({ timeout: 10000 });
+    await card.first().locator("a").first().click();
+    await page.locator("#fotos-da-montagem").waitFor({ timeout: 10000 });
+    // Absence on purpose: reference material has no arte (no kind-of-work box, no arte files).
+    if (await page.locator(".tipo-da-arte-atual").count() !== 0) throw new Error("A complemento must not show an arte's kind of work or files");
   });
 
   await test("A file that is not a montagem is refused with the expected types", async () => {
