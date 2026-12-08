@@ -129,7 +129,7 @@ reading CI logs, and `bin/merge-pr <pr…>` only after the human says "merge".
 Monolithic Rails 8.1, SQLite3, Hotwire, SolidQueue/SolidCable, ImageMagick.
 Files in `storage/stamps/<uuid>/v<N>/{original,preview}/`
 (`storage/test_stamps/` in tests, disposable). System packages: `imagemagick`,
-`exiftool`, `libtiff-tools`, `python3-pil`, `python3-numpy`, `python3-zstandard` (the montagem extraction, 2.14), `libcdr-tools`, `python3-cairosvg`, `ghostscript` (its PDF, 2.14); Node `utif` + `pngjs`; ICC profiles in `config/icc/`.
+`exiftool`, `libtiff-tools`, `python3-pil`, `python3-numpy`, `python3-zstandard` (the montagem extraction, 2.14), `python3-cairosvg`, `ghostscript`, `librevenge` and the project's patched libcdr, built by `bin/instalar-libcdr` (its PDF, 2.14; issue #261); Node `utif` + `pngjs`; ICC profiles in `config/icc/`.
 
 ## Security
 

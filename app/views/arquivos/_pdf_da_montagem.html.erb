@@ -6,6 +6,9 @@
   <% if montagem.pdf_pronto? %>
     <p class="page-hint">O desenho inteiro, não só a página: texto continua texto e as fotos vêm como imagem, para seguir editando em outros programas.</p>
     <p class="page-hint" id="pdf-resumo"><%= pluralize(montagem.pdf_paginas, "página") %> · <%= number_to_human_size(File.size(montagem.pdf_path)) %> · gerado em <%= l(montagem.pdf_gerado_em, format: "%d/%m às %H:%M") %></p>
+    <% if montagem.pdf_aviso.present? %>
+      <p class="page-hint" id="pdf-aviso"><strong>Atenção:</strong> <%= montagem.pdf_aviso %></p>
+    <% end %>
     <% if pode_baixar_original? %>
       <%= link_to "Baixar PDF", arquivo_pdf_path(montagem), class: "btn btn-primary", id: "pdf-baixar" %>
     <% end %>

@@ -1,0 +1,27 @@
+--- a/src/lib/CDRParser.cpp
++++ b/src/lib/CDRParser.cpp
+@@ -639,7 +639,9 @@
+         else
+           m_precision = libcdr::PRECISION_32BIT;
+       }
+-      else if (listType == CDR_FOURCC_vect || listType == CDR_FOURCC_clpt)
++      // Neajud: CorelDRAW 18+ keeps the artwork of a PowerClip in the "clpt" list;
++      // treating it as a vector pattern (collectVect) left it undrawn. Only "vect" is.
++      else if (listType == CDR_FOURCC_vect)
+         m_collector->collectVect(level);
+ 
+       bool compressed = (listType == CDR_FOURCC_cmpr ? true : false);
+@@ -1414,6 +1416,13 @@
+   if (m_version >= 1300)
+     input->seek(8, librevenge::RVNG_SEEK_CUR);
+   unsigned short fillType = readU16(input);
++  // Neajud: in CorelDRAW 18+ files a 16-byte GUID and 8 more bytes come before the
++  // fill type, so the 16 bits read above are garbage (no real type is above 12).
++  if (m_version >= 1700 && fillType > 12)
++  {
++    input->seek(22, librevenge::RVNG_SEEK_CUR);
++    fillType = readU16(input);
++  }
+   libcdr::CDRColor color1;
+   libcdr::CDRColor color2;
+   libcdr::CDRImageFill imageFill;

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Compila o libcdr 0.1.7 com o patch do projeto e instala a ferramenta
+# `cdr2xhtml-neajud` em vendor/libcdr/bin (ignorada pelo git).
+#
+# Por que: o libcdr do Ubuntu (libcdr-tools) lê mal o CorelDRAW 18+: o PDF da
+# montagem saía como um contorno vazio. O patch (vendor/libcdr/*.patch) tem 7
+# linhas; detalhes e o que falta investigar na issue #261.
+#
+# Segurança: o tarball vem do arquivo oficial da LibreOffice e só é usado se o
+# sha256 abaixo conferir. Para trocar de versão, mude as duas linhas e refaça o patch.
+#
+# Pacotes de sistema para compilar: g++ make pkg-config patch libicu-dev
+# liblcms2-dev zlib1g-dev librevenge-dev libboost-dev (e, para rodar,
+# librevenge). Variáveis CPPFLAGS, LDFLAGS e PKG_CONFIG_PATH são respeitadas.
+#
+# Uso: bin/instalar-libcdr           # instala se ainda não houver
+#      bin/instalar-libcdr --refazer # recompila
+set -euo pipefail
+
+VERSAO="0.1.7"
+URL="https://dev-www.libreoffice.org/src/libcdr-${VERSAO}.tar.xz"
+SHA256="5666249d613466b9aa1e987ea4109c04365866e9277d80f6cd9663e86b8ecdd4"
+
+RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
+DESTINO="$RAIZ/vendor/libcdr/bin/cdr2xhtml-neajud"
+
+if [[ -x "$DESTINO" && "${1:-}" != "--refazer" ]]; then
+  echo "libcdr corrigido já instalado: $DESTINO"
+  exit 0
+fi
+
+TRABALHO="$(mktemp -d "${TMPDIR:-/tmp}/libcdr-build-XXXXXX")"
+trap 'rm -rf "$TRABALHO"' EXIT
+
+echo "Baixando libcdr ${VERSAO}..."
+curl -fsSL -m 120 -o "$TRABALHO/libcdr.tar.xz" "$URL"
+if ! echo "$SHA256  $TRABALHO/libcdr.tar.xz" | sha256sum -c --status; then
+  echo "ERRO: sha256 do $URL não confere (esperado $SHA256); não vou compilar." >&2
+  exit 1
+fi
+
+tar -xJf "$TRABALHO/libcdr.tar.xz" -C "$TRABALHO"
+cd "$TRABALHO/libcdr-${VERSAO}"
+for correcao in "$RAIZ"/vendor/libcdr/*.patch; do
+  echo "Aplicando $(basename "$correcao")"
+  patch -p1 --quiet < "$correcao"
+done
+
+./configure --quiet --disable-shared --enable-static --without-docs --disable-tests --disable-weffc >/dev/null
+make -j"$(nproc)" >/dev/null
+mkdir -p "$(dirname "$DESTINO")"
+cp src/conv/svg/cdr2xhtml "$DESTINO"
+echo "Instalado: $DESTINO"

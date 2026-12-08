@@ -284,14 +284,29 @@ only the Illustrator 2021 `.ai` fail (exit 3, the job marks `falhou`).
 A `.cdr` montagem has a **PDF** to download from its page (only PDF: no AI nor EPS,
 decided 08/12/2026). Generic converters export the Corel **page** and cut a
 drawing that passes it; `bin/montagem-para-pdf.py` (through `ConversorDeMontagem`)
-reads the `.cdr` with `libcdr` (`cdr2xhtml`, SVG per page), frames each page on its
-**content** (paths, images, texts) instead of the page, and `cairosvg` writes the
-PDF (text stays text, photos become images; several pages are joined by
-`ghostscript`). `ConversaoDaMontagemJob` runs it after the upload (`pedir_pdf!`);
-`pdf_estado` is `gerando`, `pronto` or `falhou`, with `pdf_paginas` and
-`pdf_gerado_em`; an older montagem has none and the page offers "Gerar PDF". The
-PDF lives in `<storage>/v1/pdf/montagem.pdf`; `GET /arquivos/:id/pdf` downloads
-it (same permission as the original), `POST` asks for it (Artes: editar, team).
-Not proved: effects (shadow, gradient, PowerClip) — no sample had them. System
-packages: `libcdr-tools`, `python3-cairosvg`, `ghostscript`; a missing tool makes
-the job mark `falhou` (exit 3 of the script).
+reads the `.cdr` with the **project's libcdr** (`cdr2xhtml-neajud`: libcdr 0.1.7 plus
+`vendor/libcdr/0001-*.patch`, built by `bin/instalar-libcdr` with the tarball's
+sha256 pinned; `cdr2xhtml-neajud` lands in `vendor/libcdr/bin`, git-ignored), frames
+each page on its **content** (paths, images, texts) instead of the page, and
+`cairosvg` writes the PDF (text stays text, photos become images; several pages
+are joined by `ghostscript`). `ConversaoDaMontagemJob` runs it after the upload
+(`pedir_pdf!`); `pdf_estado` is `gerando`, `pronto` or `falhou`, with `pdf_paginas`,
+`pdf_gerado_em` and `pdf_aviso` (a caveat shown on the page); an older montagem has
+none and the page offers "Gerar PDF". The PDF lives in
+`<storage>/v1/pdf/montagem.pdf` and its first page is also the preview;
+`GET /arquivos/:id/pdf` downloads it (same permission as the original), `POST`
+asks for it (Artes: editar, team).
+
+**Why a patched libcdr (issue #261):** the stock libcdr reads CorelDRAW 18+ wrong:
+the fill record has 16 more bytes (a GUID) before its type, and the artwork of a
+PowerClip sits in the document's `clpt` list, which it never draws (it has no
+PowerClip code for `.cdr`). The patch fixes both; the artwork then comes out as an
+extra **first** page. **The clip is a rule, not decoded:** the container is the
+biggest outline of the page the art falls on (at least half of its box inside); the
+art is clipped by it. Without a fit the art goes to a page of its own; without the
+patched libcdr only the outline comes out; both leave a `pdf_aviso`. Not applied:
+transparency and masks (a bitmap-heavy file shows stronger textures than in Corel),
+shadow, lens. Tested on versions 18, 19 and 20; older files (`riffData.cdr`) work as before.
+System packages: `python3-cairosvg`, `ghostscript`, `librevenge` (and, to build the
+libcdr, `g++ make patch pkg-config libicu-dev liblcms2-dev zlib1g-dev librevenge-dev
+libboost-dev`); a missing tool makes the job mark `falhou` (exit 3 of the script).
