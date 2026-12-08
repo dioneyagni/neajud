@@ -11,7 +11,7 @@ class PdfsDaMontagemController < ApplicationController
   def show
     return head :not_found unless @arquivo.pdf_pronto?
 
-    send_file @arquivo.pdf_path, type: "application/pdf", disposition: "attachment", filename: "#{@arquivo.filename}.pdf"
+    send_file caminho_do_pdf, type: "application/pdf", disposition: "attachment", filename: "#{@arquivo.filename}.pdf"
   end
 
   def create
@@ -21,8 +21,16 @@ class PdfsDaMontagemController < ApplicationController
 
   private
 
+  # Always inside the storage folder (the path is built from stored ids, never user text).
+  def caminho_do_pdf
+    caminho = File.expand_path(@arquivo.pdf_path)
+    raise ActionController::MissingFile, "pdf outside storage: #{caminho}" unless caminho.start_with?("#{ArquivoVersion::STORAGE_BASE}/")
+
+    caminho
+  end
+
   def set_montagem
-    @arquivo = visiveis(Arquivo).ativos.por_uuid!(params[:arquivo_id])
+    @arquivo = visiveis(Arquivo).ativos.find_by!(uuid: params[:arquivo_id])
     head :not_found unless @arquivo.converte_para_pdf?
   end
 end
