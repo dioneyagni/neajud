@@ -278,3 +278,20 @@ page lists the photos. The photos stay out of the gallery and the client's list
 (`montagem_id: nil`). The montagem itself has no preview (vector phase, later).
 Python (Pillow, numpy, zstandard) is a system dependency; without `zstandard`
 only the Illustrator 2021 `.ai` fail (exit 3, the job marks `falhou`).
+
+### PDF da montagem (Etapa 2.14, conversão)
+
+A `.cdr` montagem has a **PDF** to download from its page (only PDF: no AI nor EPS,
+decided 08/12/2026). Generic converters export the Corel **page** and cut a
+drawing that passes it; `bin/montagem-para-pdf.py` (through `ConversorDeMontagem`)
+reads the `.cdr` with `libcdr` (`cdr2xhtml`, SVG per page), frames each page on its
+**content** (paths, images, texts) instead of the page, and `cairosvg` writes the
+PDF (text stays text, photos become images; several pages are joined by
+`ghostscript`). `ConversaoDaMontagemJob` runs it after the upload (`pedir_pdf!`);
+`pdf_estado` is `gerando`, `pronto` or `falhou`, with `pdf_paginas` and
+`pdf_gerado_em`; an older montagem has none and the page offers "Gerar PDF". The
+PDF lives in `<storage>/v1/pdf/montagem.pdf`; `GET /arquivos/:id/pdf` downloads
+it (same permission as the original), `POST` asks for it (Artes: editar, team).
+Not proved: effects (shadow, gradient, PowerClip) — no sample had them. System
+packages: `libcdr-tools`, `python3-cairosvg`, `ghostscript`; a missing tool makes
+the job mark `falhou` (exit 3 of the script).

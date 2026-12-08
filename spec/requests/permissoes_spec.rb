@@ -348,6 +348,13 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       expect(response).to have_http_status(:forbidden)
     end
 
+    # Etapa 2.14 (conversão): asking for a montagem's PDF is Artes: editar.
+    it "asking for a montagem's PDF needs artes: editar" do
+      entrar_com_funcao(niveis: { "artes" => 1 })
+      post arquivo_pdf_path(create(:arquivo, extension: "cdr", category: "complemento"))
+      expect(response).to have_http_status(:forbidden)
+    end
+
     # Etapa 2.4: prices and costs are management's, not the factory floor's.
     it "pricing a molde needs ver_valores and catalogo: editar" do
       preco = -> { post molde_faixas_path(molde), params: { faixa: { tamanho_inicial: "20", tamanho_final: "30", preco_par: "9" } } }

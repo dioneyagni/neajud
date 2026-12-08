@@ -98,7 +98,8 @@ areas:
       - "app/views/{clients,moldes,modelos,pecas}/**/*"
       - "app/models/{molde,molde_peca,modelo,produto,referencia}.rb"
       - "app/{services,jobs}/*montagem*"
-      - "bin/extrair-montagem.py"
+      - "bin/{extrair-montagem,montagem-para-pdf}.py"
+      - "app/controllers/pdfs_da_montagem_controller.rb"
       - "app/services/{catalogo_oficial,molde_composicao_service}.rb"
       - "app/javascript/controllers/{grade_molde,componentes}_controller.js"
   estoque:
