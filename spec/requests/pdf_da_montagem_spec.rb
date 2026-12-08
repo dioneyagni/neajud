@@ -58,4 +58,11 @@ RSpec.describe "PDF da montagem", type: :request do
     get arquivo_pdf_path(montagem)
     expect(response).to have_http_status(:forbidden)
   end
+
+  it "shows the caveat the PDF came out with" do
+    ConversaoDaMontagem.call(montagem)
+    montagem.update!(pdf_aviso: "A arte foi para uma página à parte, sem recorte.")
+    get arquivo_path(montagem)
+    expect(response.body).to include("Atenção:", "página à parte")
+  end
 end

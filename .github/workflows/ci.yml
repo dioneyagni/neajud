@@ -103,7 +103,19 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y imagemagick libimage-exiftool-perl libtiff-tools python3-pil python3-numpy python3-zstandard libcdr-tools python3-cairosvg ghostscript
+          sudo apt-get install -y imagemagick libimage-exiftool-perl libtiff-tools python3-pil python3-numpy python3-zstandard python3-cairosvg ghostscript librevenge-0.0-0 librevenge-dev libicu-dev liblcms2-dev zlib1g-dev libboost-dev pkg-config patch
+
+      # The project's libcdr (patch in vendor/libcdr, issue #261), cached by what builds it.
+      - name: Cache the project's libcdr
+        id: cache-libcdr
+        uses: actions/cache@v5
+        with:
+          path: vendor/libcdr/bin
+          key: libcdr-${{ runner.os }}-${{ hashFiles('bin/instalar-libcdr', 'vendor/libcdr/*.patch') }}
+
+      - name: Build the project's libcdr
+        if: steps.cache-libcdr.outputs.cache-hit != 'true'
+        run: bin/instalar-libcdr
 
       - name: Install Node dependencies
         run: npm ci
@@ -137,7 +149,19 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y imagemagick libimage-exiftool-perl libtiff-tools python3-pil python3-numpy python3-zstandard libcdr-tools python3-cairosvg ghostscript
+          sudo apt-get install -y imagemagick libimage-exiftool-perl libtiff-tools python3-pil python3-numpy python3-zstandard python3-cairosvg ghostscript librevenge-0.0-0 librevenge-dev libicu-dev liblcms2-dev zlib1g-dev libboost-dev pkg-config patch
+
+      # The project's libcdr (patch in vendor/libcdr, issue #261), cached by what builds it.
+      - name: Cache the project's libcdr
+        id: cache-libcdr
+        uses: actions/cache@v5
+        with:
+          path: vendor/libcdr/bin
+          key: libcdr-${{ runner.os }}-${{ hashFiles('bin/instalar-libcdr', 'vendor/libcdr/*.patch') }}
+
+      - name: Build the project's libcdr
+        if: steps.cache-libcdr.outputs.cache-hit != 'true'
+        run: bin/instalar-libcdr
 
       - name: Install Playwright
         run: |

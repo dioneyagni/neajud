@@ -41,3 +41,7 @@
 
 # Playwright Test run artifacts (specs run via node e2e/*.spec.js; plano Etapa 0.1)
 /test-results/
+
+# libcdr compilado por bin/instalar-libcdr (Etapa 2.14)
+/vendor/libcdr/bin/
+__pycache__/
