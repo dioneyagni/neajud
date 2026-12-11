@@ -279,6 +279,16 @@ page lists the photos. The photos stay out of the gallery and the client's list
 Python (Pillow, numpy, zstandard) is a system dependency; without `zstandard`
 only the Illustrator 2021 `.ai` fail (exit 3, the job marks `falhou`).
 
+### Fotos recebidas na /pendencias (Etapa 2.14, 3/3a)
+
+The área **Arquivo recebido** of `/pendencias` lists the photos of every extracted
+montagem, grouped by the montagem (not by pedido). `FotosPendentes` computes it
+(read only, through `visiveis(Arquivo)`, `.ativos`); the área has a responsável like
+the others (`arquivo_recebido` in `PendenciasAbertas::AREAS`, with no bloqueio types;
+the suggested função is Designer, set in "Responsáveis"). **Until 3/3b every live photo
+is pending**: "Excluir" on the montagem's page is how a residue leaves. The header badge
+and the home's strip still count only the pedidos' pendências; the photos join them in 3/3b.
+
 ### PDF da montagem (Etapa 2.14, conversão)
 
 A `.cdr` montagem has a **PDF** to download from its page (only PDF: no AI nor EPS,

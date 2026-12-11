@@ -39,3 +39,5 @@
 .pendencias-selo { display: inline-block; background: #c2410c; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 0.75rem; font-weight: 600; }
 .minhas-pendencias-faixa { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; background: #fff7ed; border: 1px solid #fdba74; border-radius: 6px; padding: 10px 14px; margin: 0 0 16px; font-size: 0.9rem; }
 .minhas-pendencias-faixa a { color: #9a3412; font-weight: 600; }
+.pendencias-area--arquivo_recebido { background: #fbefff; color: #6e1a8a; }
+.pendencias-foto { height: 48px; width: auto; border: 1px solid #d0d7de; border-radius: 4px; }

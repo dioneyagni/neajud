@@ -59,6 +59,24 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     await page.waitForURL(new RegExp(`/pedidos/${ids.pedido}`));
   });
 
+  // 2.14 (3/3a): the photos of a received montagem are pending by montagem, in their own área.
+  await test("An extracted montagem's photos are listed by montagem, in the Arquivo recebido área", async () => {
+    const cdr = path.join(pasta, `${nome}-montagem.cdr`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "montagem.cdr"), cdr);
+    await page.goto(`${BASE_URL}/arquivos`);
+    await uploadFileAndWait(page, cdr);
+    await page.goto(`${BASE_URL}/pendencias?area=arquivo_recebido`);
+    const foto = page.locator("section.pendencias-montagem li").filter({ hasText: `${nome}-montagem-foto-01` });
+    await foto.first().waitFor({ timeout: 30000 });
+    const texto = await foto.first().innerText();
+    if (!texto.includes("Arquivo recebido") || !texto.includes("sem responsável")) throw new Error(`The photo's line: ${texto.replace(/\s+/g, " ")}`);
+    // Absence on purpose: another área's filter hides the photos.
+    await page.goto(`${BASE_URL}/pendencias?area=preco`);
+    if (await page.locator("section.pendencias-montagem").count() !== 0) throw new Error("The Preço filter must not list received photos");
+    await page.goto(`${BASE_URL}/pendencias?ver=sem_responsavel`);
+    await page.locator("section.pendencias-montagem").first().waitFor({ timeout: 5000 });
+  });
+
   const linhaDaArea = (area) => page.locator(`.pendencias-responsaveis-linha[data-area="${area}"]`);
   // Open by itself only while nothing is set: never toggle, set it.
   const abrirResponsaveis = () => page.evaluate(() => { document.querySelector("details.pendencias-responsaveis").open = true; });

@@ -11,9 +11,10 @@ class PendenciasController < ApplicationController
   # Usage: GET /pendencias (?area=preco, ?ver=minhas|sem_responsavel|todas)
   # 3/3: with no filter it opens on "Minhas" when the person has any; `ver=todas` is the way to see all.
   def index
+    @fotos = FotosPendentes.call(visiveis(Arquivo), quem: quem_responde_pela_pendencia)
     @area = params[:area].to_s.to_sym if PendenciasAbertas::AREAS.key?(params[:area].to_s.to_sym)
     @ver = params[:ver].to_s.to_sym if PendenciasAbertas::VISOES.include?(params[:ver].to_s.to_sym)
-    @ver = :minhas if params[:area].blank? && params[:ver].blank? && minhas_pendencias.contagem_de(:minhas).positive?
+    @ver = :minhas if params[:area].blank? && params[:ver].blank? && tem_minhas?
     @resultado = minhas_pendencias.filtrado_por(area: @area, ver: @ver)
     preparar_responsaveis if pode_acao?(:gerenciar_usuarios)
   end
@@ -34,6 +35,11 @@ class PendenciasController < ApplicationController
   end
 
   private
+
+  # 2.14 3/3a: the received photos count as "mine" too, though not in the header's badge yet.
+  def tem_minhas?
+    minhas_pendencias.contagem_de(:minhas).positive? || (@fotos.minha && @fotos.total.positive?)
+  end
 
   def preparar_responsaveis
     @funcoes = visiveis(Funcao).ativos.da_equipe.order(:nome)

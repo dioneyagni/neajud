@@ -11,6 +11,19 @@ RSpec.describe "Pendências", type: :request do
     expect(response.body).to include("Nada pendente")
   end
 
+  it "lists the photos of a received montagem by montagem and filters by their área (2.14 3/3a)" do
+    montagem = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida", filename: "colecao-verao")
+    foto = create(:arquivo, category: "complemento", montagem: montagem, filename: "colecao-verao-foto-01")
+
+    get pendencias_path(ver: "todas")
+    expect(response.body).to include("colecao-verao", "data-foto=\"#{foto.uuid}\"", "Arquivo recebido (1)", "Todas (1)")
+
+    get pendencias_path(area: "preco")
+    expect(response.body).not_to include("data-foto=")
+    get pendencias_path(area: "arquivo_recebido")
+    expect(response.body).to include("data-foto=\"#{foto.uuid}\"")
+  end
+
   it "says nothing is pending when so" do
     get pendencias_path
     expect(response.body).to include("Nada pendente")

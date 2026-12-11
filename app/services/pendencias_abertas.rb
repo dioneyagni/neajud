@@ -14,9 +14,11 @@ class PendenciasAbertas
     arquivo: %i[arquivo_excluido sem_corte sem_lado sem_arquivo tamanho_sem_arquivo sem_medida nao_cabe nao_cabe_em_pe nao_cabe_girada],
     cliente: %i[pedido_sem_cliente arte_sem_cliente arte_de_outro_cliente],
     quantidade: %i[zerado abaixo_do_minimo],
-    material: %i[sem_material construcao_nao_serve sem_largura]
+    material: %i[sem_material construcao_nao_serve sem_largura],
+    # No bloqueio of a pedido: the photos of a received montagem (FotosPendentes, 2.14 3/3a).
+    arquivo_recebido: []
   }.freeze
-  ROTULOS = { preco: "Preço", arquivo: "Arquivo e corte", cliente: "Cliente", quantidade: "Quantidade", material: "Material" }.freeze
+  ROTULOS = { preco: "Preço", arquivo: "Arquivo e corte", cliente: "Cliente", quantidade: "Quantidade", material: "Material", arquivo_recebido: "Arquivo recebido" }.freeze
 
   VISOES = %i[minhas sem_responsavel].freeze
 
