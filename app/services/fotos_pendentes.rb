@@ -47,7 +47,7 @@ class FotosPendentes
 
   def fotos
     extraidas = @arquivos.ativos.where(extracao_estado: "extraida").select(:id)
-    @arquivos.ativos.where(category: "complemento", montagem_id: extraidas)
+    @arquivos.ativos.where(category: "complemento", montagem_id: extraidas, foto_da_arte_id: nil)
              .includes(:montagem, :approved_version).order(:montagem_id, :id)
   end
 

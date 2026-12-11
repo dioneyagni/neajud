@@ -285,9 +285,17 @@ The área **Arquivo recebido** of `/pendencias` lists the photos of every extrac
 montagem, grouped by the montagem (not by pedido). `FotosPendentes` computes it
 (read only, through `visiveis(Arquivo)`, `.ativos`); the área has a responsável like
 the others (`arquivo_recebido` in `PendenciasAbertas::AREAS`, with no bloqueio types;
-the suggested função is Designer, set in "Responsáveis"). **Until 3/3b every live photo
-is pending**: "Excluir" on the montagem's page is how a residue leaves. The header badge
-and the home's strip still count only the pedidos' pendências; the photos join them in 3/3b.
+the suggested função is Designer, set in "Responsáveis"). A live photo is pending until it is **resolved** (3/3b, 11/12/2026, canvas "Resolver foto"): the
+"Resolver" button opens the photo's own dialog (molde, número, nome, production file) and
+`ResolverFoto` — everything checked first — creates the arte from the file (`ArquivoUploadService`,
+referência `Referencia.do_molde!`) and its `AprovacaoArte` at once (canal "outro", detalhe "Foto da
+montagem", no request to the client), then marks the photo with `arquivos.foto_da_arte_id`: it
+leaves the list and shows as "Foto do tênis aprovado" on the arte's page. The same molde + número +
+nome is refused (the upload's rule). Needs `artes: editar` and the team (`ResolucoesDeFotoController`).
+"Excluir" on the montagem's page still removes a residue. The header badge and the home's strip
+count the photos the person answers for (`minhas_fotos_pendentes`). **Not built** from the
+canvas: "Usar essa arte" on a repeated arte, "trazer de outra arte" for the file, "Desfazer",
+suggested número/nome (the arte is deleted from its own page).
 
 ### PDF da montagem (Etapa 2.14, conversão)
 

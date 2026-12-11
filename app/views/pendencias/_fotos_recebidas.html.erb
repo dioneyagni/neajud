@@ -1,4 +1,4 @@
-<%# Etapa 2.14 (3/3a): the photos of the montagens received, by montagem. Read only: resolving a photo (number, modelo, production file) comes in 3/3b. %>
+<%# Etapa 2.14 (3/3a): the photos of the montagens received, by montagem. 3/3b: "Resolver" opens the photo's own dialog (molde, número, nome, production file) and ResolverFoto makes the approved arte. %>
 <% fotos.grupos.each do |grupo| %>
   <section class="pendencias-pedido pendencias-montagem" data-montagem="<%= grupo.montagem.uuid %>">
     <header>
@@ -8,13 +8,17 @@
     </header>
     <ul>
       <% grupo.fotos.each do |foto| %>
-        <li data-foto="<%= foto.uuid %>"<%= " class=pendencias-minha" if fotos.minha %>>
+        <li data-foto="<%= foto.uuid %>" data-controller="dialog"<%= " class=pendencias-minha" if fotos.minha %>>
           <span class="pendencias-area pendencias-area--arquivo_recebido"><%= PendenciasAbertas::ROTULOS[FotosPendentes::AREA] %></span>
           <% if foto.preview_file.present? && File.exist?(foto.preview_file) %>
             <%= image_tag preview_arquivo_path(foto, t: foto.approved_version&.updated_at&.to_i), alt: foto.filename, class: "pendencias-foto" %>
           <% end %>
           <span class="pendencias-texto"><%= foto.filename %> · sem número, modelo e arquivo de produção</span>
           <span class="pendencias-responsavel<%= " pendencias-responsavel--nenhum" if fotos.sem_responsavel %>"><%= fotos.minha ? "Você (#{fotos.responsavel})" : fotos.responsavel %></span>
+          <% if pode?(:artes, :editar) %>
+            <button type="button" class="btn btn-primary btn-sm" data-action="dialog#open">Resolver</button>
+            <%= render "pendencias/resolver_foto", foto: foto, moldes: moldes %>
+          <% end %>
           <%= link_to "Abrir a foto", arquivo_path(foto) %>
         </li>
       <% end %>

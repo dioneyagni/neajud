@@ -1,0 +1,12 @@
+<%# Etapa 2.14 (3/3b): the photo of the finished shoe a montagem's photo resolved into (reference only). %>
+<% fotos = arte.fotos_do_tenis.ativos.to_a %>
+<% if fotos.any? %>
+  <div class="stamp-detail-section stamp-detail-section--full" id="foto-do-tenis">
+    <h3>Foto do tênis aprovado</h3>
+    <% fotos.each do |foto| %>
+      <%= link_to arquivo_path(foto), title: "Foto da montagem #{foto.montagem&.filename}" do %>
+        <%= image_tag preview_arquivo_path(foto, t: foto.approved_version&.updated_at&.to_i), alt: foto.filename, class: "pendencias-foto-grande" %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

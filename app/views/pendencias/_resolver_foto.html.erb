@@ -1,0 +1,30 @@
+<%# Etapa 2.14 (3/3b), canvas "Resolver foto": the photo's own dialog, outside any other form. %>
+<dialog class="client-dialog" data-dialog-target="dialog" aria-labelledby="resolver-<%= foto.uuid %>">
+  <%= form_with url: arquivo_resolucao_path(foto), method: :post, multipart: true, class: "client-form" do |form| %>
+    <h4 id="resolver-<%= foto.uuid %>">Resolver <%= foto.filename %></h4>
+    <% if foto.preview_file.present? && File.exist?(foto.preview_file) %>
+      <%= image_tag preview_arquivo_path(foto, t: foto.approved_version&.updated_at&.to_i), alt: foto.filename, class: "pendencias-foto-grande" %>
+    <% end %>
+    <div class="client-field">
+      <%= form.label :molde_uuid, "Molde", for: "molde-#{foto.uuid}" %>
+      <%= form.select :molde_uuid, moldes.map { |m| [ m.nome, m.uuid ] }, { include_blank: "Escolha o molde" }, required: true, id: "molde-#{foto.uuid}" %>
+    </div>
+    <div class="client-field">
+      <%= form.label :numero, "Número", for: "numero-#{foto.uuid}" %>
+      <%= form.text_field :numero, required: true, id: "numero-#{foto.uuid}", placeholder: "ex.: 20" %>
+    </div>
+    <div class="client-field">
+      <%= form.label :nome, "Nome", for: "nome-#{foto.uuid}" %>
+      <%= form.text_field :nome, required: true, id: "nome-#{foto.uuid}", placeholder: "ex.: Bluey Azul" %>
+    </div>
+    <div class="client-field">
+      <%= form.label :original_file, "Arquivo de produção", for: "arquivo-#{foto.uuid}" %>
+      <%= form.file_field :original_file, required: true, id: "arquivo-#{foto.uuid}" %>
+      <small>A arte nasce com este arquivo e já aprovada; a foto fica nela como foto do tênis aprovado.</small>
+    </div>
+    <div class="client-dialog-actions">
+      <button type="button" class="btn btn-secondary" data-action="dialog#close">Cancelar</button>
+      <%= form.submit "Resolver", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</dialog>

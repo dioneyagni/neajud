@@ -64,6 +64,8 @@ Rails.application.routes.draw do
   resources :arquivos, only: %i[index create show destroy] do
     # Etapa 2.14: the montagem's PDF (download, and ask to make it).
     resource :pdf, only: %i[show create], controller: "pdfs_da_montagem"
+    # Etapa 2.14 (3/3b): a photo of the montagem becomes an approved arte.
+    resource :resolucao, only: :create, controller: "resolucoes_de_foto"
     # Referência + Nome of an arte (Etapa 1.1, 5/5).
     resource :nome_arte, only: :update, controller: "nomes_arte" do
       post :tornar_versao

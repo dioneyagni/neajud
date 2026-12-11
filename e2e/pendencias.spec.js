@@ -10,6 +10,7 @@ const os = require("os");
 const path = require("path");
 const { BASE_URL, runSpec } = require("./support/runner");
 const { uploadFileAndWait } = require("./support/upload");
+const { modeloOficial } = require("./support/catalogo");
 
 runSpec("Pendências E2E Tests", async ({ page, test }) => {
   const nome = `pendencias${Date.now()}`;
@@ -75,6 +76,35 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     if (await page.locator("section.pendencias-montagem").count() !== 0) throw new Error("The Preço filter must not list received photos");
     await page.goto(`${BASE_URL}/pendencias?ver=sem_responsavel`);
     await page.locator("section.pendencias-montagem").first().waitFor({ timeout: 5000 });
+  });
+
+  // 2.14 (3/3b): resolving a photo (dialog, real click) makes an approved arte and the photo leaves the list.
+  await test("Resolving a photo creates the approved arte and takes the photo off the list", async () => {
+    const post = (url, campos) => page.evaluate(async ({ url, campos }) => {
+      const token = document.querySelector('meta[name="csrf-token"]')?.content || "";
+      return (await fetch(url, { method: "POST", body: new URLSearchParams({ authenticity_token: token, ...campos }) })).ok;
+    }, { url, campos });
+    const tenis = await modeloOficial(page, "Tenis");
+    const cliente = await page.evaluate(async (n) => (await (await fetch(`/clients/search?q=${n}`)).json()).find((c) => c.name === n)?.id, `${nome}-cli`);
+    if (!cliente) await post("/clients", { "client[name]": `${nome}-cli`, "client[responsible]": "T" });
+    const clienteUuid = cliente || await page.evaluate(async (n) => (await (await fetch(`/clients/search?q=${n}`)).json()).find((c) => c.name === n)?.id, `${nome}-cli`);
+    await post("/moldes", { "molde[sufixo]": `${nome}-molde`, "molde[client_uuid]": clienteUuid, "molde[modelo_uuid]": tenis.id,
+      "molde[tamanho_inicial]": "34", "molde[tamanho_final]": "44" });
+
+    await page.goto(`${BASE_URL}/pendencias?area=arquivo_recebido`);
+    const linha = page.locator("section.pendencias-montagem li").filter({ hasText: `${nome}-montagem-foto-01` }).first();
+    await linha.getByRole("button", { name: "Resolver" }).click();
+    const janela = linha.locator("dialog[open]");
+    await janela.waitFor({ timeout: 5000 });
+    await janela.locator('select[name="molde_uuid"]').selectOption({ label: await janela.locator('select[name="molde_uuid"] option', { hasText: `${nome}-molde` }).first().innerText() });
+    await janela.locator('input[name="numero"]').fill("20");
+    await janela.locator('input[name="nome"]').fill("Bluey Azul");
+    await janela.locator('input[name="original_file"]').setInputFiles(original);
+    await Promise.all([page.waitForURL(`${BASE_URL}/pendencias`), janela.getByRole("button", { name: "Resolver" }).click()]);
+    await page.getByText("Arte created:").waitFor({ timeout: 15000 });
+    await page.goto(`${BASE_URL}/pendencias?area=arquivo_recebido`);
+    // Absence on purpose: a resolved photo is no longer pending.
+    if (await page.locator("section.pendencias-montagem li").filter({ hasText: `${nome}-montagem-foto-01` }).count() !== 0) throw new Error("The resolved photo is still listed");
   });
 
   const linhaDaArea = (area) => page.locator(`.pendencias-responsaveis-linha[data-area="${area}"]`);
