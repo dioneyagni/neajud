@@ -354,6 +354,8 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       entrar_com_funcao(niveis: { "artes" => 1 })
       post arquivo_resolucao_path(foto)
       expect(response).to have_http_status(:forbidden)
+      get artes_arquivo_resolucao_path(foto, format: :json), params: { molde_uuid: "x" }
+      expect(response).to have_http_status(:forbidden)
     end
 
     # Etapa 2.14 (conversão): asking for a montagem's PDF is Artes: editar.

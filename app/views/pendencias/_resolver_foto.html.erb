@@ -1,27 +1,59 @@
-<%# Etapa 2.14 (3/3b), canvas "Resolver foto": the photo's own dialog, outside any other form. %>
-<dialog class="client-dialog" data-dialog-target="dialog" aria-labelledby="resolver-<%= foto.uuid %>">
-  <%= form_with url: arquivo_resolucao_path(foto), method: :post, multipart: true, class: "client-form" do |form| %>
+<%# Etapa 2.14 (3/3b), canvas "Resolver foto" (quadros 2 e 5): the photo's own dialog, outside any other form.
+    Cliente and molde are shared; "Criar arte nova" sends the production file, "Escolher arte que já existe"
+    picks it like the pedido's "Adicionar arte" does (molde → referência → arte). %>
+<% cliente_da_foto = foto.montagem&.client %>
+<dialog class="client-dialog resolver-foto-dialog" data-dialog-target="dialog" aria-labelledby="resolver-<%= foto.uuid %>">
+  <%= form_with url: arquivo_resolucao_path(foto), method: :post, multipart: true, class: "client-form",
+                data: { controller: "resolver-foto", resolver_foto_url_value: artes_arquivo_resolucao_path(foto, format: :json) } do |form| %>
     <h4 id="resolver-<%= foto.uuid %>">Resolver <%= foto.filename %></h4>
     <% if foto.preview_file.present? && File.exist?(foto.preview_file) %>
       <%= image_tag preview_arquivo_path(foto, t: foto.approved_version&.updated_at&.to_i), alt: foto.filename, class: "pendencias-foto-grande" %>
     <% end %>
     <div class="client-field">
+      <%= form.label :cliente_uuid, "Cliente", for: "cliente-#{foto.uuid}" %>
+      <select id="cliente-<%= foto.uuid %>" data-resolver-foto-target="cliente" data-action="resolver-foto#filtrarMoldes">
+        <option value="">Todos os clientes</option>
+        <% moldes.map(&:client).uniq.sort_by(&:name).each do |cliente| %>
+          <option value="<%= cliente.uuid %>"<%= " selected" if cliente == cliente_da_foto %>><%= cliente.name %></option>
+        <% end %>
+      </select>
+    </div>
+    <div class="client-field">
       <%= form.label :molde_uuid, "Molde", for: "molde-#{foto.uuid}" %>
-      <%= form.select :molde_uuid, moldes.map { |m| [ m.nome, m.uuid ] }, { include_blank: "Escolha o molde" }, required: true, id: "molde-#{foto.uuid}" %>
+      <select name="molde_uuid" id="molde-<%= foto.uuid %>" required data-resolver-foto-target="molde" data-action="resolver-foto#escolherMolde">
+        <option value="">Escolha o molde</option>
+        <% moldes.each do |molde| %>
+          <option value="<%= molde.uuid %>" data-cliente="<%= molde.client.uuid %>"><%= molde.nome %></option>
+        <% end %>
+      </select>
     </div>
-    <div class="client-field">
-      <%= form.label :numero, "Número", for: "numero-#{foto.uuid}" %>
-      <%= form.text_field :numero, required: true, id: "numero-#{foto.uuid}", placeholder: "ex.: 20" %>
+    <div class="resolver-foto-abas" role="group" aria-label="Como resolver">
+      <button type="button" class="btn btn-sm btn-primary" data-resolver-foto-target="abaNova" data-action="resolver-foto#modoNova">Criar arte nova</button>
+      <button type="button" class="btn btn-sm btn-secondary" data-resolver-foto-target="abaExistente" data-action="resolver-foto#modoExistente">Escolher arte que já existe</button>
     </div>
-    <div class="client-field">
-      <%= form.label :nome, "Nome", for: "nome-#{foto.uuid}" %>
-      <%= form.text_field :nome, required: true, id: "nome-#{foto.uuid}", placeholder: "ex.: Bluey Azul" %>
-    </div>
-    <div class="client-field">
-      <%= form.label :original_file, "Arquivo de produção", for: "arquivo-#{foto.uuid}" %>
-      <%= form.file_field :original_file, required: true, id: "arquivo-#{foto.uuid}" %>
-      <small>A arte nasce com este arquivo e já aprovada; a foto fica nela como foto do tênis aprovado.</small>
-    </div>
+    <fieldset class="resolver-foto-modo" data-resolver-foto-target="nova">
+      <div class="client-field">
+        <%= form.label :numero, "Número", for: "numero-#{foto.uuid}" %>
+        <%= form.text_field :numero, required: true, id: "numero-#{foto.uuid}", placeholder: "ex.: 20" %>
+      </div>
+      <div class="client-field">
+        <%= form.label :nome, "Nome", for: "nome-#{foto.uuid}" %>
+        <%= form.text_field :nome, required: true, id: "nome-#{foto.uuid}", placeholder: "ex.: Bluey Azul" %>
+      </div>
+      <div class="client-field">
+        <%= form.label :original_file, "Arquivo de produção", for: "arquivo-#{foto.uuid}" %>
+        <%= form.file_field :original_file, required: true, id: "arquivo-#{foto.uuid}" %>
+        <small>A arte nasce com este arquivo e já aprovada; a foto fica nela como foto do tênis aprovado.</small>
+      </div>
+    </fieldset>
+    <fieldset class="resolver-foto-modo" data-resolver-foto-target="existente" hidden disabled>
+      <div class="client-field">
+        <label for="referencia-<%= foto.uuid %>">Referência</label>
+        <select id="referencia-<%= foto.uuid %>" data-resolver-foto-target="referencia" data-action="resolver-foto#escolherReferencia" hidden></select>
+      </div>
+      <div class="resolver-foto-artes" data-resolver-foto-target="artes"><p class="page-hint">Escolha o molde para ver as artes.</p></div>
+      <small>A arte já tem arquivo de produção e aprovação: a foto só passa a ser a foto do tênis aprovado dela. Nada novo é criado.</small>
+    </fieldset>
     <div class="client-dialog-actions">
       <button type="button" class="btn btn-secondary" data-action="dialog#close">Cancelar</button>
       <%= form.submit "Resolver", class: "btn btn-primary" %>

@@ -107,6 +107,30 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     if (await page.locator("section.pendencias-montagem li").filter({ hasText: `${nome}-montagem-foto-01` }).count() !== 0) throw new Error("The resolved photo is still listed");
   });
 
+  // 2.14 (3/3b): "Escolher arte que já existe" — the arte made above, picked by cliente → molde → arte.
+  await test("A second photo is linked to the arte that already exists, picked in the dialog", async () => {
+    const cdr = path.join(pasta, `${nome}-outra.cdr`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "montagem.cdr"), cdr);
+    await page.goto(`${BASE_URL}/arquivos`);
+    await uploadFileAndWait(page, cdr);
+    await page.goto(`${BASE_URL}/pendencias?area=arquivo_recebido`);
+    const linha = page.locator("section.pendencias-montagem li").filter({ hasText: `${nome}-outra-foto-01` }).first();
+    await linha.waitFor({ timeout: 30000 });
+    const foto = (await linha.getAttribute("data-foto"));
+    await linha.getByRole("button", { name: "Resolver" }).click();
+    const janela = linha.locator("dialog[open]");
+    await janela.waitFor({ timeout: 5000 });
+    await janela.locator('select[name="molde_uuid"]').selectOption({ label: await janela.locator('select[name="molde_uuid"] option', { hasText: `${nome}-molde` }).first().innerText() });
+    await janela.getByRole("button", { name: "Escolher arte que já existe" }).click();
+    await janela.locator(".resolver-foto-arte").first().waitFor({ timeout: 10000 });
+    await janela.locator(".resolver-foto-arte").filter({ hasText: "Bluey Azul" }).locator('input[type="radio"]').check();
+    await Promise.all([page.waitForURL(`${BASE_URL}/pendencias`), janela.getByRole("button", { name: "Resolver" }).click()]);
+    await page.getByText("as its foto do tênis aprovado").waitFor({ timeout: 15000 });
+    await page.goto(`${BASE_URL}/pendencias?area=arquivo_recebido`);
+    // Absence on purpose: a linked photo is no longer pending.
+    if (await page.locator(`li[data-foto="${foto}"]`).count() !== 0) throw new Error("The linked photo is still listed");
+  });
+
   const linhaDaArea = (area) => page.locator(`.pendencias-responsaveis-linha[data-area="${area}"]`);
   // Open by itself only while nothing is set: never toggle, set it.
   const abrirResponsaveis = () => page.evaluate(() => { document.querySelector("details.pendencias-responsaveis").open = true; });
