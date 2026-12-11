@@ -107,6 +107,11 @@ reading CI logs, and `bin/merge-pr <pr…>` only after the human says "merge".
   without the human's agreement. A migration that transforms data runs on a
   copy (`bin/dev-backup`) with its rollback tested.
 - Restart the dev server after changing the schema, `config/` or the Gemfile.
+- **End of each round** (done, tests green, PR open) **and after the human merges**
+  (`git checkout main && git pull`, delete nothing): run `bin/subir-servidores`.
+  It restarts :3000 (dev, data kept) and rebuilds :3002 (empty database, the
+  `../neajud-demo` worktree) on the current branch, for the human to test by hand.
+  Details: `docs/codigo/testes.md`.
 - Never `pkill -f`/`pgrep -f` here: select processes by port.
 
 ### Don'ts

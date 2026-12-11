@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Sobe os dois servidores de teste da rodada na branch atual deste diretório:
+#   :3000  o dev, com os dados reais — só reinicia, nunca mexe no banco;
+#   :3002  o demo (worktree ../neajud-demo), banco VAZIO, recriado a cada vez.
+# Uso: bin/subir-servidores        (depois do PR aberto, e depois do merge, na main)
+# Mata só o master de cada servidor pelo pid file e confere a porta; nunca pkill -f.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+RAIZ="$PWD"
+DEMO="$RAIZ/../neajud-demo"
+unset RAILS_ENV
+
+[ -d "$DEMO" ] || { echo "worktree do demo não encontrada em $DEMO (esperado: git worktree com o banco do 3002)" >&2; exit 1; }
+
+parar() { # parar <pasta> <pid file> <porta>
+  local pid
+  pid=$(cat "$1/$2" 2>/dev/null || true)
+  [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+  for _ in $(seq 1 30); do ss -ltn | grep -q ":$3 " || return 0; sleep 1; done
+  echo "a porta $3 não liberou: pare o servidor dela à mão (por porta) e rode de novo" >&2
+  exit 1
+}
+
+esperar() { # esperar <porta>
+  for _ in $(seq 1 40); do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' "localhost:$1/up" || true)" = 200 ] && { echo "ok  :$1 no ar"; return 0; }
+    sleep 2
+  done
+  echo "falhou: :$1 não respondeu em /up (ver log/dev-server.out)" >&2
+  exit 1
+}
+
+echo "== :3000 dev (dados mantidos) =="
+parar "$RAIZ" tmp/pids/server.pid 3000
+rm -f tmp/pids/server.pid
+nohup bin/dev -p 3000 >> log/dev-server.out 2>&1 </dev/null &
+esperar 3000
+
+echo "== :3002 demo (banco vazio) em $(git rev-parse --abbrev-ref HEAD) =="
+parar "$DEMO" tmp/pids/demo.pid 3002
+rm -f "$DEMO/tmp/pids/demo.pid"
+git -C "$DEMO" checkout -q --detach "$(git rev-parse HEAD)"
+(cd "$DEMO" && bin/rails db:reset > log/demo-reset.out 2>&1 && nohup bin/rails server -p 3002 -P tmp/pids/demo.pid >> log/demo-server.out 2>&1 &) </dev/null >/dev/null 2>&1
+esperar 3002
