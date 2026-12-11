@@ -20,8 +20,31 @@
             <%= render "pendencias/resolver_foto", foto: foto, moldes: moldes %>
           <% end %>
           <%= link_to "Abrir a foto", arquivo_path(foto) %>
+          <% if pode?(:artes, :editar) %>
+            <%= button_to "Dispensar", arquivo_dispensa_path(foto), class: "btn btn-secondary btn-sm", form: { data: { turbo_confirm: "Dispense #{foto.filename}? It goes to the trash." } } %>
+          <% end %>
         </li>
       <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% fotos.sem_extracao.each do |montagem| %>
+  <section class="pendencias-pedido pendencias-montagem" data-montagem-sem-fotos="<%= montagem.uuid %>">
+    <header>
+      <%= link_to montagem.filename, arquivo_path(montagem) %>
+      <span><%= montagem.client&.name || "sem cliente" %> · recebido em <%= l(montagem.created_at.to_date) %></span>
+    </header>
+    <ul>
+      <li<%= " class=pendencias-minha" if fotos.minha %>>
+        <span class="pendencias-area pendencias-area--arquivo_recebido"><%= PendenciasAbertas::ROTULOS[FotosPendentes::AREA] %></span>
+        <span class="pendencias-texto">Montagem que não extrai: <%= montagem.extracao_estado == "falhou" ? "a extração falhou" : "não tem fotos para separar" %></span>
+        <span class="pendencias-responsavel<%= " pendencias-responsavel--nenhum" if fotos.sem_responsavel %>"><%= fotos.minha ? "Você (#{fotos.responsavel})" : fotos.responsavel %></span>
+        <%= link_to "Abrir a montagem", arquivo_path(montagem) %>
+        <% if pode?(:artes, :editar) %>
+          <%= button_to "Dispensar", arquivo_dispensa_path(montagem), class: "btn btn-secondary btn-sm", form: { data: { turbo_confirm: "Dispense #{montagem.filename}? It goes to the trash." } } %>
+        <% end %>
+      </li>
     </ul>
   </section>
 <% end %>

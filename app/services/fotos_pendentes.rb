@@ -1,8 +1,8 @@
 # Etapa 2.14 (3/3a): the photos extracted from a montagem that nobody resolved
 # yet, grouped by the montagem (the arquivo recebido), not by pedido. Read only:
-# computed, nothing stored. Until 3/3b can turn a photo into an arte, every
-# live photo of an extracted montagem is pending; "Excluir" (to the trash)
-# is how a residue leaves the list.
+# computed, nothing stored. Until it is resolved (3/3b), every
+# live photo of an extracted montagem is pending; DispensasDeFoto sends a
+# leftover photo, or a montagem that does not extract, to the trash.
 #
 # `arquivos` must already be the signed-in person's `visiveis(Arquivo)`.
 #
@@ -14,8 +14,10 @@ class FotosPendentes
   Grupo = Struct.new(:montagem, :fotos, keyword_init: true)
 
   # responsavel: the área's label; minha: it is the viewer's (QuemRespondePelaPendencia).
-  Resultado = Struct.new(:grupos, :responsavel, :minha, :sem_responsavel, keyword_init: true) do
-    def total = grupos.sum { |g| g.fotos.size }
+  # sem_extracao: the montagens that gave no photos ("sem_fotos") or failed ("falhou"), each one pending
+  # until someone dispenses it (3/3b3).
+  Resultado = Struct.new(:grupos, :sem_extracao, :responsavel, :minha, :sem_responsavel, keyword_init: true) do
+    def total = grupos.sum { |g| g.fotos.size } + sem_extracao.size
 
     # Whether the page shows this block under the área and visão filters.
     # Usage: resultado.visivel?(area: nil, ver: :minhas) # => true when the viewer answers for it
@@ -36,13 +38,17 @@ class FotosPendentes
   end
 
   def call
-    Resultado.new(grupos: grupos, **responsavel)
+    Resultado.new(grupos: grupos, sem_extracao: sem_extracao, **responsavel)
   end
 
   private
 
   def grupos
     fotos.group_by(&:montagem).map { |montagem, lista| Grupo.new(montagem: montagem, fotos: lista) }
+  end
+
+  def sem_extracao
+    @arquivos.ativos.where(category: "complemento", montagem_id: nil, extracao_estado: %w[sem_fotos falhou]).order(:id).to_a
   end
 
   def fotos
