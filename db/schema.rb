@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
   create_table "alteracoes_arte", force: :cascade do |t|
     t.string "uuid", null: false
     t.integer "arte_id", null: false
@@ -214,11 +214,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_160000) do
     t.datetime "pdf_pedido_em"
     t.datetime "pdf_gerado_em"
     t.string "pdf_aviso"
+    t.integer "foto_da_arte_id"
     t.index ["approved_version_id"], name: "index_arquivos_on_approved_version_id"
     t.index ["arte_id"], name: "index_arquivos_on_arte_id"
     t.index ["client_id"], name: "index_arquivos_on_client_id"
     t.index ["deleted_at"], name: "index_arquivos_on_deleted_at"
     t.index ["exemplo"], name: "index_arquivos_on_exemplo"
+    t.index ["foto_da_arte_id"], name: "index_arquivos_on_foto_da_arte_id"
     t.index ["modelo_id"], name: "index_arquivos_on_modelo_id"
     t.index ["molde_id"], name: "index_arquivos_on_molde_id"
     t.index ["montagem_id"], name: "index_arquivos_on_montagem_id"

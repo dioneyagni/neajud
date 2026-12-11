@@ -11,6 +11,8 @@ class Arte < ApplicationRecord
   include TipoDaArte
 
   has_many :arquivos, dependent: :restrict_with_error
+  # Etapa 2.14 (3/3b): the photos of the finished shoe that resolved into this arte.
+  has_many :fotos_do_tenis, -> { order(:id) }, class_name: "Arquivo", foreign_key: :foto_da_arte_id, inverse_of: :foto_da_arte, dependent: nil
 
   # Etapa 2.6a: blank = the dono's default (Parâmetros).
   validates :espacamento_mm, numericality: { greater_than_or_equal_to: 0, less_than: 1000 }, allow_nil: true

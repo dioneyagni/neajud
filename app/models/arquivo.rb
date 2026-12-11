@@ -31,6 +31,8 @@ class Arquivo < ApplicationRecord
   # Etapa 2.14 (2/3): a photo extracted from a montagem points at it.
   belongs_to :montagem, class_name: "Arquivo", optional: true
   has_many :fotos, -> { order(:id) }, class_name: "Arquivo", foreign_key: :montagem_id, inverse_of: :montagem, dependent: :restrict_with_error
+  # Etapa 2.14 (3/3b): the arte a resolved photo became the foto do tênis aprovado of.
+  belongs_to :foto_da_arte, class_name: "Arte", optional: true
   atribui_por_uuid :client, :modelo, :peca, :molde, :tamanho
   has_one :corte, through: :tamanho, source: :arquivo
 

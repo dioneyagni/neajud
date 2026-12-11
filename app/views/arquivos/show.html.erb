@@ -25,6 +25,8 @@
   <p class="page-hint">Photo of the montagem <%= link_to @arquivo.montagem.filename, arquivo_path(@arquivo.montagem) %>.</p>
 <% end %>
 
+<%= render "arquivos/foto_do_tenis", arte: @arquivo.arte if @arquivo.arte && !cliente_final? %>
+
 <div class="stamp-detail">
   <div class="stamp-detail-preview">
     <% if @arquivo.preview_file.present? && File.exist?(@arquivo.preview_file) %>

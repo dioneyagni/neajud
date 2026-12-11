@@ -16,6 +16,7 @@ class PendenciasController < ApplicationController
     @ver = params[:ver].to_s.to_sym if PendenciasAbertas::VISOES.include?(params[:ver].to_s.to_sym)
     @ver = :minhas if params[:area].blank? && params[:ver].blank? && tem_minhas?
     @resultado = minhas_pendencias.filtrado_por(area: @area, ver: @ver)
+    @moldes = visiveis(Molde).ativos.order(:nome) if @fotos.total.positive? && pode?(:artes, :editar)
     preparar_responsaveis if pode_acao?(:gerenciar_usuarios)
   end
 
@@ -36,7 +37,7 @@ class PendenciasController < ApplicationController
 
   private
 
-  # 2.14 3/3a: the received photos count as "mine" too, though not in the header's badge yet.
+  # 2.14: the received photos count as "mine" too (3/3b: and in the header's badge).
   def tem_minhas?
     minhas_pendencias.contagem_de(:minhas).positive? || (@fotos.minha && @fotos.total.positive?)
   end

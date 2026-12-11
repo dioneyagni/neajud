@@ -24,6 +24,33 @@ RSpec.describe "Pendências", type: :request do
     expect(response.body).to include("data-foto=\"#{foto.uuid}\"")
   end
 
+  it "resolves a photo into an approved arte and counts it out (2.14 3/3b)" do
+    montagem = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida")
+    foto = create(:arquivo, category: "complemento", montagem: montagem, filename: "colecao-foto-01")
+    molde = create(:molde)
+
+    get pendencias_path(ver: "todas")
+    expect(response.body).to include("Resolver", arquivo_resolucao_path(foto))
+    post arquivo_resolucao_path(foto), params: { molde_uuid: molde.uuid, numero: "20", nome: "Bluey Azul",
+                                                original_file: fixture_file_upload("01.tif", "image/tiff") }
+
+    expect(response).to redirect_to(pendencias_path)
+    expect(foto.reload.foto_da_arte.titulo).to include("Bluey Azul")
+    get pendencias_path(ver: "todas")
+    expect(response.body).not_to include("data-foto=")
+  end
+
+  it "keeps the photo pending and says why when the form is incomplete (2.14 3/3b)" do
+    montagem = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida")
+    foto = create(:arquivo, category: "complemento", montagem: montagem)
+
+    post arquivo_resolucao_path(foto), params: { numero: "20", nome: "X" }
+
+    expect(response).to redirect_to(pendencias_path)
+    expect(flash[:alert]).to include("Choose the molde")
+    expect(foto.reload.foto_da_arte_id).to be_nil
+  end
+
   it "says nothing is pending when so" do
     get pendencias_path
     expect(response.body).to include("Nada pendente")

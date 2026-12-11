@@ -1,11 +1,12 @@
 <%# Etapa 2.13 (3/3), canvas "Pendências 3/3": only for who has pendências of their own. %>
-<% total = minhas_pendencias&.contagem_de(:minhas).to_i %>
+<% fotos = minhas_fotos_pendentes %>
+<% total = minhas_pendencias&.contagem_de(:minhas).to_i + fotos %>
 <% if total.positive? %>
   <% pedidos = minhas_pendencias.pedidos_de(:minhas) %>
   <p class="minhas-pendencias-faixa">
     <span><strong><%= total %> <%= total == 1 ? "pendência sua" : "pendências suas" %></strong>
       em <%= pedidos %> <%= pedidos == 1 ? "pedido" : "pedidos" %>
-      · <%= PendenciasAbertas::ROTULOS.filter_map { |area, rotulo| "#{rotulo} #{minhas_pendencias.contagem(area, :minhas)}" if minhas_pendencias.contagem(area, :minhas).positive? }.join(" · ") %></span>
+      · <%= (PendenciasAbertas::ROTULOS.except(FotosPendentes::AREA).filter_map { |area, rotulo| "#{rotulo} #{minhas_pendencias.contagem(area, :minhas)}" if minhas_pendencias.contagem(area, :minhas).positive? } + (fotos.positive? ? [ "#{PendenciasAbertas::ROTULOS[FotosPendentes::AREA]} #{fotos}" ] : [])).join(" · ") %></span>
     <%= link_to "Abrir minhas pendências →", pendencias_path(ver: :minhas) %>
   </p>
 <% end %>

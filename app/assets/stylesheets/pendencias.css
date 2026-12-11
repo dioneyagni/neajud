@@ -41,3 +41,4 @@
 .minhas-pendencias-faixa a { color: #9a3412; font-weight: 600; }
 .pendencias-area--arquivo_recebido { background: #fbefff; color: #6e1a8a; }
 .pendencias-foto { height: 48px; width: auto; border: 1px solid #d0d7de; border-radius: 4px; }
+.pendencias-foto-grande { max-height: 220px; width: auto; border: 1px solid #d0d7de; border-radius: 6px; }
