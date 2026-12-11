@@ -1,0 +1,23 @@
+<%# Etapa 2.14 (3/3a): the photos of the montagens received, by montagem. Read only: resolving a photo (number, modelo, production file) comes in 3/3b. %>
+<% fotos.grupos.each do |grupo| %>
+  <section class="pendencias-pedido pendencias-montagem" data-montagem="<%= grupo.montagem.uuid %>">
+    <header>
+      <%= link_to grupo.montagem.filename, arquivo_path(grupo.montagem) %>
+      <span><%= grupo.montagem.client&.name || "sem cliente" %> · recebido em <%= l(grupo.montagem.created_at.to_date) %></span>
+      <span class="pendencias-contagem"><%= pluralize(grupo.fotos.size, "foto") %></span>
+    </header>
+    <ul>
+      <% grupo.fotos.each do |foto| %>
+        <li data-foto="<%= foto.uuid %>"<%= " class=pendencias-minha" if fotos.minha %>>
+          <span class="pendencias-area pendencias-area--arquivo_recebido"><%= PendenciasAbertas::ROTULOS[FotosPendentes::AREA] %></span>
+          <% if foto.preview_file.present? && File.exist?(foto.preview_file) %>
+            <%= image_tag preview_arquivo_path(foto, t: foto.approved_version&.updated_at&.to_i), alt: foto.filename, class: "pendencias-foto" %>
+          <% end %>
+          <span class="pendencias-texto"><%= foto.filename %> · sem número, modelo e arquivo de produção</span>
+          <span class="pendencias-responsavel<%= " pendencias-responsavel--nenhum" if fotos.sem_responsavel %>"><%= fotos.minha ? "Você (#{fotos.responsavel})" : fotos.responsavel %></span>
+          <%= link_to "Abrir a foto", arquivo_path(foto) %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

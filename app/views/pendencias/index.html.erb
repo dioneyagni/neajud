@@ -11,16 +11,20 @@
   <%= render "pendencias/responsaveis" %>
 <% end %>
 
+<%# 2.14 (3/3a): the received photos are counted beside the pedidos' pendências in each filter. %>
+<% fotos_minhas = @fotos.minha ? @fotos.total : 0 %>
+<% fotos_sem_responsavel = @fotos.sem_responsavel ? @fotos.total : 0 %>
+<% mostra_fotos = @fotos.total.positive? && @fotos.visivel?(area: @area, ver: @ver) %>
 <nav class="pedidos-filtro" aria-label="Filtrar">
-  <%= link_to "Todas (#{@resultado.total})", pendencias_path(ver: :todas), "aria-current": (@area.nil? && @ver.nil? ? "page" : nil), data: { ver: "todas" } %>
-  <%= link_to "Minhas (#{@resultado.contagem_de(:minhas)})", pendencias_path(ver: :minhas), "aria-current": (@ver == :minhas ? "page" : nil), data: { ver: "minhas" } %>
-  <%= link_to "Sem responsável (#{@resultado.contagem_de(:sem_responsavel)})", pendencias_path(ver: :sem_responsavel), "aria-current": (@ver == :sem_responsavel ? "page" : nil), data: { ver: "sem_responsavel" } %>
+  <%= link_to "Todas (#{@resultado.total + @fotos.total})", pendencias_path(ver: :todas), "aria-current": (@area.nil? && @ver.nil? ? "page" : nil), data: { ver: "todas" } %>
+  <%= link_to "Minhas (#{@resultado.contagem_de(:minhas) + fotos_minhas})", pendencias_path(ver: :minhas), "aria-current": (@ver == :minhas ? "page" : nil), data: { ver: "minhas" } %>
+  <%= link_to "Sem responsável (#{@resultado.contagem_de(:sem_responsavel) + fotos_sem_responsavel})", pendencias_path(ver: :sem_responsavel), "aria-current": (@ver == :sem_responsavel ? "page" : nil), data: { ver: "sem_responsavel" } %>
   <% PendenciasAbertas::ROTULOS.each do |area, rotulo| %>
-    <%= link_to "#{rotulo} (#{@resultado.contagem(area)})", pendencias_path(area: area), "aria-current": (@area == area ? "page" : nil), data: { area: area } %>
+    <%= link_to "#{rotulo} (#{area == FotosPendentes::AREA ? @fotos.total : @resultado.contagem(area)})", pendencias_path(area: area), "aria-current": (@area == area ? "page" : nil), data: { area: area } %>
   <% end %>
 </nav>
 
-<% if @resultado.grupos.empty? %>
+<% if @resultado.grupos.empty? && !mostra_fotos %>
   <section class="pendencias-vazio">
     <h3>Nada pendente</h3>
     <p>Todos os rascunhos e pedidos enviados estão prontos para confirmar. Quando um pedido ganhar algo a resolver, ele aparece aqui.</p>
@@ -49,4 +53,8 @@
       <% end %>
     </ul>
   </section>
+<% end %>
+
+<% if mostra_fotos %>
+  <%= render "pendencias/fotos_recebidas", fotos: @fotos %>
 <% end %>
