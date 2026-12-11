@@ -292,7 +292,9 @@ referência `Referencia.do_molde!`) and its `AprovacaoArte` at once (canal "outr
 montagem", no request to the client), then marks the photo with `arquivos.foto_da_arte_id`: it
 leaves the list and shows as "Foto do tênis aprovado" on the arte's page. The same molde + número +
 nome is refused (the upload's rule). Needs `artes: editar` and the team (`ResolucoesDeFotoController`).
-"Excluir" on the montagem's page still removes a residue. The header badge and the home's strip
+**Dispensar** (3/3b3, 11/12/2026): `DispensasDeFotoController` (`POST /arquivos/:uuid/dispensa`, `artes: editar`, team only) sends to the trash, with a confirmation, a leftover photo
+not resolved **or** a montagem that does not extract (`extracao_estado` "sem_fotos" or "falhou"); nothing else is accepted (404). Such a montagem is a pendência of its own in the
+área ("Montagem que não extrai"; `FotosPendentes#sem_extracao`, counted in `total` and in the badge). The header badge and the home's strip
 count the photos the person answers for (`minhas_fotos_pendentes`). **Escolher arte que já existe** (11/12/2026, canvas quadros 5 e 6): the dialog has a Cliente
 (filters the moldes) and Molde shared by two modes: "Criar arte nova" (above) and "Escolher arte que
 já existe", which picks molde → referência → arte like the pedido's "Adicionar arte"

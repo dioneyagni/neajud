@@ -358,6 +358,14 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       expect(response).to have_http_status(:forbidden)
     end
 
+    # Etapa 2.14 (3/3b3): dispensing a photo or a montagem that does not extract is Artes: editar.
+    it "dispensing a montagem's photo needs artes: editar" do
+      foto = create(:arquivo, category: "complemento", montagem: create(:arquivo, category: "complemento", extension: "cdr"))
+      entrar_com_funcao(niveis: { "artes" => 1 })
+      post arquivo_dispensa_path(foto)
+      expect(response).to have_http_status(:forbidden)
+    end
+
     # Etapa 2.14 (conversão): asking for a montagem's PDF is Artes: editar.
     it "asking for a montagem's PDF needs artes: editar" do
       entrar_com_funcao(niveis: { "artes" => 1 })

@@ -68,6 +68,8 @@ Rails.application.routes.draw do
     resource :resolucao, only: :create, controller: "resolucoes_de_foto" do
       get :artes
     end
+    # Etapa 2.14 (3/3b3): dispenses a leftover photo, or a montagem that does not extract.
+    resource :dispensa, only: :create, controller: "dispensas_de_foto"
     # Referência + Nome of an arte (Etapa 1.1, 5/5).
     resource :nome_arte, only: :update, controller: "nomes_arte" do
       post :tornar_versao

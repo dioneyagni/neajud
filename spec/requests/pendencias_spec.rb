@@ -24,6 +24,31 @@ RSpec.describe "Pendências", type: :request do
     expect(response.body).to include("data-foto=\"#{foto.uuid}\"")
   end
 
+  it "dispenses a leftover photo and a montagem that does not extract, to the trash (2.14 3/3b3)" do
+    montagem = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida")
+    foto = create(:arquivo, category: "complemento", montagem: montagem)
+    vazia = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "sem_fotos", filename: "so-vetor")
+
+    get pendencias_path(ver: "todas")
+    expect(response.body).to include("Montagem que não extrai", "so-vetor", "Arquivo recebido (2)")
+    post arquivo_dispensa_path(foto)
+    post arquivo_dispensa_path(vazia)
+
+    expect(response).to redirect_to(pendencias_path)
+    expect([ foto.reload.deleted_at, vazia.reload.deleted_at ]).to all(be_present)
+    get pendencias_path(ver: "todas")
+    expect(response.body).not_to include("data-montagem-sem-fotos", "data-foto=")
+  end
+
+  it "refuses to dispense what is not a pendência (2.14 3/3b3)" do
+    pronta = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida")
+
+    post arquivo_dispensa_path(pronta)
+
+    expect(response).to have_http_status(:not_found)
+    expect(pronta.reload.deleted_at).to be_nil
+  end
+
   it "resolves a photo into an approved arte and counts it out (2.14 3/3b)" do
     montagem = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida")
     foto = create(:arquivo, category: "complemento", montagem: montagem, filename: "colecao-foto-01")

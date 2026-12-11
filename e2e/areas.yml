@@ -209,7 +209,7 @@ areas:
   pendencias:
     specs: [pendencias]
     arquivos:
-      - "app/controllers/{pendencias,resolucoes_de_foto}_controller.rb"
+      - "app/controllers/{pendencias,resolucoes_de_foto,dispensas_de_foto}_controller.rb"
       - "app/views/pendencias/**/*"
       - "app/views/arquivos/_foto_do_tenis.html.erb"
       - "app/services/{resolver_foto,pendencias_abertas,quem_responde_pela_pendencia,pedido_bloqueios_service,pedido_bloqueios_dtf,pedido_bloqueios_tecido,bloqueios_do_cliente_do_pedido,fotos_pendentes}.rb"

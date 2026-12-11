@@ -131,6 +131,23 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     if (await page.locator(`li[data-foto="${foto}"]`).count() !== 0) throw new Error("The linked photo is still listed");
   });
 
+  // 2.14 (3/3b3): "Dispensar" sends a leftover photo to the trash after a confirmation.
+  await test("A leftover photo is dispensed after confirming and leaves the list", async () => {
+    const cdr = path.join(pasta, `${nome}-sobra.cdr`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "montagem.cdr"), cdr);
+    await page.goto(`${BASE_URL}/arquivos`);
+    await uploadFileAndWait(page, cdr);
+    await page.goto(`${BASE_URL}/pendencias?area=arquivo_recebido`);
+    const linha = page.locator("section.pendencias-montagem li").filter({ hasText: `${nome}-sobra-foto-01` }).first();
+    await linha.waitFor({ timeout: 30000 });
+    const foto = await linha.getAttribute("data-foto");
+    // The runner accepts the confirmation by itself (support/runner.js).
+    await linha.getByRole("button", { name: "Dispensar" }).click();
+    await page.getByText("dispensed (in the trash)").waitFor({ timeout: 15000 });
+    // Absence on purpose: a dispensed photo is in the trash, not pending.
+    if (await page.locator(`li[data-foto="${foto}"]`).count() !== 0) throw new Error("The dispensed photo is still listed");
+  });
+
   const linhaDaArea = (area) => page.locator(`.pendencias-responsaveis-linha[data-area="${area}"]`);
   // Open by itself only while nothing is set: never toggle, set it.
   const abrirResponsaveis = () => page.evaluate(() => { document.querySelector("details.pendencias-responsaveis").open = true; });

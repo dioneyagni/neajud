@@ -14,12 +14,25 @@ RSpec.describe FotosPendentes do
     expect(resultado.total).to eq(2)
   end
 
-  it "leaves out trashed photos and photos of a montagem not extracted" do
+  it "leaves out trashed photos and the photos of a montagem not extracted (that one is a pendência of its own)" do
     foto_b.excluir!(changed_by: "10.0.0.1")
     pendente = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "sem_fotos", client: client)
     create(:arquivo, category: "complemento", montagem: pendente, client: client)
 
-    expect(described_class.call(Arquivo.all).total).to eq(1)
+    resultado = described_class.call(Arquivo.all)
+
+    expect(resultado.grupos.sum { |g| g.fotos.size }).to eq(1)
+    expect(resultado.sem_extracao).to eq([ pendente ])
+  end
+
+  it "lists the montagens that do not extract and counts each as one pendência (3/3b3)" do
+    vazia = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "sem_fotos", client: client)
+    falhou = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "falhou", client: client)
+
+    resultado = described_class.call(Arquivo.all)
+
+    expect(resultado.sem_extracao).to contain_exactly(vazia, falhou)
+    expect(resultado.total).to eq(4)
   end
 
   it "does not read what is outside the given scope" do
