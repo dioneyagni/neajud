@@ -244,6 +244,21 @@ database**, and each one's cleanup (RSpec transactions/truncation, `bin/e2e`'s
 `db:test:prepare`) breaks the other — you get `StatementTimeout`s and records
 vanishing mid-spec, not real failures. Run them one after the other.
 
+## Servers for the human to test (end of each round)
+
+After the PR is open, and again after the human merges (update the local
+`main` first, delete no branch): `bin/subir-servidores`.
+
+- **:3000** — the dev server on the real development database. Only restarted
+  (its master, by `tmp/pids/server.pid`); no `db:reset`, no migration, nothing erased.
+- **:3002** — the `../neajud-demo` worktree, checked out detached at the
+  current commit, with its own **empty** database (`db:reset` on every run: `/`
+  goes to `/configuracao`), pid in `tmp/pids/demo.pid`. It is how a new
+  screen is tried from zero, with no real data around.
+- Cookies of `localhost` are shared by every port: sign out of one to use the other.
+- Never `pkill -f`: the script kills only the master it finds in the pid file
+  and then checks the port is free.
+
 ## Dev server and E2E server run side by side
 
 - **Development server: port 3000**, development database. Keep it running.
