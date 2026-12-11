@@ -40,6 +40,19 @@ RSpec.describe "Pendências", type: :request do
     expect(response.body).not_to include("data-foto=")
   end
 
+  it "lists the artes of a molde and links the photo to the one chosen (2.14 3/3b)" do
+    foto = create(:arquivo, category: "complemento", montagem: create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida"))
+    molde = create(:molde)
+    arte = create(:arquivo, molde: molde)
+
+    get artes_arquivo_resolucao_path(foto, format: :json), params: { molde_uuid: molde.uuid }
+    expect(response.parsed_body["artes"].map { |a| a["arquivo_uuid"] }).to eq([ arte.uuid ])
+    post arquivo_resolucao_path(foto), params: { arte_uuid: arte.uuid }
+
+    expect(response).to redirect_to(pendencias_path)
+    expect(foto.reload.foto_da_arte).to eq(arte.arte)
+  end
+
   it "keeps the photo pending and says why when the form is incomplete (2.14 3/3b)" do
     montagem = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida")
     foto = create(:arquivo, category: "complemento", montagem: montagem)

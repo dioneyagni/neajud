@@ -293,9 +293,13 @@ montagem", no request to the client), then marks the photo with `arquivos.foto_d
 leaves the list and shows as "Foto do tênis aprovado" on the arte's page. The same molde + número +
 nome is refused (the upload's rule). Needs `artes: editar` and the team (`ResolucoesDeFotoController`).
 "Excluir" on the montagem's page still removes a residue. The header badge and the home's strip
-count the photos the person answers for (`minhas_fotos_pendentes`). **Not built** from the
-canvas: "Usar essa arte" on a repeated arte, "trazer de outra arte" for the file, "Desfazer",
-suggested número/nome (the arte is deleted from its own page).
+count the photos the person answers for (`minhas_fotos_pendentes`). **Escolher arte que já existe** (11/12/2026, canvas quadros 5 e 6): the dialog has a Cliente
+(filters the moldes) and Molde shared by two modes: "Criar arte nova" (above) and "Escolher arte que
+já existe", which picks molde → referência → arte like the pedido's "Adicionar arte"
+(`GET /arquivos/:uuid/resolucao/artes.json`). `LigarFotoAArte` only links the photo to that arte
+(`foto_da_arte_id`): nothing is created, uploaded or approved; an arte may have many photos.
+**Not built** from the first canvas: "Desfazer", suggested número/nome (the arte is deleted from
+its own page). A repeated arte is still refused in "Criar arte nova"; the other mode is the way.
 
 ### PDF da montagem (Etapa 2.14, conversão)
 

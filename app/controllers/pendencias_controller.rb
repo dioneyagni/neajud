@@ -16,7 +16,7 @@ class PendenciasController < ApplicationController
     @ver = params[:ver].to_s.to_sym if PendenciasAbertas::VISOES.include?(params[:ver].to_s.to_sym)
     @ver = :minhas if params[:area].blank? && params[:ver].blank? && tem_minhas?
     @resultado = minhas_pendencias.filtrado_por(area: @area, ver: @ver)
-    @moldes = visiveis(Molde).ativos.order(:nome) if @fotos.total.positive? && pode?(:artes, :editar)
+    @moldes = visiveis(Molde).ativos.includes(:client).order(:nome) if @fotos.total.positive? && pode?(:artes, :editar)
     preparar_responsaveis if pode_acao?(:gerenciar_usuarios)
   end
 
