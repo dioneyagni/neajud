@@ -39,7 +39,7 @@ class ResolucoesDeFotoController < ApplicationController
     erros = LigarFotoAArte.call(foto, arquivo)
     return redirect_to pendencias_path, alert: erros.to_sentence if erros.any?
 
-    redirect_to pendencias_path, notice: "Photo linked to #{arquivo.arte.titulo} as its foto do tênis aprovado."
+    redirect_to pendencias_path, notice: "Photo linked to #{arquivo.arte.titulo} as its projeto do tênis."
   end
 
   def arte_json(arquivo)

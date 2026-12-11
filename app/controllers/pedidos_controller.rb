@@ -42,6 +42,7 @@ class PedidosController < ApplicationController
   def show
     @pedido = visiveis(Pedido).includes(itens_pedido: {
       arquivo: [ :client, :tamanhos, { tamanho: :arquivo }, { molde: :modelo }, approved_version: :image_metadata ],
+      arte: :projetos_do_tenis,
       materia_prima: :grupo_material,
       item_pedido_pecas: :peca
     }).find_by!(uuid: params[:uuid])

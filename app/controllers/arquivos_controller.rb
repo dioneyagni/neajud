@@ -484,7 +484,7 @@ class ArquivosController < ApplicationController
     base = visiveis(Arquivo).ativos.where(category: visiveis(Arquivo).categorias_visiveis(autorizacao)).where(montagem_id: nil)
     base = base.where(arte_id: Arte.where(tipo: @tipo).select(:id)) if @tipo
     base = base.principais_das_artes
-                  .includes(:client, :tamanhos, approved_version: :image_metadata, molde: :modelo).order(created_at: :desc)
+                  .includes(:client, :tamanhos, approved_version: :image_metadata, molde: :modelo, arte: :projetos_do_tenis).order(created_at: :desc)
     @total = base.count
     @total_pages = (@total.to_f / per_page).ceil
     @page = @page.clamp(1, [ @total_pages, 1 ].max)

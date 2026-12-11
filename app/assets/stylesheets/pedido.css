@@ -991,3 +991,8 @@
 /* Dublagem 5b2b (Q4b): a cola short warns without holding — muted, not the
    red of a wait. */
 .pedido-aviso-material { margin: 0.5rem 0; padding: 0.4rem 0.6rem; border-left: 3px solid #b5b1a6; background: #f6f5f1; color: #5f5e5a; overflow-wrap: anywhere; }
+
+/* Etapa 2.14 (3/3c1): the projeto do tênis next to the item's arte, for conferring. */
+.projeto-miniatura { display: inline-flex; flex-direction: column; align-items: center; font-size: 0.7rem; text-decoration: none; }
+.projeto-miniatura-img { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; }
+.stamp-card-projeto { position: absolute; top: 6px; left: 6px; padding: 1px 6px; font-size: 0.7rem; border-radius: 4px; background: var(--color-surface, #fff); border: 1px solid currentColor; }

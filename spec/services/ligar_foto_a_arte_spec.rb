@@ -11,7 +11,7 @@ RSpec.describe LigarFotoAArte do
 
     expect(foto.reload.foto_da_arte).to eq(arte.arte)
     expect(arte.arte.estado_aprovacao).to eq(:nao_enviada)
-    expect(arte.arte.fotos_do_tenis).to eq([ foto ])
+    expect(arte.arte.projetos_do_tenis).to eq([ foto ])
     expect(FotosPendentes.call(Arquivo.all).total).to eq(0)
   end
 
