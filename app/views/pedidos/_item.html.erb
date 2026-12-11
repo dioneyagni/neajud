@@ -11,6 +11,7 @@
     <% else %>
       <span class="pedido-item-thumb pedido-item-thumb--vazio" aria-hidden="true"></span>
     <% end %>
+    <%= render "arquivos/projeto_miniatura", arte: item.arte %>
     <div class="pedido-item-titulo">
       <strong><%= link_to item.arte&.titulo.presence || arquivo.filename, arquivo %></strong> <%= selo_excluido(arquivo) %>
       <div class="pedido-item-sub">

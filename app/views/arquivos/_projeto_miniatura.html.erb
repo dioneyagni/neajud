@@ -1,0 +1,12 @@
+<%# Etapa 2.14 (3/3c1): a small link to the arte's projeto do tênis (the montagem photo), for the
+    operator to check against the order. Reads the preloaded association (no query per card).
+    The team only: the cliente final doesn't see montagem material. locals: arte %>
+<% projeto = arte && !cliente_final? ? arte.projetos_do_tenis.reject(&:deleted_at).first : nil %>
+<% if projeto %>
+  <%= link_to arquivo_path(projeto), class: "projeto-miniatura", title: "Projeto do tênis" do %>
+    <% if projeto.preview_file.present? %>
+      <%= image_tag preview_arquivo_path(projeto, t: projeto.approved_version&.updated_at&.to_i), alt: "Projeto do tênis", class: "projeto-miniatura-img" %>
+    <% end %>
+    <span class="projeto-miniatura-rotulo">Projeto</span>
+  <% end %>
+<% end %>
