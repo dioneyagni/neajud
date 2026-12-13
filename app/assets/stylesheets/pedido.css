@@ -996,3 +996,5 @@
 .projeto-miniatura { display: inline-flex; flex-direction: column; align-items: center; font-size: 0.7rem; text-decoration: none; }
 .projeto-miniatura-img { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; }
 .stamp-card-projeto { position: absolute; top: 6px; left: 6px; padding: 1px 6px; font-size: 0.7rem; border-radius: 4px; background: var(--color-surface, #fff); border: 1px solid currentColor; }
+
+.stamp-card-pronto { top: 30px; }

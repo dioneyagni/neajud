@@ -38,6 +38,9 @@
       <% if !cliente_final? && arquivo.arte&.projetos_do_tenis&.reject(&:deleted_at)&.any? %>
         <span class="stamp-card-projeto" title="Tem projeto do tênis">Projeto</span>
       <% end %>
+      <% if !cliente_final? && arquivo.arte&.tenis_prontos&.reject(&:deleted_at)&.any? %>
+        <span class="stamp-card-projeto stamp-card-pronto" title="Tem foto do tênis pronto">Pronto</span>
+      <% end %>
       <div class="stamp-card-status-overlay">
         <% if !arquivo.client_id && arquivo.processed? %>
           <%= image_tag "icons/status/no-client.svg", class: "stamp-card-status-icon", alt: "No Client" %>

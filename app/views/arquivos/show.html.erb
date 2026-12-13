@@ -26,6 +26,7 @@
 <% end %>
 
 <%= render "arquivos/projeto_do_tenis", arte: @arquivo.arte if @arquivo.arte && !cliente_final? %>
+<%= render "arquivos/tenis_pronto", arquivo: @arquivo if @arquivo.arte && @arquivo.category == "artes" && !cliente_final? %>
 
 <div class="stamp-detail">
   <div class="stamp-detail-preview">

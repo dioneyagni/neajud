@@ -366,6 +366,14 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       expect(response).to have_http_status(:forbidden)
     end
 
+    # Etapa 2.14 (3/3c2): sending the finished shoe's photo to an arte is Artes: editar.
+    it "sending the finished shoe's photo needs artes: editar" do
+      arte = create(:arquivo, category: "artes")
+      entrar_com_funcao(niveis: { "artes" => 1 })
+      post arquivo_tenis_pronto_path(arte)
+      expect(response).to have_http_status(:forbidden)
+    end
+
     # Etapa 2.14 (conversão): asking for a montagem's PDF is Artes: editar.
     it "asking for a montagem's PDF needs artes: editar" do
       entrar_com_funcao(niveis: { "artes" => 1 })

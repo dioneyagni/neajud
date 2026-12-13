@@ -11,6 +11,8 @@ class Arte < ApplicationRecord
   include TipoDaArte
 
   has_many :arquivos, dependent: :restrict_with_error
+  # Etapa 2.14 (3/3c2): photos of the finished shoe, sent straight to the arte (no montagem).
+  has_many :tenis_prontos, -> { where(montagem_id: nil).order(:id) }, class_name: "Arquivo", foreign_key: :foto_da_arte_id, inverse_of: :foto_da_arte, dependent: nil
   # Etapa 2.14 (3/3b, renamed in 3/3c1): the montagem photos that resolved into this arte — the
   # projeto of the shoe to be made (not the finished shoe, which has no montagem).
   has_many :projetos_do_tenis, -> { where.not(montagem_id: nil).order(:id) }, class_name: "Arquivo", foreign_key: :foto_da_arte_id, inverse_of: :foto_da_arte, dependent: nil
