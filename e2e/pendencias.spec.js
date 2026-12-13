@@ -151,6 +151,24 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     if (await page.locator(`li[data-foto="${foto}"]`).count() !== 0) throw new Error("The dispensed photo is still listed");
   });
 
+  // 2.14 (3/3c2): the finished shoe's photo is sent from the arte's page and tags the gallery card.
+  await test("The finished shoe's photo is sent to the arte, tags the card and can be removed", async () => {
+    await page.goto(`${BASE_URL}/arquivos`);
+    await page.locator(".stamp-card:has(.stamp-card-projeto) a").first().click();
+    await page.locator("#tenis-pronto").waitFor({ timeout: 10000 });
+    const tif = path.join(pasta, `${nome}-pronto.tif`);
+    fs.copyFileSync(path.join(__dirname, "..", "spec", "fixtures", "files", "01.tif"), tif);
+    await page.locator("#tenis-pronto-foto").setInputFiles(tif);
+    await page.locator("#tenis-pronto").getByRole("button", { name: "Enviar foto" }).click();
+    await page.locator("#tenis-pronto .tenis-pronto-foto").first().waitFor({ timeout: 15000 });
+    await page.goto(`${BASE_URL}/arquivos`);
+    await page.locator(".stamp-card-pronto").first().waitFor({ timeout: 10000 });
+    await page.locator(".stamp-card:has(.stamp-card-pronto) a").first().click();
+    await page.locator("#tenis-pronto .tenis-pronto-foto").first().waitFor({ timeout: 10000 });
+    await page.locator("#tenis-pronto").getByRole("button", { name: "Remover" }).first().click();
+    await page.getByText("dispensed (in the trash)").waitFor({ timeout: 15000 });
+  });
+
   const linhaDaArea = (area) => page.locator(`.pendencias-responsaveis-linha[data-area="${area}"]`);
   // Open by itself only while nothing is set: never toggle, set it.
   const abrirResponsaveis = () => page.evaluate(() => { document.querySelector("details.pendencias-responsaveis").open = true; });

@@ -1,0 +1,24 @@
+<%# Etapa 2.14 (3/3c2): photos of the finished shoe, sent straight to the arte (the projeto from the
+    montagem is the other section). Reference only. locals: arquivo (the arte's file) %>
+<% fotos = arquivo.arte.tenis_prontos.ativos.to_a %>
+<% if fotos.any? || pode?(:artes, :editar) %>
+  <div class="stamp-detail-section stamp-detail-section--full" id="tenis-pronto">
+    <h3>Foto do tênis pronto</h3>
+    <% fotos.each do |foto| %>
+      <div class="tenis-pronto-foto" data-foto="<%= foto.uuid %>">
+        <%= link_to arquivo_path(foto) do %>
+          <%= image_tag preview_arquivo_path(foto, t: foto.approved_version&.updated_at&.to_i), alt: foto.filename, class: "pendencias-foto-grande" if foto.preview_file.present? %>
+        <% end %>
+        <% if pode?(:artes, :editar) %>
+          <%= button_to "Remover", arquivo_dispensa_path(foto), class: "btn btn-secondary btn-sm", form: { data: { turbo_confirm: "Remove #{foto.filename}? It goes to the trash." } } %>
+        <% end %>
+      </div>
+    <% end %>
+    <% if pode?(:artes, :editar) %>
+      <%= form_with url: arquivo_tenis_pronto_path(arquivo), multipart: true, class: "tenis-pronto-form" do |form| %>
+        <%= form.file_field :foto, accept: "image/*", required: true, id: "tenis-pronto-foto" %>
+        <%= form.submit "Enviar foto", class: "btn btn-primary btn-sm" %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
