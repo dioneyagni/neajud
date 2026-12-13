@@ -54,6 +54,21 @@ RSpec.describe "Pedidos", type: :request do
     end
   end
 
+  # Etapa 2.14 (3/3c1): the arte's projeto do tênis shows beside the item, for conferring.
+  it "shows the projeto do tênis of the item's arte, and not a trashed one" do
+    pedido = create(:pedido)
+    item = create(:item_pedido, pedido: pedido, arquivo: arquivo)
+    montagem = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida")
+    projeto = create(:arquivo, category: "complemento", montagem: montagem, foto_da_arte: item.arte)
+
+    get pedido_path(pedido)
+    expect(response.body).to include("projeto-miniatura", arquivo_path(projeto))
+
+    projeto.excluir!(changed_by: "10.0.0.1")
+    get pedido_path(pedido)
+    expect(response.body).not_to include("projeto-miniatura")
+  end
+
   describe "POST /pedidos" do
     it "creates a rascunho pedido" do
       expect { post pedidos_path }.to change(Pedido, :count).by(1)

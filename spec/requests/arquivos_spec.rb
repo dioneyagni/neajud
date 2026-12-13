@@ -8,6 +8,18 @@ RSpec.describe "Arquivos", type: :request do
     end
   end
 
+  # Etapa 2.14 (3/3c1): the gallery card tells which artes have a projeto do tênis.
+  it "marks the card of an arte that has a projeto do tênis" do
+    arte = create(:arquivo, category: "artes")
+    get arquivos_path
+    expect(response.body).not_to include("stamp-card-projeto")
+
+    montagem = create(:arquivo, category: "complemento", extension: "cdr", extracao_estado: "extraida")
+    create(:arquivo, category: "complemento", montagem: montagem, foto_da_arte: arte.arte)
+    get arquivos_path
+    expect(response.body).to include("stamp-card-projeto")
+  end
+
   describe "GET /arquivos/:id" do
     it "returns http success for existing arquivo" do
       arquivo = create(:arquivo)

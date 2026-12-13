@@ -43,7 +43,7 @@
       <div class="client-field">
         <%= form.label :original_file, "Arquivo de produção", for: "arquivo-#{foto.uuid}" %>
         <%= form.file_field :original_file, required: true, id: "arquivo-#{foto.uuid}" %>
-        <small>A arte nasce com este arquivo e já aprovada; a foto fica nela como foto do tênis aprovado.</small>
+        <small>A arte nasce com este arquivo e já aprovada; a foto fica nela como projeto do tênis.</small>
       </div>
     </fieldset>
     <fieldset class="resolver-foto-modo" data-resolver-foto-target="existente" hidden disabled>
@@ -52,7 +52,7 @@
         <select id="referencia-<%= foto.uuid %>" data-resolver-foto-target="referencia" data-action="resolver-foto#escolherReferencia" hidden></select>
       </div>
       <div class="resolver-foto-artes" data-resolver-foto-target="artes"><p class="page-hint">Escolha o molde para ver as artes.</p></div>
-      <small>A arte já tem arquivo de produção e aprovação: a foto só passa a ser a foto do tênis aprovado dela. Nada novo é criado.</small>
+      <small>A arte já tem arquivo de produção e aprovação: a foto só passa a ser a projeto do tênis dela. Nada novo é criado.</small>
     </fieldset>
     <div class="client-dialog-actions">
       <button type="button" class="btn btn-secondary" data-action="dialog#close">Cancelar</button>

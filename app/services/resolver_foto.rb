@@ -1,7 +1,7 @@
 # Etapa 2.14 (3/3b): resolves a photo of a montagem. The designer says which
 # molde, número (referência) and nome it is and sends the production file; the
 # arte is born with that file and already approved ("sem esperar aprovação",
-# decided 07/12/2026), and the photo stays on it as the foto do tênis aprovado.
+# decided 07/12/2026), and the photo stays on it as the projeto do tênis.
 # Everything is checked before anything is saved; a refusal leaves the photo
 # pending, with `errors` saying why.
 #

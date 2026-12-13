@@ -125,10 +125,13 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
     await janela.locator(".resolver-foto-arte").first().waitFor({ timeout: 10000 });
     await janela.locator(".resolver-foto-arte").filter({ hasText: "Bluey Azul" }).locator('input[type="radio"]').check();
     await Promise.all([page.waitForURL(`${BASE_URL}/pendencias`), janela.getByRole("button", { name: "Resolver" }).click()]);
-    await page.getByText("as its foto do tênis aprovado").waitFor({ timeout: 15000 });
+    await page.getByText("as its projeto do tênis").waitFor({ timeout: 15000 });
     await page.goto(`${BASE_URL}/pendencias?area=arquivo_recebido`);
     // Absence on purpose: a linked photo is no longer pending.
     if (await page.locator(`li[data-foto="${foto}"]`).count() !== 0) throw new Error("The linked photo is still listed");
+    // 3/3c1: the gallery card of that arte says it has a projeto do tênis.
+    await page.goto(`${BASE_URL}/arquivos`);
+    await page.locator(".stamp-card-projeto").first().waitFor({ timeout: 10000 });
   });
 
   // 2.14 (3/3b3): "Dispensar" sends a leftover photo to the trash after a confirmation.

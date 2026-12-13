@@ -290,9 +290,9 @@ the suggested função is Designer, set in "Responsáveis"). A live photo is pen
 `ResolverFoto` — everything checked first — creates the arte from the file (`ArquivoUploadService`,
 referência `Referencia.do_molde!`) and its `AprovacaoArte` at once (canal "outro", detalhe "Foto da
 montagem", no request to the client), then marks the photo with `arquivos.foto_da_arte_id`: it
-leaves the list and shows as "Foto do tênis aprovado" on the arte's page. The same molde + número +
+leaves the list and shows as "Projeto do tênis" on the arte's page. The same molde + número +
 nome is refused (the upload's rule). Needs `artes: editar` and the team (`ResolucoesDeFotoController`).
-**Dispensar** (3/3b3, 11/12/2026): `DispensasDeFotoController` (`POST /arquivos/:uuid/dispensa`, `artes: editar`, team only) sends to the trash, with a confirmation, a leftover photo
+**Projeto, not finished shoe** (3/3c1, 11/12/2026, Dione's correction): the montagem photos are the *projeto* of the shoe to be made, so the arte's page says "Projeto do tênis" (`Arte#projetos_do_tenis`, photos with a montagem). The operator also sees it as a small "Projeto" link beside the pedido's item and a "Projeto" tag on the gallery card (team only, preloaded). The finished shoe is a separate upload (3/3c2). **Dispensar** (3/3b3, 11/12/2026): `DispensasDeFotoController` (`POST /arquivos/:uuid/dispensa`, `artes: editar`, team only) sends to the trash, with a confirmation, a leftover photo
 not resolved **or** a montagem that does not extract (`extracao_estado` "sem_fotos" or "falhou"); nothing else is accepted (404). Such a montagem is a pendência of its own in the
 área ("Montagem que não extrai"; `FotosPendentes#sem_extracao`, counted in `total` and in the badge). The header badge and the home's strip
 count the photos the person answers for (`minhas_fotos_pendentes`). **Escolher arte que já existe** (11/12/2026, canvas quadros 5 e 6): the dialog has a Cliente

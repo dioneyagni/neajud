@@ -1,5 +1,5 @@
 # Etapa 2.14 (3/3b, escolher arte existente): a photo of a montagem becomes the
-# foto do tênis aprovado of an arte that already exists — nothing is created or
+# projeto do tênis of an arte that already exists — nothing is created or
 # approved, the arte keeps its state. A refusal leaves the photo pending.
 #
 # Usage: erros = LigarFotoAArte.call(foto, arquivo_da_arte) # => [] when linked
