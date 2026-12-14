@@ -325,4 +325,14 @@ RSpec.describe Arquivo, type: :model do
       expect(create(:arquivo, molde: molde).corte_inequivoco_via_molde).to be_nil
     end
   end
+  # Regression: the client marked on a montagem after the extraction did not reach its photos.
+  describe "cliente da montagem" do
+    it "repassa o cliente às fotos extraídas" do
+      cliente = create(:client)
+      montagem = create(:arquivo, category: "complemento", extension: "cdr")
+      foto = create(:arquivo, category: "complemento", montagem_id: montagem.id)
+      montagem.update!(client: cliente)
+      expect(foto.reload.client_id).to eq(cliente.id)
+    end
+  end
 end

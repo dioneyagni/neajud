@@ -48,6 +48,7 @@ class Arquivo < ApplicationRecord
   before_validation :herdar_cliente_do_molde
   validates :tipo_grade, inclusion: { in: GradeDoCorte::TIPOS.keys, message: "%{value} is not a grade type; expected one of par, impar, pmg, furada" }, allow_nil: true
   after_update_commit :atualizar_rascunhos_sem_cliente, if: :saved_change_to_client_id?
+  after_update_commit :repassar_cliente_as_fotos, if: -> { saved_change_to_client_id? && montagem? }
   # 09/10/2026: a file's part, size, molde or arte decides its draft items' parts.
   after_create_commit :recompor_rascunhos_da_arte, if: :arte_id
   after_update_commit :recompor_rascunhos_da_arte, if: -> { (saved_changes.keys & %w[peca_id tamanho_id molde_id arte_id]).any? }
@@ -293,6 +294,14 @@ class Arquivo < ApplicationRecord
     Pedido.ativos.nao_confirmados.where(client_id: nil).joins(:itens_pedido).where(itens_pedido: { arquivo_id: id }).distinct.each(&:adotar_cliente_das_artes!)
   end
   private :atualizar_rascunhos_sem_cliente
+
+  # The photos extracted from a montagem belong to the montagem's client: the
+  # operator marks the client on the montagem after the extraction ran, and
+  # the photos (own rows, montagem_id) stayed without one.
+  def repassar_cliente_as_fotos
+    fotos.update_all(client_id: client_id, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+  end
+  private :repassar_cliente_as_fotos
 
   def recompor_rascunhos_da_arte
     RecomporRascunhos.da_arte([ arte_id, arte_id_before_last_save ].uniq)
