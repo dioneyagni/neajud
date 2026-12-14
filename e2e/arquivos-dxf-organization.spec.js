@@ -135,6 +135,24 @@ await test("DXF Mold Organization: save organization marks as organized", async 
     }
   });
 
+  // 14/12/2026: the way out when a corte's sizes are wrong — a button that detects them again.
+  await test("DXF Mold Organization: 'Detect sizes again' replaces the sizes and the banner goes away", async () => {
+    await page.goto(BASE_URL);
+    const arquivoLink = page.locator(".stamp-card").filter({ hasText: "29-30" }).first().locator("a").first();
+    await Promise.all([ page.waitForURL(/\/arquivos\/[0-9a-f-]{36}$/), arquivoLink.click() ]);
+    const corteUuid = page.url().split("/").pop();
+    const antes = await page.locator(".tamanho-list--readonly .tamanho-row").count();
+    await page.click('button:has-text("Detect sizes again")');
+    await page.waitForSelector(".preparacao-tamanhos", { timeout: 10000 });
+    await waitForQueuedTask(page, `/arquivos/${corteUuid}/preparacao_tamanhos.json`);
+    await page.reload();
+    if ((await page.locator(".preparacao-tamanhos").count()) !== 0) throw new Error('"Preparando os tamanhos…" still shown after it ended');
+    const depois = await page.locator(".tamanho-list--readonly .tamanho-row").count();
+    if (depois !== antes) throw new Error(`The detection must give the file's own sizes again: ${antes} before, ${depois} after`);
+    const nomes = await page.locator(".tamanho-list--readonly .tamanho-nome").allTextContents();
+    if (nomes.includes("Piloto")) throw new Error("The renamed size should be replaced by the detected one");
+  });
+
   // ── DXF Overlap detection ──
 
   await test("DXF Overlap: overlapping pieces show stacked cuts error badge", async () => {

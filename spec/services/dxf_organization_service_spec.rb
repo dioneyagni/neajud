@@ -77,6 +77,16 @@ RSpec.describe DxfOrganizationService do
       expect(dxf_arquivo.reload.organize_error).to be_nil
     end
 
+    # Regression (14/12/2026): two jobs for one corte interleaved destroy_all/create and left
+    # both sets (5 sizes became 8). The replacement is one transaction: all or nothing.
+    it "keeps the previous tamanhos when the replacement fails midway" do
+      antigo = dxf_arquivo.tamanhos.create!(nome: "Antigo", position: 1)
+      allow(dxf_arquivo.tamanhos).to receive(:create!).and_raise(ActiveRecord::RecordInvalid)
+      allow(service).to receive(:detect_tamanhos).and_call_original
+      expect { service.call }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(dxf_arquivo.tamanhos.reload.map(&:id)).to eq([ antigo.id ])
+    end
+
     it "does nothing when no tamanhos detected" do
       allow(service).to receive(:`).and_return({ "tamanhos" => [] }.to_json)
 

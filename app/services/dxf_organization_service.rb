@@ -44,22 +44,8 @@ class DxfOrganizationService
     result = deteccao(path)
     return unless result
 
-    @arquivo.tamanhos.destroy_all
-    tamanho_records = result["tamanhos"].map do |t|
-      record = @arquivo.tamanhos.create!(
-        nome: t["nome"],
-        position: t["position"],
-        width_mm: t["width_mm"],
-        height_mm: t["height_mm"],
-        area_mm2: t["area_mm2"],
-        perimeter_mm: t["perimeter_mm"],
-        inner_lines_mm: t["inner_lines_mm"],
-        total_line_mm: t["total_line_mm"],
-        linhas_por_cor: t["linhas_por_cor"]
-      )
-      generate_tamanho_preview(record, path)
-      record
-    end
+    tamanho_records = substituir_tamanhos(result["tamanhos"])
+    tamanho_records.each { |record| generate_tamanho_preview(record, path) }
 
     overlaps = result["overlaps"] || []
     if overlaps.any?
@@ -84,6 +70,22 @@ class DxfOrganizationService
       end
     else
       @arquivo.update!(organize_error: nil)
+    end
+  end
+
+  # One transaction: two jobs for the same corte (two quick saves) used to
+  # interleave their destroy_all/create and leave both sets (5 sizes became 8,
+  # 14/12/2026). SQLite serializes the writers, so the last replacement wins whole.
+  def substituir_tamanhos(detectados)
+    Tamanho.transaction do
+      @arquivo.tamanhos.destroy_all
+      detectados.map do |t|
+        @arquivo.tamanhos.create!(
+          nome: t["nome"], position: t["position"], width_mm: t["width_mm"], height_mm: t["height_mm"],
+          area_mm2: t["area_mm2"], perimeter_mm: t["perimeter_mm"], inner_lines_mm: t["inner_lines_mm"],
+          total_line_mm: t["total_line_mm"], linhas_por_cor: t["linhas_por_cor"]
+        )
+      end
     end
   end
 
