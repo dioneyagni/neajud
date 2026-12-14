@@ -293,7 +293,9 @@ class ArquivosController < ApplicationController
 
     # Etapa 0.6: the heavy part (re-detection, each size's DXF and preview)
     # runs in PreparacaoTamanhosJob; the page shows "Preparando os tamanhos…".
-    if @arquivo.organize_error.present?
+    # A DXF organized with no size at all (the upload's detection found none, so
+    # the page had no row to number) is detected again too.
+    if @arquivo.organize_error.present? || (@arquivo.extension == "dxf" && @arquivo.tamanhos.none?)
       @arquivo.preparar_tamanhos_em_fila!(redetectar: true)
     elsif @arquivo.tamanhos.any? && @arquivo.tamanhos.all? { |t| t.preview_file.blank? }
       @arquivo.preparar_tamanhos_em_fila!(redetectar: false)

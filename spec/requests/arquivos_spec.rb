@@ -656,6 +656,15 @@ RSpec.describe "Arquivos", type: :request do
       }.to have_enqueued_job(PreparacaoTamanhosJob).with(arquivo.id, true)
     end
 
+    # Regression (14/12/2026): a DXF organized with no size (the upload's detection found none)
+    # showed no row to number and saving never detected again.
+    it "re-detects in the queue when the DXF has no size at all" do
+      arquivo = create(:arquivo, extension: "dxf")
+      expect {
+        patch organize_arquivo_path(arquivo), params: organizar.except(:tamanhos)
+      }.to have_enqueued_job(PreparacaoTamanhosJob).with(arquivo.id, true)
+    end
+
     it "preparacao_tamanhos.json says when it is over (the page's polling safety net)" do
       arquivo = create(:arquivo, :corte, preparando_tamanhos_desde: Time.current)
       get preparacao_tamanhos_arquivo_path(arquivo, format: :json)
