@@ -334,3 +334,20 @@ shadow, lens. Tested on versions 18, 19 and 20; older files (`riffData.cdr`) wor
 System packages: `python3-cairosvg`, `ghostscript`, `librevenge` (and, to build the
 libcdr, `g++ make patch pkg-config libicu-dev liblcms2-dev zlib1g-dev librevenge-dev
 libboost-dev`); a missing tool makes the job mark `falhou` (exit 3 of the script).
+
+**Montagem vetorial por recorte** (decidida em 14/12/2026; canvas "Montagem vetorial por recorte"). For a
+`.cdr` montagem that gave no photos (`sem_fotos`/`falhou`), the team marks
+**areas** over the PDF of the whole drawing (`/arquivos/:id/recortes/new`, from
+the /pendencias card or the montagem page; Artes: editar, equipe). Each area is
+a `RecorteDaMontagem`: x, y, largura, altura as a **proportion of the PDF page**
+(0..1, top-left origin), never screen pixels. `RecorteDaMontagemJob` →
+`GeracaoDoRecorte` renders only that rectangle with Ghostscript
+(`RenderizadorDeRecorte`, 300 dpi, less when a side would pass 12 000 px) into a
+TIFF and saves it as a `complemento` with `montagem_id` (`<nome>-area-NN`), so it
+joins the "Arquivo recebido" list with the same Resolver / Dispensar / "Projeto
+do tênis" as an extracted photo. The montagem becomes `extraida` at the first
+ready area and leaves the "não extrai" list (`FotosPendentes#sem_extracao`).
+States per area: `gerando`, `pronta`, `falhou` ("Tentar de novo"). Only `.cdr`
+(the PDF exists only for it; `.ai` stays with "Dispensar"). An area already
+asked cannot be removed (there is no trash for it yet): the page's "Remover
+área" only works before "Gerar".

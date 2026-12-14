@@ -13,6 +13,7 @@
       <%= link_to "Baixar PDF", arquivo_pdf_path(montagem), class: "btn btn-primary", id: "pdf-baixar" %>
     <% end %>
     <% if pode?(:artes, :editar) && !cliente_final? %>
+      <%= link_to "Marcar áreas", new_arquivo_recorte_path(montagem), class: "btn btn-secondary", id: "pdf-marcar-areas", title: "Cut areas of the drawing into photos" %>
       <%= button_to "Gerar de novo", arquivo_pdf_path(montagem), method: :post, class: "btn btn-secondary", id: "pdf-refazer", title: "Make the PDF and its preview again" %>
     <% end %>
   <% elsif montagem.gerando_pdf? %>

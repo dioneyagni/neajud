@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   create_table "alteracoes_arte", force: :cascade do |t|
     t.string "uuid", null: false
     t.integer "arte_id", null: false
@@ -901,6 +901,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.index ["uuid"], name: "index_produtos_on_uuid", unique: true
   end
 
+  create_table "recortes_da_montagem", force: :cascade do |t|
+    t.string "uuid", null: false
+    t.integer "arquivo_id", null: false
+    t.float "x", null: false
+    t.float "y", null: false
+    t.float "largura", null: false
+    t.float "altura", null: false
+    t.string "estado", default: "gerando", null: false
+    t.datetime "pedido_em"
+    t.integer "foto_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["arquivo_id"], name: "index_recortes_da_montagem_on_arquivo_id"
+    t.index ["foto_id"], name: "index_recortes_da_montagem_on_foto_id"
+    t.index ["uuid"], name: "index_recortes_da_montagem_on_uuid", unique: true
+  end
+
   create_table "referencias", force: :cascade do |t|
     t.string "uuid", null: false
     t.integer "molde_id", null: false
@@ -1218,6 +1235,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
   add_foreign_key "pedidos", "users", column: "confirmado_por_id"
   add_foreign_key "pedidos", "users", column: "entregue_por_id"
   add_foreign_key "planos_da_etapa", "pedidos"
+  add_foreign_key "recortes_da_montagem", "arquivos"
+  add_foreign_key "recortes_da_montagem", "arquivos", column: "foto_id"
   add_foreign_key "referencias", "moldes"
   add_foreign_key "responsaveis_de_pendencia", "funcoes"
   add_foreign_key "responsaveis_de_pendencia", "users"

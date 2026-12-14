@@ -1,0 +1,17 @@
+<%# Etapa 2.14 (montagem vetorial): what a montagem that does not extract offers: mark areas over its PDF, and the state of the ones already asked (gerando polls, falhou retries). %>
+<% if montagem.recortes.any?(&:gerando?) %>
+  <span class="pendencias-texto" data-recortes-gerando data-controller="processamento" data-processamento-url-value="<%= processamento_arquivo_path(montagem, format: :json) %>">Gerando as áreas… esta página se atualiza quando terminar.</span>
+<% end %>
+<% montagem.recortes.select { |r| r.estado == "falhou" }.each do |recorte| %>
+  <span class="pendencias-texto" data-recorte-falhou="<%= recorte.uuid %>">Uma área não foi gerada (o log do servidor tem o motivo).</span>
+  <% if pode?(:artes, :editar) %>
+    <%= button_to "Tentar de novo", repetir_arquivo_recorte_path(montagem, recorte), class: "btn btn-secondary btn-sm" %>
+  <% end %>
+<% end %>
+<% if pode?(:artes, :editar) %>
+  <% if montagem.pdf_pronto? %>
+    <%= link_to "Marcar áreas", new_arquivo_recorte_path(montagem), class: "btn btn-primary btn-sm" %>
+  <% elsif montagem.converte_para_pdf? %>
+    <span class="pendencias-texto">Para marcar áreas, gere o PDF na página da montagem.</span>
+  <% end %>
+<% end %>

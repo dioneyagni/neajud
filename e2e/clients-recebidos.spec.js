@@ -76,6 +76,24 @@ runSpec("Client page: arquivos recebidos", async ({ page, test }) => {
     await page.locator(".stamp-card").filter({ hasText: nomes.vetorial }).locator(`img[alt="${nomes.vetorial}"]`).waitFor({ timeout: 10000 });
   });
 
+  // Etapa 2.14 (montagem vetorial): areas dragged over the PDF become photos of the pendências list.
+  await test("Areas marked over the montagem's PDF become photos in /pendencias", async () => {
+    await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
+    await page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.vetorial }).locator("a").first().click();
+    await page.locator("#pdf-marcar-areas").click();
+    const imagem = page.locator(".recortes-imagem");
+    await imagem.waitFor({ timeout: 10000 });
+    const caixa = await imagem.boundingBox();
+    await page.mouse.move(caixa.x + caixa.width * 0.1, caixa.y + caixa.height * 0.1);
+    await page.mouse.down();
+    await page.mouse.move(caixa.x + caixa.width * 0.6, caixa.y + caixa.height * 0.6, { steps: 5 });
+    await page.mouse.up();
+    await page.getByRole("button", { name: "Gerar 1 foto" }).click();
+    await page.waitForURL(/\/pendencias/);
+    // The page refreshes itself when the job ends; wait for the photo, not for time.
+    await page.locator("[data-foto]").filter({ hasText: `${nomes.vetorial}-area-01` }).waitFor({ timeout: 60000 });
+  });
+
   await test("A .cdr libcdr can't read shows the failed state and a way to try again", async () => {
     await page.goto(`${BASE_URL}/clients/${clienteUuid}`);
     const card = page.locator("#arquivos-recebidos .stamp-card").filter({ hasText: nomes.cdr });
