@@ -1,5 +1,5 @@
 class ArquivosController < ApplicationController
-  before_action :set_arquivo, only: %i[show busca_tamanho preparacao_tamanhos update_time update_client update_molde update_tamanho update_tipo_corte update_giro add_molde remove_molde preview composicao processamento download destroy upload_version approve_version version_preview configure_layers organize]
+  before_action :set_arquivo, only: %i[show busca_tamanho preparacao_tamanhos update_time update_client update_molde update_tamanho update_tipo_corte update_giro add_molde remove_molde preview composicao processamento download destroy upload_version approve_version version_preview configure_layers organize redetectar_tamanhos]
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
 
   # Permissions (Etapa 0.5): an arquivo is Artes or, if a corte, Catálogo
@@ -9,7 +9,7 @@ class ArquivosController < ApplicationController
   before_action(only: :batch_destroy) { exigir!(pode?(:artes, :excluir) || pode?(:catalogo, :excluir), "artes or catalogo: excluir") }
   before_action(only: %i[show preview composicao processamento busca_tamanho preparacao_tamanhos version_preview]) { exigir_no_arquivo!(:ver) }
   before_action(only: %i[update_time update_client update_molde update_tamanho update_tipo_corte update_giro add_molde remove_molde
-                         upload_version approve_version configure_layers organize]) { exigir_no_arquivo!(:editar) }
+                         upload_version approve_version configure_layers organize redetectar_tamanhos]) { exigir_no_arquivo!(:editar) }
   before_action(only: :destroy) { exigir_no_arquivo!(:excluir) }
   exige_baixar_original only: :download
   # A cliente final uploads artes into his own artes (Etapa 2.8, 4b, decided
@@ -305,6 +305,17 @@ class ArquivosController < ApplicationController
       format.turbo_stream
       format.html { redirect_to @arquivo, notice: "Mold organization saved." }
     end
+  end
+
+  # Forces the detection of the DXF's sizes again, replacing the current ones (all
+  # at once). The way out when the sizes on the page are wrong (14/12/2026: a race
+  # left 8 where the file has 5) — saving the organization only detects when
+  # there is none or an error.
+  def redetectar_tamanhos
+    return redirect_to(@arquivo, alert: "Only a DXF has sizes to detect.") unless @arquivo.extension == "dxf"
+
+    @arquivo.preparar_tamanhos_em_fila!(redetectar: true)
+    redirect_to @arquivo, notice: "Detecting the sizes again…"
   end
 
   def atributos_da_organizacao

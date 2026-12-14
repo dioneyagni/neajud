@@ -665,6 +665,21 @@ RSpec.describe "Arquivos", type: :request do
       }.to have_enqueued_job(PreparacaoTamanhosJob).with(arquivo.id, true)
     end
 
+    it "redetectar_tamanhos queues the detection even when the DXF already has sizes" do
+      arquivo = create(:arquivo, extension: "dxf")
+      arquivo.tamanhos.create!(nome: "34", position: 1)
+      expect {
+        post redetectar_tamanhos_arquivo_path(arquivo)
+      }.to have_enqueued_job(PreparacaoTamanhosJob).with(arquivo.id, true)
+      expect(response).to redirect_to(arquivo_path(arquivo))
+      expect(arquivo.reload.preparando_tamanhos?).to be(true)
+    end
+
+    it "redetectar_tamanhos refuses what is not a DXF" do
+      arquivo = create(:arquivo, extension: "tif")
+      expect { post redetectar_tamanhos_arquivo_path(arquivo) }.not_to have_enqueued_job(PreparacaoTamanhosJob)
+    end
+
     it "preparacao_tamanhos.json says when it is over (the page's polling safety net)" do
       arquivo = create(:arquivo, :corte, preparando_tamanhos_desde: Time.current)
       get preparacao_tamanhos_arquivo_path(arquivo, format: :json)

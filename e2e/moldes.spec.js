@@ -98,12 +98,11 @@ runSpec("Moldes E2E Tests", async ({ page, test }) => {
 
     await page.fill('input[name="molde[sufixo]"]', `Edited Molde ${UNIQ}`);
     await page.click('button[data-dialog-target="submitBtn"]:has-text("Update")');
-    await page.waitForTimeout(500);
-
-    const body = await page.textContent("body");
-    if (!body.includes(`Edited Molde ${UNIQ}`)) {
-      throw new Error("Edited molde name not found");
-    }
+    // Waits for the proof (the new name on the redirected page), not for time: 500 ms was
+    // too short when the machine was busy (intermittent, 14/12/2026).
+    // (the name may sit in a hidden element of the list, so wait on the body's text, not on visibility)
+    await page.waitForFunction((nome) => document.body.textContent.includes(nome), `Edited Molde ${UNIQ}`, { timeout: 15000 })
+      .catch(() => { throw new Error("Edited molde name not found"); });
   });
 
   await test("Molde show page displays details", async () => {

@@ -8,6 +8,11 @@
       Preparando os tamanhos… as prévias e os DXF de cada tamanho aparecem quando terminar.
     </p>
   <% end %>
+<%# A form of its own, outside the organize form (no nested forms). %>
+<% if arquivo.organized? && !arquivo.preparando_tamanhos? && pode_editar_arquivo?(arquivo) %>
+  <%= button_to "Detect sizes again", redetectar_tamanhos_arquivo_path(arquivo), method: :post, class: "btn btn-secondary btn-sm",
+        form: { class: "redetectar-tamanhos-form" }, data: { turbo_confirm: "Detect the sizes again? The current ones are replaced and their numbering is lost." } %>
+<% end %>
 <%= form_with url: organize_arquivo_path(arquivo), method: :patch, class: "mold-organization-form",
       data: { controller: "edit-toggle async-form", action: "turbo:submit-end->async-form#onSuccess turbo:submit-end->edit-toggle#onSuccess" } do |f| %>
   <% if !arquivo.organized? %>

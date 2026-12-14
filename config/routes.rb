@@ -122,6 +122,7 @@ Rails.application.routes.draw do
       get :version_preview
       patch :configure_layers
       patch :organize
+      post :redetectar_tamanhos
     end
     collection do
       delete :batch_destroy
