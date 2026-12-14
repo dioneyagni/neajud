@@ -63,6 +63,28 @@ runSpec("Arquivos E2E: dialogs never leave the page inert", async ({ page, test 
     await page.waitForURL(`${BASE_URL}/arquivos`);
   });
 
+  // Regression (14/12/2026): "Register new mold" on an arte that already had a molde opened an
+  // empty form and, with the modelo missing, failed without telling what to fill. Now the modelo
+  // and sizes come from what the arte has, and the modelo is required (the form stays open).
+  await test("Register new mold is prefilled from the arte and demands the modelo", async () => {
+    await page.goto(`${BASE_URL}/arquivos/${arteUuid}`);
+    const secao = page.locator("#molde-field-section");
+    await secao.locator(".btn-edit").click();
+    await secao.locator(".combobox-input").fill("x");
+    await secao.locator(".combobox-option-new").click();
+    const dialogo = secao.locator("dialog[open]");
+    await dialogo.waitFor();
+    const modelo = dialogo.locator('select[name="molde[modelo_uuid]"]');
+    const rotulo = await modelo.evaluate((s) => s.selectedOptions[0].textContent.trim());
+    if (rotulo !== "Tenis [TNS]") throw new Error(`The modelo should come from the arte's molde, got "${rotulo}"`);
+    const inicial = await dialogo.locator('select[name="molde[tamanho_inicial]"]').inputValue();
+    if (!inicial) throw new Error("The first size should come prefilled from the arte's molde");
+    await modelo.selectOption("");
+    await dialogo.locator('button[type="submit"]').click();
+    if ((await secao.locator("dialog[open]").count()) !== 1) throw new Error("Without a modelo the dialog must stay open for the user to complete it");
+    await dialogo.locator('button:has-text("Cancel")').click();
+  });
+
   await test("The model search sends the typed text along with the client", async () => {
     await page.goto(`${BASE_URL}/arquivos/${arteUuid}`);
     const secao = page.locator("#molde-field-section");

@@ -129,7 +129,11 @@
           </select>
         </div>
       <% end %>
-      <%= render "moldes/modelo_e_grade", sufixo: "dialog_arquivo", editavel: false %>
+      <%# Seeded from what the arte already has (its modelo, else its current molde's), so only what is missing is left to fill; the modelo is required. %>
+      <% molde_atual = @arquivo.molde %>
+      <% modelo_da_arte = @arquivo.modelo || molde_atual&.modelo %>
+      <% tamanhos = molde_atual&.modelo == modelo_da_arte ? [ molde_atual&.tamanho_inicial, molde_atual&.tamanho_final ] : [] %>
+      <%= render "moldes/modelo_e_grade", sufixo: "dialog_arquivo", editavel: false, obrigatorio: true, modelo_inicial: modelo_da_arte, tamanhos_iniciais: tamanhos %>
       <div class="client-dialog-actions">
         <button type="button" data-action="click->dialog#close" class="btn btn-secondary">Cancel</button>
         <button type="submit" class="btn btn-primary" data-dialog-target="submitBtn">Register</button>

@@ -19,10 +19,13 @@ export default class extends Controller {
   }
 
   _preencher(select, grade, padrao) {
+    const veio_pronto = Boolean(select.dataset.valor)
     const desejado = select.dataset.valor || select.value
     delete select.dataset.valor
     select.innerHTML = '<option value="">—</option>' +
       grade.map((tamanho) => `<option value="${tamanho}">${tamanho}</option>`).join("")
     select.value = grade.includes(desejado) ? desejado : (padrao || "")
+    // A prefilled size must survive the dialog's form.reset() on open.
+    if (veio_pronto && select.selectedOptions[0]) select.selectedOptions[0].defaultSelected = true
   }
 }
