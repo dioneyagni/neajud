@@ -5,6 +5,9 @@
       <%= link_to grupo.montagem.filename, arquivo_path(grupo.montagem) %>
       <span><%= grupo.montagem.client&.name || "sem cliente" %> · recebido em <%= l(grupo.montagem.created_at.to_date) %></span>
       <span class="pendencias-contagem"><%= pluralize(grupo.fotos.size, "foto") %></span>
+      <% if grupo.montagem.recortes.any? && grupo.montagem.pdf_pronto? && pode?(:artes, :editar) %>
+        <%= link_to "Marcar mais áreas", new_arquivo_recorte_path(grupo.montagem), class: "btn btn-secondary btn-sm" %>
+      <% end %>
     </header>
     <ul>
       <% grupo.fotos.each do |foto| %>
@@ -40,6 +43,7 @@
         <span class="pendencias-area pendencias-area--arquivo_recebido"><%= PendenciasAbertas::ROTULOS[FotosPendentes::AREA] %></span>
         <span class="pendencias-texto">Montagem que não extrai: <%= montagem.extracao_estado == "falhou" ? "a extração falhou" : "não tem fotos para separar" %></span>
         <span class="pendencias-responsavel<%= " pendencias-responsavel--nenhum" if fotos.sem_responsavel %>"><%= fotos.minha ? "Você (#{fotos.responsavel})" : fotos.responsavel %></span>
+        <%= render "pendencias/recortes_da_montagem", montagem: montagem %>
         <%= link_to "Abrir a montagem", arquivo_path(montagem) %>
         <% if pode?(:artes, :editar) %>
           <%= button_to "Dispensar", arquivo_dispensa_path(montagem), class: "btn btn-secondary btn-sm", form: { data: { turbo_confirm: "Dispense #{montagem.filename}? It goes to the trash." } } %>

@@ -30,6 +30,7 @@ class Arquivo < ApplicationRecord
   belongs_to :tamanho, optional: true
   # Etapa 2.14 (2/3): a photo extracted from a montagem points at it.
   belongs_to :montagem, class_name: "Arquivo", optional: true
+  has_many :recortes, -> { order(:id) }, class_name: "RecorteDaMontagem", inverse_of: :arquivo, dependent: :restrict_with_exception
   has_many :fotos, -> { order(:id) }, class_name: "Arquivo", foreign_key: :montagem_id, inverse_of: :montagem, dependent: :restrict_with_error
   # Etapa 2.14 (3/3b): the arte a resolved photo became the projeto do tênis of.
   belongs_to :foto_da_arte, class_name: "Arte", optional: true
@@ -101,6 +102,11 @@ class Arquivo < ApplicationRecord
   # Queued or running: asked recently enough for the job to still be expected.
   def gerando_pdf?
     pdf_estado == "gerando" && pdf_pedido_em.present? && pdf_pedido_em > TAREFA_EM_FILA_EXPIRA.ago
+  end
+
+  # An area of this montagem's PDF is being rendered (Etapa 2.14, montagem vetorial).
+  def gerando_recortes?
+    recortes.any?(&:gerando?)
   end
 
   # Marks the PDF as being made and queues the job.

@@ -1,0 +1,21 @@
+<%# Etapa 2.14 (montagem vetorial), canvas "Marcar áreas na montagem": the preview is the PDF of the whole drawing; each rectangle is sent as a proportion of it (0..1). %>
+<% foto = preview_arquivo_path(@arquivo, t: @arquivo.approved_version&.updated_at&.to_i) %>
+<nav class="page-hint"><%= link_to "Pendências", pendencias_path %> › <%= link_to @arquivo.filename, arquivo_path(@arquivo) %> · Montagem que não extrai</nav>
+<h2>Marcar áreas da montagem</h2>
+<p class="page-hint">Desenhe um retângulo sobre cada estampa. O Neajud recorta só aquela parte do desenho, em alta resolução (300 dpi).</p>
+<%= form_with url: arquivo_recortes_path(@arquivo), method: :post, class: "recortes-form", data: { controller: "recorte" } do |f| %>
+  <div class="recortes-corpo">
+    <div class="recortes-quadro" data-recorte-target="quadro" data-action="pointerdown->recorte#comecar pointermove->recorte#arrastar pointerup->recorte#terminar">
+      <%= image_tag foto, alt: "Desenho inteiro de #{@arquivo.filename}", class: "recortes-imagem", draggable: false, data: { recorte_target: "imagem" } %>
+    </div>
+    <aside class="recortes-lista">
+      <strong>Áreas marcadas (<span data-recorte-target="contagem">0</span>)</strong>
+      <ol data-recorte-target="lista"></ol>
+      <p class="page-hint" data-recorte-target="vazio">Nenhuma área ainda. Arraste sobre o desenho.</p>
+      <p class="page-hint">Número, modelo e arquivo de produção ficam para depois: cada recorte vira uma foto na pendência e você resolve com o botão de sempre.</p>
+      <%= hidden_field_tag :areas, "[]", data: { recorte_target: "campo" } %>
+      <%= f.button "Gerar fotos", type: "submit", class: "btn btn-primary", data: { recorte_target: "enviar" }, disabled: true %>
+      <%= link_to "Cancelar", pendencias_path, class: "btn btn-secondary" %>
+    </aside>
+  </div>
+<% end %>

@@ -48,7 +48,8 @@ class FotosPendentes
   end
 
   def sem_extracao
-    @arquivos.ativos.where(category: "complemento", montagem_id: nil, extracao_estado: %w[sem_fotos falhou]).order(:id).to_a
+    com_area = RecorteDaMontagem.prontos.select(:arquivo_id)
+    @arquivos.ativos.where(category: "complemento", montagem_id: nil, extracao_estado: %w[sem_fotos falhou]).where.not(id: com_area).order(:id).to_a
   end
 
   def fotos

@@ -49,3 +49,12 @@
 .resolver-foto-artes { display: flex; flex-wrap: wrap; gap: 10px; max-height: 280px; overflow-y: auto; margin: 8px 0; }
 .resolver-foto-arte { width: 150px; cursor: pointer; }
 .resolver-foto-arte:has(input:checked) { border-color: #1d4ed8; background: #eff6ff; }
+
+/* Etapa 2.14 (montagem vetorial): marcar áreas sobre o PDF da montagem. */
+.recortes-corpo { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.recortes-quadro { position: relative; flex: 1 1 520px; max-width: 900px; border: 1px solid #cbd2d9; background: #fff; cursor: crosshair; touch-action: none; user-select: none; }
+.recortes-imagem { display: block; width: 100%; height: auto; pointer-events: none; }
+.recortes-area { position: absolute; border: 2px solid #0b6bcb; background: rgba(11, 107, 203, 0.1); color: #0b6bcb; font-size: 12px; font-weight: 600; pointer-events: none; }
+.recortes-area[data-rascunho] { border-style: dashed; border-color: #b35c00; background: rgba(179, 92, 0, 0.1); }
+.recortes-lista { flex: 0 0 300px; display: flex; flex-direction: column; gap: 10px; }
+.recortes-lista ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }

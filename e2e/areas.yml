@@ -99,7 +99,10 @@ areas:
       - "app/models/{molde,molde_peca,modelo,produto,referencia}.rb"
       - "app/{services,jobs}/*montagem*"
       - "bin/{extrair-montagem,montagem-para-pdf}.py"
-      - "app/controllers/pdfs_da_montagem_controller.rb"
+      - "app/controllers/{pdfs,recortes}_da_montagem_controller.rb"
+      - "app/views/recortes_da_montagem/**/*"
+      - "app/javascript/controllers/recorte_controller.js"
+      - "app/models/recorte_da_montagem.rb"
       - "app/services/{catalogo_oficial,molde_composicao_service}.rb"
       - "app/javascript/controllers/{grade_molde,componentes}_controller.js"
   estoque:

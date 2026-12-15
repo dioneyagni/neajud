@@ -375,6 +375,18 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
       expect(response).to have_http_status(:forbidden)
     end
 
+    # Etapa 2.14 (montagem vetorial): marking areas over a montagem's PDF is Artes: editar.
+    it "marking areas of a montagem needs artes: editar" do
+      montagem = create(:arquivo, category: "complemento", extension: "cdr")
+      entrar_com_funcao(niveis: { "artes" => 1 })
+      get new_arquivo_recorte_path(montagem)
+      expect(response).to have_http_status(:forbidden)
+      post arquivo_recortes_path(montagem), params: { areas: "[]" }
+      expect(response).to have_http_status(:forbidden)
+      post repetir_arquivo_recorte_path(montagem, "x")
+      expect(response).to have_http_status(:forbidden)
+    end
+
     # Etapa 2.14 (conversão): asking for a montagem's PDF is Artes: editar.
     it "asking for a montagem's PDF needs artes: editar" do
       entrar_com_funcao(niveis: { "artes" => 1 })
