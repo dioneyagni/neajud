@@ -16,9 +16,15 @@ WORKDIR /rails
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 sqlite3 && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 sqlite3 \
+      imagemagick libimage-exiftool-perl libtiff-tools ghostscript librevenge-0.0-0 libstdc++6 \
+      python3 python3-pil python3-numpy python3-zstandard python3-cairosvg && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# Node 22, the same major as development: the preview and DXF scripts (utif, pngjs, dxf)
+# run it. Copied from the official image instead of the older apt package.
+COPY --from=docker.io/library/node:22-slim /usr/local/bin/node /usr/local/bin/node
 
 # Set production environment variables and enable jemalloc for reduced memory usage and latency.
 ENV RAILS_ENV="production" \
@@ -27,22 +33,36 @@ ENV RAILS_ENV="production" \
     BUNDLE_WITHOUT="development" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
+# JS dependencies of the processing scripts (production ones only, no browser download).
+FROM docker.io/library/node:22-slim AS node_modules
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --omit=dev
+
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
 # Install packages needed to build gems
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config && \
+    apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config \
+      g++ make patch libicu-dev liblcms2-dev zlib1g-dev librevenge-dev libboost-dev xz-utils && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Install application gems
-COPY vendor/* ./vendor/
+COPY vendor ./vendor
 COPY Gemfile Gemfile.lock ./
 
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
     bundle exec bootsnap precompile -j 1 --gemfile
+
+# The project's patched libcdr (issue #261): static, so only librevenge is needed at runtime.
+# Built before the app code so a code change does not recompile it.
+COPY bin/instalar-libcdr ./bin/instalar-libcdr
+RUN bin/instalar-libcdr
+
+COPY --from=node_modules /app/node_modules ./node_modules
 
 # Copy application code
 COPY . .

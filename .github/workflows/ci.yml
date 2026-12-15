@@ -185,3 +185,20 @@ jobs:
             log/e2e/
             !log/e2e/latest
           if-no-files-found: ignore
+
+  # Builds the production image and checks that every processing tool is inside
+  # it (etapa 3.1, 1/3). Docker is not installed on the dev machine: CI is where
+  # the Dockerfile is proven.
+  build_image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build the production image
+        run: docker build -t neajud_app .
+
+      - name: Check the processing tools in the image
+        run: docker run --rm --entrypoint bash neajud_app bin/verifica-imagem
