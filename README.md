@@ -29,6 +29,10 @@ bin/dev                  # servidor de desenvolvimento em http://localhost:3000
 bin/dev-backup           # snapshot dos dados de desenvolvimento (antes de algo arriscado)
 ```
 
+## Versão
+
+A versão fica no arquivo `VERSION` (`Neajud.versao`). O release-please abre e mantém um PR de release (VERSION + CHANGELOG) a partir dos Conventional Commits; quem mergeia é um humano, e o merge cria a tag. Precisa da opção do repositório "Allow GitHub Actions to create and approve pull requests".
+
 ## Testes
 
 ```bash
