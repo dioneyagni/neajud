@@ -17,7 +17,7 @@ WORKDIR /rails
 # Install base packages
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y curl libjemalloc2 sqlite3 \
-      imagemagick libimage-exiftool-perl libtiff-tools ghostscript librevenge-0.0-0 libstdc++6 \
+      imagemagick libimage-exiftool-perl libtiff-tools ghostscript librevenge-0.0-0 libstdc++6 libicu72 liblcms2-2 \
       python3 python3-pil python3-numpy python3-zstandard python3-cairosvg && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives

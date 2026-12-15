@@ -23,7 +23,9 @@ confere "node: dxf" node -e 'require("dxf")'
 confere "python3: PIL, numpy, zstandard" python3 -c 'import PIL, numpy, zstandard'
 confere "python3: cairosvg" python3 -c 'import cairosvg'
 confere "project libcdr (cdr2xhtml-neajud)" test -x vendor/libcdr/bin/cdr2xhtml-neajud
-confere "libcdr runs (librevenge present)" bash -c '! ldd vendor/libcdr/bin/cdr2xhtml-neajud | grep -q "not found"'
+# Prints which shared library is missing, since the message below only names the check.
+ldd vendor/libcdr/bin/cdr2xhtml-neajud 2>&1 | grep "not found" >&2
+confere "libcdr runs (shared libraries present)" bash -c '! ldd vendor/libcdr/bin/cdr2xhtml-neajud | grep -q "not found"'
 confere "ICC profiles" test -s config/icc/USWebCoatedSWOP.icc
 
 if ((${#faltando[@]})); then
