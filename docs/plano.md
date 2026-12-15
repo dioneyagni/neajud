@@ -557,7 +557,7 @@ Cada cliente hospedado roda seu próprio Neajud Server; o servidor local (Fase 8
 
 **Logs estruturados (decidido em 19/10/2026):** os logs em JSON entram aqui, quando houver onde lê-los; até lá, um log de falha diz o quê, de qual registro (uuid) e o erro, numa linha (AGENTS.md, Logging).
 
-**Etapa 3.1 — Instância por cliente.** Um container por cliente, com SQLite e `storage/` próprios, criado automaticamente na assinatura. Endereço por cliente (ex: `empresa.neajud.com`). Deploy com Kamal.
+**Etapa 3.1 — Instância por cliente.** Um container por cliente, com SQLite e `storage/` próprios, criado automaticamente na assinatura. Endereço por cliente (ex: `empresa.neajud.com`). Deploy com Kamal. **Hospedagem do teste e da primeira nuvem (decidido em 14/12/2026): VPS da Hostinger** (4 GB de RAM; o Kamal só precisa de SSH e Docker); o Fly.io foi avaliado e descartado. Série: 1/3 imagem completa, 2/3 template do Kamal por cliente, 3/3 script de criação da instância.
 
 **Etapa 3.2 — Limites por cliente.** Número máximo de jobs de processamento simultâneos, e memória e CPU limitadas por container, para um cliente não travar os outros.
 
