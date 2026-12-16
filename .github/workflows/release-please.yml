@@ -1,0 +1,23 @@
+name: Release Please
+
+on:
+  push:
+    branches: [ main ]
+
+# Keeps one open "release" PR with the VERSION bump and the CHANGELOG, built
+# from the Conventional Commits. A human merges it; merging creates the tag
+# and the GitHub Release (the release workflow, etapa 3.6, hangs on the tag).
+# Needs the repo setting "Allow GitHub Actions to create and approve pull
+# requests" (Settings > Actions > General).
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release_please:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
