@@ -32,6 +32,9 @@
 
 # Ignore assets.
 /node_modules/
+
+# Built inside the image (bin/instalar-libcdr); a host binary would be the wrong architecture
+/vendor/libcdr/bin/
 /app/assets/builds/*
 !/app/assets/builds/.keep
 /public/assets
