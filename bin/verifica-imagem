@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Checks, from inside the production image, that every tool the processing
+# needs is installed (etapa 3.1, 1/3). Run by CI after the image build:
+#   docker run --rm --entrypoint bash neajud_app bin/verifica-imagem
+# It lists all that is missing, not only the first.
+set -u
+cd "$(dirname "$0")/.."
+faltando=()
+
+confere() { # name, command...
+  local nome="$1"; shift
+  "$@" >/dev/null 2>&1 || faltando+=("$nome")
+}
+
+confere "ImageMagick (convert)" convert -version
+confere "ImageMagick (identify)" identify -version
+confere "exiftool" exiftool -ver
+confere "Ghostscript (gs)" gs --version
+confere "libtiff-tools (tiffinfo)" tiffinfo -h
+confere "node 22" bash -c 'node --version | grep -q "^v22\."'
+confere "node: utif and pngjs" node -e 'require("utif"); require("pngjs")'
+confere "node: dxf" node -e 'require("dxf")'
+confere "python3: PIL, numpy, zstandard" python3 -c 'import PIL, numpy, zstandard'
+confere "python3: cairosvg" python3 -c 'import cairosvg'
+confere "project libcdr (cdr2xhtml-neajud)" test -x vendor/libcdr/bin/cdr2xhtml-neajud
+# Prints which shared library is missing, since the message below only names the check.
+ldd vendor/libcdr/bin/cdr2xhtml-neajud 2>&1 | grep "not found" >&2
+confere "libcdr runs (shared libraries present)" bash -c '! ldd vendor/libcdr/bin/cdr2xhtml-neajud | grep -q "not found"'
+confere "ICC profiles" test -s config/icc/USWebCoatedSWOP.icc
+
+if ((${#faltando[@]})); then
+  printf 'MISSING in the image: %s\n' "${faltando[@]}" >&2
+  exit 1
+fi
+echo "image ok: all processing tools present"
