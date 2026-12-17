@@ -8,3 +8,12 @@
 @plugin "../../../vendor/daisyui/daisyui.mjs" {
   themes: light --default, dark --prefersdark;
 }
+
+/* Sem o preflight, o display de um componente (ex.: .btn) vence o
+   display:none do navegador para [hidden] e botões escondidos aparecem
+   (E2E producao-baixas, PR 282). Esta é a regra que o preflight traria. */
+@layer base {
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
