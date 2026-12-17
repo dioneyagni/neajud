@@ -337,3 +337,10 @@ areas:
       - "app/controllers/lixeira_controller.rb"
       - "app/views/lixeira/**/*"
       - "app/models/exclusao_log.rb"
+  cabecalho:
+    specs: [cabecalho]
+    arquivos:
+      - "app/views/layouts/application.html.erb"
+      - "app/assets/stylesheets/cabecalho.css"
+      - "app/javascript/controllers/menu_principal_controller.js"
+      - "app/assets/tailwind/*"
