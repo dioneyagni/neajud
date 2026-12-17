@@ -1,12 +1,17 @@
-/* Base do visual novo (docs/reestilizacao.md, PR 0). Sem o preflight do
+/* Prefixos tw- (Tailwind) e d- (daisyUI): o CSS antigo já usa .btn, .alert etc.
+   e as classes se somariam (E2E saida-do-estoque, PR 282). Tirar os prefixos
+   quando a última tela migrar.
+
+   Base do visual novo (docs/reestilizacao.md, PR 0). Sem o preflight do
    Tailwind: o CSS antigo (fora de camada) segue valendo e vence qualquer
    camada daqui, então nenhuma tela ainda não migrada muda. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
 
 @plugin "../../../vendor/daisyui/daisyui.mjs" {
   themes: light --default, dark --prefersdark;
+  prefix: "d-";
 }
 
 /* Sem o preflight, o display de um componente (ex.: .btn) vence o

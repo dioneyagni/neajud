@@ -102,6 +102,7 @@ close() {
   camada) sempre vence, então telas não migradas não mudam.
 - daisyUI 5 vem de `vendor/daisyui/*.mjs` (o binário avulso não resolve npm;
   sem Node). Atualizar: baixar de `github.com/saadeghi/daisyui/releases`.
+- Classes com prefixo: `d-btn` (daisyUI) e `tw-flex` (Tailwind), porque o CSS antigo já usa `.btn`, `.alert`…; tirar os prefixos quando a última tela migrar.
 - Páginas antigas ficam com `data-theme="light"` fixo no `<html>`.
 - Build: `bin/rails tailwindcss:build` (roda sozinho em `assets:precompile` e
   `db:test:prepare`, via `lib/tasks/tailwind_no_preparo.rake`). No dev, rode-o
