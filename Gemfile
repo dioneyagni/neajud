@@ -9,6 +9,9 @@ gem "rails", "~> 8.1.3"
 gem "json", ">= 2.19.9", "< 4"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
+
+# Tailwind 4 (binário avulso, sem Node) para o daisyUI: docs/reestilizacao.md
+gem "tailwindcss-rails"
 # Use sqlite3 as the database for Active Record
 gem "sqlite3", ">= 2.1"
 # Use the Puma web server [https://github.com/puma/puma]

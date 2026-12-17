@@ -93,3 +93,17 @@ close() {
   this.dialogTarget.removeEventListener("click", this.boundClose)
 }
 ```
+
+## Tailwind 4 + daisyUI (base desde o PR 0 da reestilização, 17/12/2026)
+
+- Entrada: `app/assets/tailwind/application.css`; saída (ignorada pelo git):
+  `app/assets/builds/tailwind.css`, ligada no layout **antes** de `:app`.
+  Sem o preflight do Tailwind e com tudo em camadas CSS: o CSS antigo (fora de
+  camada) sempre vence, então telas não migradas não mudam.
+- daisyUI 5 vem de `vendor/daisyui/*.mjs` (o binário avulso não resolve npm;
+  sem Node). Atualizar: baixar de `github.com/saadeghi/daisyui/releases`.
+- Páginas antigas ficam com `data-theme="light"` fixo no `<html>`.
+- Build: `bin/rails tailwindcss:build` (roda sozinho em `assets:precompile` e
+  `db:test:prepare`, via `lib/tasks/tailwind_no_preparo.rake`). No dev, rode-o
+  uma vez após clonar ou trocar de branch; `tailwindcss:watch` ao mexer em classes.
+- Plano e decisões: `docs/reestilizacao.md`.

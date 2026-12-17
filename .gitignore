@@ -45,3 +45,7 @@
 # libcdr compilado por bin/instalar-libcdr (Etapa 2.14)
 /vendor/libcdr/bin/
 __pycache__/
+
+# Saída do build do Tailwind (gerada por bin/rails tailwindcss:build)
+/app/assets/builds/*
+!/app/assets/builds/.keep
