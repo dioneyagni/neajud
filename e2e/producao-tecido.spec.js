@@ -168,6 +168,7 @@ runSpec("Produção do tecido E2E Tests", async ({ page, test }) => {
       const largura = await page.evaluate(() => document.documentElement.scrollWidth);
       if (largura > 390) throw new Error(`The page on a phone is ${largura}px wide`);
       await page.locator(".header-menu-botao").click();
+      await page.locator(".header-nav summary", { hasText: "Administração" }).click();
       await page.locator(".header-nav a", { hasText: "Parâmetros" }).waitFor({ state: "visible" });
       const aberta = await page.evaluate(() => document.documentElement.scrollWidth);
       if (aberta > 390) throw new Error(`The page with the menu open is ${aberta}px wide`);

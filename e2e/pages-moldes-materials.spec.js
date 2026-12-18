@@ -5,7 +5,7 @@ runSpec("Pages E2E: moldes, show pages & materials", async ({ page, test }) => {
     await page.goto(BASE_URL);
     await page.waitForSelector("header nav", { timeout: 5000 });
 
-    const navLinks = await page.$$(".header-nav-link");
+    const navLinks = await page.$$(".header-nav a");
     const hrefs = await Promise.all(navLinks.map(l => l.getAttribute("href")));
     if (!hrefs.includes("/moldes")) throw new Error("Moldes nav link not found");
   });
@@ -181,7 +181,7 @@ runSpec("Pages E2E: moldes, show pages & materials", async ({ page, test }) => {
     await page.goto(BASE_URL);
     await page.waitForSelector("header nav", { timeout: 5000 });
 
-    const navLinks = await page.$$(".header-nav-link");
+    const navLinks = await page.$$(".header-nav a");
     const hrefs = await Promise.all(navLinks.map(l => l.getAttribute("href")));
     if (!hrefs.includes("/materiais")) throw new Error("Materials nav link not found");
 

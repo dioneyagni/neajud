@@ -175,7 +175,7 @@ runSpec("Pages E2E: clients, modelos & pecas", async ({ page, test }) => {
     await page.waitForSelector("header", { timeout: 5000 });
 
     // Painel 1/4: the Painel is the first link now; find the Clients one.
-    const navLink = await page.$('.header-nav-link[href="/clients"]');
+    const navLink = await page.$('.header-nav a[href="/clients"]');
     if (!navLink) throw new Error("Header nav link not found");
 
     const href = await navLink.getAttribute("href");
@@ -196,7 +196,7 @@ runSpec("Pages E2E: clients, modelos & pecas", async ({ page, test }) => {
     await page.goto(BASE_URL);
     await page.waitForSelector("header nav", { timeout: 5000 });
 
-    const navLinks = await page.$$(".header-nav-link");
+    const navLinks = await page.$$(".header-nav a");
     if (navLinks.length < 2) throw new Error(`Expected at least 2 nav links, got ${navLinks.length}`);
 
     const hrefs = await Promise.all(navLinks.map(l => l.getAttribute("href")));
@@ -223,7 +223,7 @@ runSpec("Pages E2E: clients, modelos & pecas", async ({ page, test }) => {
     await page.goto(BASE_URL);
     await page.waitForSelector("header nav", { timeout: 5000 });
 
-    const navLinks = await page.$$(".header-nav-link");
+    const navLinks = await page.$$(".header-nav a");
     const hrefs = await Promise.all(navLinks.map(l => l.getAttribute("href")));
     if (!hrefs.includes("/pecas")) throw new Error("Pecas nav link not found");
   });
