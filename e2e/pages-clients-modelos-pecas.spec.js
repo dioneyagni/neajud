@@ -1,5 +1,6 @@
 const { BASE_URL, runSpec } = require("./support/runner");
 const { waitForText } = require("./support/wait");
+const { irPeloMenu } = require("./support/sessao");
 
 runSpec("Pages E2E: clients, modelos & pecas", async ({ page, test }) => {
   // ── Clients page CRUD ──
@@ -180,7 +181,7 @@ runSpec("Pages E2E: clients, modelos & pecas", async ({ page, test }) => {
     const href = await navLink.getAttribute("href");
     if (href !== "/clients") throw new Error(`Expected /clients, got ${href}`);
 
-    await navLink.click();
+    await irPeloMenu(page, "Cadastros", "Clientes");
     await page.waitForURL("**/clients", { timeout: 5000 });
 
     const body = await page.textContent("body");

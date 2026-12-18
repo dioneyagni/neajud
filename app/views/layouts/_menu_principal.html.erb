@@ -1,0 +1,33 @@
+<%# Header menu (reestilização PR 1b): six groups from MenuPrincipal, built with
+    daisyUI's dropdown + menu (open by focus, no JS). Below lg the panel shows
+    every group open (cabecalho.css). header-nav-* classes stay: the E2E and
+    pedido-counter depend on them. %>
+<% minhas = menu.item("pendencias") ? minhas_pendencias.contagem_de(:minhas) + minhas_fotos_pendentes : 0 %>
+<% aguardando = aguardando_fabrica_count %>
+<% menu.grupos.each do |grupo| %>
+  <div class="d-dropdown grupo-menu">
+    <div tabindex="0" role="button" class="d-btn d-btn-ghost d-btn-sm header-nav-link grupo-menu-botao">
+      <%= grupo.rotulo %>
+      <% if grupo.chave == "hoje" && minhas.positive? %><span class="d-badge d-badge-warning d-badge-xs" title="Pendências suas"><%= minhas %></span><% end %>
+      <% if grupo.chave == "pedidos" && aguardando.positive? %><span class="d-badge d-badge-warning d-badge-xs" title="Aguardando a fábrica"><%= aguardando %></span><% end %>
+    </div>
+    <ul tabindex="0" class="d-dropdown-content d-menu bg-base-100 rounded-box z-110 w-56 p-2 shadow-md">
+      <% grupo.itens.each do |item| %>
+        <% case item.chave %>
+        <% when "pendencias" %>
+          <li><%= link_to item.caminho, class: "header-nav-link header-nav-pendencias" do %>Pendências<% if minhas.positive? %> <span class="pendencias-selo" title="Pendências suas"><%= minhas %></span><% end %><% end %></li>
+        <% when "pedidos" %>
+          <li><%= link_to item.caminho, class: "header-nav-link", data: { controller: "pedido-counter" } do %>
+            Pedidos
+            <span class="header-pedido-counter<%= " header-pedido-counter--hidden" unless @current_pedido_count > 0 %>" data-pedido-counter-target="count"><%= "(#{@current_pedido_count})" if @current_pedido_count > 0 %></span>
+          <% end %></li>
+          <% if aguardando.positive? %>
+            <li><%= link_to "Aguardando a fábrica (#{aguardando})", pedidos_path(status: "enviado"), class: "header-nav-link header-aguardando-fabrica", title: "Aguardando a fábrica" %></li>
+          <% end %>
+        <% else %>
+          <li><%= link_to item.rotulo, item.caminho, class: "header-nav-link #{"header-nav-painel" if item.chave == "painel"}" %></li>
+        <% end %>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

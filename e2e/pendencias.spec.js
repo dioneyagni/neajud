@@ -5,6 +5,7 @@
 // chooses the função that answers for an área (then a person of it), and
 // "Minhas" and "Sem responsável" follow it. 3/3: the header count, the
 // home's strip and the page opening on "Minhas" follow it too.
+const { irPeloMenu } = require("./support/sessao");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -40,7 +41,7 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
 
   await test("The menu leads to the page, where the pedido shows its pendências with the área", async () => {
     await page.goto(`${BASE_URL}/`);
-    await page.locator("a.header-nav-pendencias").click();
+    await irPeloMenu(page, "Hoje", "Pendências");
     await page.waitForURL(/\/pendencias$/);
     const cartao = page.locator(`.pendencias-pedido[data-pedido="${ids.pedido}"]`);
     await cartao.waitFor({ timeout: 5000 });

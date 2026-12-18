@@ -44,56 +44,9 @@
       <h1><%= link_to "Neajud", root_path %></h1>
       <% if Current.user %>
       <nav class="header-nav hidden lg:flex" data-menu-principal-target="painel">
-        <%# Only the áreas the user's função can see (Etapa 0.5, ControleDeAcesso),
-            and for a cliente final the kinds his grid opens (2.8, 3a). %>
-        <%# Painel 1/4: the team's view of production, first (Q12b). %>
-        <%= link_to "Painel", painel_path, class: "header-nav-link header-nav-painel" if pode?(:pedidos, :ver) && aberto_ao_cliente?(:pedidos) %>
-        <% if pode?(:pedidos, :ver) && !cliente_final? %>
-          <% minhas = minhas_pendencias.contagem_de(:minhas) + minhas_fotos_pendentes %>
-          <%= link_to pendencias_path, class: "header-nav-link header-nav-pendencias" do %>Pendências<% if minhas.positive? %> <span class="pendencias-selo" title="Pendências suas"><%= minhas %></span><% end %><% end %>
-        <% end %>
-        <% if pode?(:clientes, :ver) %>
-          <%= link_to "Clients", clients_path, class: "header-nav-link" %>
-        <% end %>
-        <%# Primeiros passos 2/6b: what the factory doesn't produce leaves the menu. %>
-        <% producao = OQueProduzimos.atual %>
-        <% if pode?(:catalogo, :ver) && producao.produz?("calcado") %>
-          <%= link_to "Modelos", modelos_path, class: "header-nav-link" %>
-          <%= link_to "Pecas", pecas_path, class: "header-nav-link" %>
-          <%= link_to "Moldes", moldes_path, class: "header-nav-link" if aberto_ao_cliente?(:moldes) %>
-        <% end %>
-        <%# Etapa 2.5b: every cor lisa. %>
-        <%= link_to "Cores", cores_path, class: "header-nav-link" if pode?(:artes, :ver) && producao.produz?("cor_lisa") %>
-        <% if pode?(:estoque, :ver) && aberto_ao_cliente?(:estoque) %>
-          <%= link_to "Materials", materiais_path, class: "header-nav-link" %>
-          <%= link_to "Movements", movimentos_path, class: "header-nav-link" %>
-        <% end %>
-        <% if pode?(:pedidos, :ver) && aberto_ao_cliente?(:pedidos) %>
-        <%= link_to pedidos_path, class: "header-nav-link", data: { controller: "pedido-counter" } do %>
-          Pedidos
-          <% if @current_pedido_count > 0 %>
-            <span class="header-pedido-counter" data-pedido-counter-target="count">(<%= @current_pedido_count %>)</span>
-          <% else %>
-            <span class="header-pedido-counter header-pedido-counter--hidden" data-pedido-counter-target="count"></span>
-          <% end %>
-        <% end %>
-        <%# Etapa 2.8 (5/5): the clients' pedidos waiting for the factory. %>
-        <% aguardando = aguardando_fabrica_count %>
-        <% if aguardando.positive? %>
-          <%= link_to aguardando, pedidos_path(status: "enviado"), class: "header-aguardando-fabrica", title: "Aguardando a fábrica" %>
-        <% end %>
-        <% end %>
-        <% if pode?(:lixeira, :ver) %>
-          <%= link_to "Lixeira", lixeira_path, class: "header-nav-link" %>
-        <% end %>
-        <% if pode_acao?(:gerenciar_usuarios) %>
-          <%= link_to "Usuários", usuarios_path, class: "header-nav-link" %>
-        <% end %>
-        <% if dono? %>
-          <%= link_to "Funções", funcoes_path, class: "header-nav-link" %>
-          <%= link_to "Visibilidade", edit_visibilidade_path, class: "header-nav-link" %>
-          <%= link_to "Parâmetros", edit_parametros_path, class: "header-nav-link" %>
-        <% end %>
+        <%# Six groups, only the pages the função can open (MenuPrincipal, PR 1b). %>
+        <% menu = MenuPrincipal.new(contexto: self, producao: OQueProduzimos.atual) %>
+        <%= render "layouts/menu_principal", menu: menu %>
       </nav>
       <div class="header-user">
         <% if (parte_do_tour = tour_da_pagina) %>
@@ -104,6 +57,7 @@
         <% if (cliente = Current.user.cliente) %><span class="header-user-cliente"><%= cliente.name %></span><% end %>
         <%= button_to "Sign out", session_path, method: :delete, class: "d-btn d-btn-sm d-btn-outline", form: { class: "header-user-sair" } %>
       </div>
+      <%= render "layouts/dock", dock: DockPorFuncao.new(menu: menu, contexto: self) %>
       <% end %>
       </div>
     </header>

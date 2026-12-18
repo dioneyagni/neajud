@@ -56,7 +56,8 @@ module Authentication
     end
 
     # A cliente final starts on his pedidos (Etapa 2.8, 2/5) while his grid
-    # shows them (3a); the team, on the gallery.
+    # shows them (3a); the team, on Hoje, the Painel (PR 1b, 18/12/2026),
+    # or on the gallery when its função can't see pedidos.
     # Primeiros passos 5/6a: a new team member starts on the welcome screen,
     # once; the dono only after the wizard ended (it comes first).
     # Usage: redirect_to pagina_inicial(user)
@@ -64,7 +65,9 @@ module Authentication
       cliente = user.cliente
       return boas_vindas_url if boas_vindas_agora?(user)
 
-      cliente && TiposParaCliente.abertos_para(cliente).include?("pedidos") ? pedidos_url : root_url
+      return pedidos_url if cliente && TiposParaCliente.abertos_para(cliente).include?("pedidos")
+
+      cliente.nil? && user.autorizacao.pode?(:pedidos, :ver) ? painel_url : root_url
     end
 
     def boas_vindas_agora?(user)

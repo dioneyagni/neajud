@@ -1,7 +1,7 @@
 // Etapa 0.5 (3/4): the dono adds a worker with a função + an extra access and a
 // provisional password; the worker must choose their own password, then sees
 // only what the função allows; deactivated, they can't sign in any more.
-const { E2E_USUARIO, entrar } = require("./support/sessao");
+const { E2E_USUARIO, entrar, irPeloMenu } = require("./support/sessao");
 const { BASE_URL, runSpec } = require("./support/runner");
 const { waitForText } = require("./support/wait");
 
@@ -25,7 +25,7 @@ runSpec("Usuários E2E Tests", async ({ page, test }) => {
   }
 
   await test("The dono opens Usuários and sees themselves as Dono, without Deactivate", async () => {
-    await page.click('.header-nav a:has-text("Usuários")');
+    await irPeloMenu(page, "Administração", "Usuários");
     await page.waitForURL("**/usuarios");
     const eu = page.locator(`tr.usuario-linha[data-email="${E2E_USUARIO.email}"]`);
     if (!(await eu.textContent()).includes("Dono")) throw new Error("Dono row doesn't show the Dono função");
@@ -61,9 +61,9 @@ runSpec("Usuários E2E Tests", async ({ page, test }) => {
   // Produção: pedidos ver (+ extra editar), artes/catálogo/estoque ver, no clientes/lixeira/usuários.
   await test("The worker sees only what the função and the extra allow", async () => {
     const links = await navLinks();
-    for (const visivel of ["Modelos", "Materials"]) if (!links.includes(visivel)) throw new Error(`Menu lacks ${visivel}: ${links}`);
+    for (const visivel of ["Modelos", "Materiais"]) if (!links.includes(visivel)) throw new Error(`Menu lacks ${visivel}: ${links}`);
     if (!links.some((l) => l.startsWith("Pedidos"))) throw new Error(`Menu lacks Pedidos: ${links}`);
-    for (const oculto of ["Clients", "Lixeira", "Usuários", "Funções"]) if (links.includes(oculto)) throw new Error(`Menu shows ${oculto}: ${links}`);
+    for (const oculto of ["Clientes", "Lixeira", "Usuários", "Funções"]) if (links.includes(oculto)) throw new Error(`Menu shows ${oculto}: ${links}`);
     if ((await page.locator('h3:has-text("Upload New File")').count()) !== 0) throw new Error("Gallery upload shown to a read-only worker");
     await page.goto(`${BASE_URL}/pedidos`);
     if ((await page.locator('button:has-text("+ Novo Pedido")').count()) !== 1) throw new Error("The extra Pedidos: Editar didn't show + Novo Pedido");

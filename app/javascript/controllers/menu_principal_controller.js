@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Menu do cabeçalho abaixo de lg: o botão abre e fecha o painel dos links.
-// Em lg ou mais o CSS (lg:flex) mostra o painel sempre; aqui só se mexe em
-// hidden. Fecha ao clicar num link, ao apertar Esc e ao navegar.
+// Menu do cabeçalho abaixo de lg: o botão (ou o "Menu" do dock) abre e fecha o
+// painel dos grupos. Em lg ou mais o CSS mostra os grupos como dropdowns do
+// daisyUI (abrem por foco, sem JS); aqui só se mexe em hidden. Fecha com Esc.
 export default class extends Controller {
   static targets = ["botao", "painel"]
 
@@ -20,16 +20,16 @@ export default class extends Controller {
     this.botaoTarget.setAttribute("aria-expanded", "false")
   }
 
-  fecharComEsc(evento) {
+  aoTeclar(evento) {
     if (evento.key === "Escape") this.fechar()
   }
 
   connect() {
-    this.aoTeclar = (evento) => this.fecharComEsc(evento)
-    document.addEventListener("keydown", this.aoTeclar)
+    this.teclar = (evento) => this.aoTeclar(evento)
+    document.addEventListener("keydown", this.teclar)
   }
 
   disconnect() {
-    document.removeEventListener("keydown", this.aoTeclar)
+    document.removeEventListener("keydown", this.teclar)
   }
 }

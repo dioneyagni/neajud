@@ -129,6 +129,17 @@ cores escritas direto, sem variáveis), sem Tailwind, sem Node no build.
    antigas. Nenhuma tela muda. Teste: build no CI, E2E inteiro verde.
 1. **Cabeçalho e responsivo.** `navbar`, menu, avatar, `dock` no celular,
    troca de tema (só nas páginas migradas), contêiner largo (largura cheia).
+1b. **Navegação** (decidida em 18/12/2026, antes da Galeria). Seis grupos no
+   cabeçalho (Hoje, Artes, Pedidos, Cadastros, Materiais, Administração),
+   montados por `MenuPrincipal` só com o que a função abre; menus suspensos
+   do daisyUI (`d-dropdown` + `d-menu`, abrem por foco, sem JS); no celular
+   o painel mostra os grupos abertos e o `d-dock` traz até 3 atalhos por
+   função (`config/navegacao.yml`, `DockPorFuncao`: o primeiro perfil que a
+   função cumpre) mais "Menu". O login do time cai em **Hoje** (Painel);
+   `root` segue sendo a Galeria. Rótulos em português (Clientes, Peças,
+   Materiais, Movimentos). Regra: usar componentes do daisyUI; CSS próprio
+   só onde o componente não resolve (`cabecalho.css`). Fica para depois:
+   editar os atalhos do dock pela tela de Funções.
 2. **Galeria** (`arquivos#index`): abas Artes/Cortes, cartões, escala real,
    filtros, paginação e **desempenho** (miniaturas, consultas).
 3. **Arte** (`arquivos#show` de arte): composição, abas, partes, ficha,

@@ -34,4 +34,25 @@ runSpec("Cabeçalho E2E Tests", async ({ page, test }) => {
     if (largura > 390) throw new Error(`Page is ${largura}px wide on a 390px screen`);
     await page.setViewportSize({ width: 1280, height: 800 });
   });
+
+  await test("On a wide screen a group opens as a dropdown with its links, and the dock is hidden", async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${BASE_URL}/clients`);
+    const grupo = page.locator(".grupo-menu", { has: page.locator(".grupo-menu-botao", { hasText: "Cadastros" }) });
+    if (await grupo.locator("a", { hasText: "Clientes" }).isVisible()) throw new Error("The dropdown should start closed");
+    await grupo.locator(".grupo-menu-botao").click();
+    await grupo.locator("a", { hasText: "Clientes" }).waitFor({ state: "visible" });
+    if (await page.locator(".d-dock").isVisible()) throw new Error("The dock should be hidden on a wide screen");
+  });
+
+  await test("On a phone the dock shows the função's shortcuts and Menu opens the panel", async () => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(`${BASE_URL}/clients`);
+    await page.locator(".d-dock").waitFor({ state: "visible" });
+    await page.locator('.d-dock a:has-text("Galeria")').waitFor({ state: "visible" });
+    await page.locator('.d-dock button:has-text("Menu")').click();
+    await painel().waitFor({ state: "visible" });
+    await page.locator('.header-nav a:has-text("Clientes")').waitFor({ state: "visible" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+  });
 });
