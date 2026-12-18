@@ -37,26 +37,9 @@ header.header-barra {
   gap: 0.25rem;
 }
 
-.header-nav-link {
-  color: var(--color-base-content);
-  text-decoration: none;
-}
-
-.header-nav {
-  align-items: center;
-  gap: 0.25rem;
-}
-
-/* Com 14 links o menu passa da tela em notebooks: rola de lado em vez de
-   empurrar o usuário para fora (lg ou mais; abaixo vira painel). */
+/* Os grupos cabem na barra; sem overflow aqui, que cortaria os menus suspensos. */
 @media (min-width: 1024px) {
-  .header-nav {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: thin;
-  }
+  .header-nav { flex: 1 1 auto; min-width: 0; }
 }
 
 .header-nav-link {

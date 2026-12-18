@@ -42,6 +42,14 @@ runSpec("Cabeçalho E2E Tests", async ({ page, test }) => {
     if (await grupo.locator("a", { hasText: "Clientes" }).isVisible()) throw new Error("The dropdown should start closed");
     await grupo.locator(".grupo-menu-botao").click();
     await grupo.locator("a", { hasText: "Clientes" }).waitFor({ state: "visible" });
+    // isVisible() is true even when an ancestor's overflow clips the list (it did, 18/12/2026):
+    // what proves it is the link being the element on top at its own position.
+    const aoTopo = await grupo.locator("a", { hasText: "Clientes" }).evaluate((link) => {
+      const caixa = link.getBoundingClientRect();
+      const topo = document.elementFromPoint(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+      return link.contains(topo);
+    });
+    if (!aoTopo) throw new Error("The dropdown's link is hidden under or clipped by something else");
     if (await page.locator(".d-dock").isVisible()) throw new Error("The dock should be hidden on a wide screen");
   });
 
