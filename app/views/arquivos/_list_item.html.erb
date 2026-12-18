@@ -1,35 +1,35 @@
-<%= tag.div id: CanaisAoVivo.id_do_cartao(arquivo), class: "list-item" do %>
-  <label class="list-item-checkbox">
-    <input type="checkbox" name="arquivo_ids[]" value="<%= arquivo.uuid %>" data-batch-select-target="checkbox" data-action="change->batch-select#toggle">
+<%= tag.div id: CanaisAoVivo.id_do_cartao(arquivo), class: "linha-da-lista grid grid-cols-[36px_1fr] items-center border-b border-base-200 last:border-b-0 hover:bg-base-200/50" do %>
+  <label class="list-item-checkbox flex cursor-pointer items-center justify-center py-2">
+    <input type="checkbox" class="d-checkbox d-checkbox-sm" name="arquivo_ids[]" value="<%= arquivo.uuid %>" data-batch-select-target="checkbox" data-action="change->batch-select#toggle">
   </label>
-  <%= link_to arquivo_path(arquivo), class: "list-item-link" do %>
-    <div class="list-item-icon">
+  <%= link_to arquivo_path(arquivo), class: "list-item-link grid grid-cols-[40px_1fr] items-center gap-3 py-2 pr-32 text-base-content hover:no-underline md:grid-cols-[48px_2fr_1fr_100px_90px_100px]" do %>
+    <div class="list-item-icon flex h-[30px] w-10 items-center justify-center overflow-hidden rounded bg-base-200">
       <% if arquivo.preview_file.present? && File.exist?(arquivo.preview_file) %>
-        <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i), alt: arquivo.filename, class: "list-item-thumb" %>
+        <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i), alt: arquivo.filename, class: "list-item-thumb h-full w-full object-cover" %>
       <% else %>
-        <%= image_tag "#{FileCategory.extension_icon(arquivo.extension)}.svg", class: "list-item-ext-icon", alt: arquivo.extension %>
+        <%= image_tag "#{FileCategory.extension_icon(arquivo.extension)}.svg", class: "list-item-ext-icon h-6 w-6 object-contain", alt: arquivo.extension %>
       <% end %>
     </div>
-    <div class="list-item-name">
-      <%= arquivo.filename %>.<span class="list-item-ext"><%= arquivo.extension %></span>
+    <div class="list-item-name truncate text-sm font-medium">
+      <%= arquivo.filename %>.<span class="list-item-ext font-normal text-base-content/50"><%= arquivo.extension %></span>
       <% if (resumo = resumo_da_arte(arquivo)) %>
-        <div class="stamp-card-arte"><%= resumo %></div>
+        <div class="stamp-card-arte truncate text-xs text-base-content/60"><%= resumo %></div>
       <% end %>
     </div>
-    <div class="list-item-client">
+    <div class="list-item-client hidden truncate text-sm text-base-content/60 md:block">
       <%= arquivo.client&.name || "—" %>
     </div>
-    <div class="list-item-status">
+    <div class="list-item-status hidden text-sm md:block">
       <% if arquivo.status %>
-        <span class="stamp-card-badge badge-<%= arquivo.status %>"><%= arquivo.status.humanize %></span>
+        <span class="stamp-card-badge badge-<%= arquivo.status %> d-badge d-badge-sm uppercase"><%= arquivo.status.humanize %></span>
       <% end %>
     </div>
-    <div class="list-item-time">
+    <div class="list-item-time hidden text-sm text-base-content/60 md:block">
       <% if arquivo.annotated_seconds || arquivo.estimated_seconds&.positive? %>
         <%= format_time(arquivo.annotated_seconds || arquivo.estimated_seconds) %>
       <% end %>
     </div>
-    <div class="list-item-category">
+    <div class="list-item-category hidden text-sm text-base-content/60 md:block">
       <%= arquivo.category&.humanize || "—" %>
     </div>
   <% end %>

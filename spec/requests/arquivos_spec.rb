@@ -87,14 +87,14 @@ RSpec.describe "Arquivos", type: :request do
 
     it "renders list view when view=list" do
       get arquivos_path(view: "list")
-      expect(response.body).to include('class="list-view"')
+      expect(response.body).to include('list-view ')
       expect(response.body).not_to include('class="gallery"')
     end
 
     it "renders grid view when view=grid" do
       get arquivos_path(view: "grid")
       expect(response.body).to include('class="gallery"')
-      expect(response.body).not_to include('class="list-view"')
+      expect(response.body).not_to include('list-view ')
     end
 
     it "falls back to grid for invalid view param" do
@@ -114,7 +114,7 @@ RSpec.describe "Arquivos", type: :request do
       pages_needed = (starting.to_f / 12).ceil
       if pages_needed <= 1
         get arquivos_path
-        expect(response.body).not_to include('class="pagination"')
+        expect(response.body).not_to include('class="pagination ')
       end
     end
 
@@ -122,14 +122,14 @@ RSpec.describe "Arquivos", type: :request do
       before_count = Arquivo.count
       create_list(:arquivo, 13)
       get arquivos_path
-      expect(response.body).to include('class="pagination"')
+      expect(response.body).to include('class="pagination ')
       expect(response.body).to include("page=2")
     end
 
     it "renders pagination in list view when many arquivos exist" do
       create_list(:arquivo, 51)
       get arquivos_path(view: "list")
-      expect(response.body).to include('class="pagination"')
+      expect(response.body).to include('class="pagination ')
     end
 
     it "accepts page param and clamps to valid range" do
