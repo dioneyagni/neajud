@@ -1,10 +1,12 @@
 name: Release Please
 
 on:
-  push:
-    branches: [ main ]
+  # Manual (decidido em 18/12/2026): o PR de release só aparece quando o Dione
+  # dispara (Actions > Release Please > Run workflow, ou `gh workflow run
+  # release-please.yml`). Antes rodava a cada push na main.
+  workflow_dispatch:
 
-# Keeps one open "release" PR with the VERSION bump and the CHANGELOG, built
+# Opens (when triggered) one "release" PR with the VERSION bump and the CHANGELOG, built
 # from the Conventional Commits. A human merges it; merging creates the tag
 # and the GitHub Release (the release workflow, etapa 3.6, hangs on the tag).
 # Needs the repo setting "Allow GitHub Actions to create and approve pull
