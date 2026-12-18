@@ -145,11 +145,11 @@ RSpec.describe "Pendências por perfil (3/3)", type: :request do
   it "shows the count in the header and the strip on the home, only to who answers for something" do
     entrar_como(ana)
     get root_path
-    expect(response.body).to include("pendencias-selo", "minhas-pendencias-faixa", "Abrir minhas pendências")
+    expect(response.body).to include("Pendências suas", "minhas-pendencias-faixa", "Abrir minhas pendências")
 
     ResponsavelDePendencia.find_by!(area: "cliente").update!(funcao: nil)
     get root_path
-    expect(response.body).not_to include("pendencias-selo", "minhas-pendencias-faixa")
+    expect(response.body).not_to include("Pendências suas", "minhas-pendencias-faixa")
   end
 
   it "opens on Minhas when the person has some, and 'todas' lists everything" do
