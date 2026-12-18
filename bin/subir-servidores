@@ -33,6 +33,8 @@ esperar() { # esperar <porta>
 echo "== :3000 dev (dados mantidos) =="
 parar "$RAIZ" tmp/pids/server.pid 3000
 rm -f tmp/pids/server.pid
+# O CSS do Tailwind não vai para o git (app/assets/builds): sem o build o layout dá 500.
+bin/rails tailwindcss:build > /dev/null
 nohup bin/dev -p 3000 >> log/dev-server.out 2>&1 </dev/null &
 esperar 3000
 
@@ -40,5 +42,5 @@ echo "== :3002 demo (banco vazio) em $(git rev-parse --abbrev-ref HEAD) =="
 parar "$DEMO" tmp/pids/demo.pid 3002
 rm -f "$DEMO/tmp/pids/demo.pid"
 git -C "$DEMO" checkout -q --detach "$(git rev-parse HEAD)"
-(cd "$DEMO" && bin/rails db:reset > log/demo-reset.out 2>&1 && nohup bin/rails server -p 3002 -P tmp/pids/demo.pid >> log/demo-server.out 2>&1 &) </dev/null >/dev/null 2>&1
+(cd "$DEMO" && bin/rails db:reset > log/demo-reset.out 2>&1 && bin/rails tailwindcss:build >> log/demo-reset.out 2>&1 && nohup bin/rails server -p 3002 -P tmp/pids/demo.pid >> log/demo-server.out 2>&1 &) </dev/null >/dev/null 2>&1
 esperar 3002
