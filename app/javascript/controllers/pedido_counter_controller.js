@@ -14,8 +14,8 @@ export default class extends Controller {
   _updateCounter = (e) => {
     const total = e.detail.total_itens
     if (this.hasCountTarget) {
-      this.countTarget.textContent = `(${total})`
-      this.countTarget.classList.remove("header-pedido-counter--hidden")
+      this.countTarget.textContent = total
+      this.countTarget.classList.remove("hidden")
     }
   }
 }

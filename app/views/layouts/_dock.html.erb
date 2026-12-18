@@ -2,7 +2,7 @@
     (DockPorFuncao) and "Menu", which opens the header's panel. lg: hidden. %>
 <div class="d-dock lg:hidden" role="navigation" aria-label="Atalhos">
   <% dock.atalhos.each do |atalho| %>
-    <%= link_to atalho.caminho, class: ("d-dock-active" if current_page?(atalho.caminho)) do %>
+    <%= link_to atalho.caminho, class: (current_page?(atalho.caminho) ? "d-dock-active" : "text-base-content") do %>
       <span class="d-dock-label"><%= atalho.rotulo %></span>
     <% end %>
   <% end %>

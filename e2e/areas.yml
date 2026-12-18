@@ -341,6 +341,7 @@ areas:
     specs: [cabecalho]
     arquivos:
       - "app/views/layouts/application.html.erb"
-      - "app/assets/stylesheets/cabecalho.css"
+      - "app/views/layouts/*.erb"
+      - "app/javascript/controllers/pedido_counter_controller.js"
       - "app/javascript/controllers/menu_principal_controller.js"
       - "app/assets/tailwind/*"

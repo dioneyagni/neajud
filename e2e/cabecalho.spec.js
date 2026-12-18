@@ -23,6 +23,7 @@ runSpec("Cabeçalho E2E Tests", async ({ page, test }) => {
     await page.keyboard.press("Escape");
     await painel().waitFor({ state: "hidden" });
     await botao().click();
+    await page.locator(".header-nav summary", { hasText: "Hoje" }).click();
     await page.locator('header .header-nav a:has-text("Painel")').click();
     await page.waitForURL("**/painel");
   });
@@ -38,9 +39,9 @@ runSpec("Cabeçalho E2E Tests", async ({ page, test }) => {
   await test("On a wide screen a group opens as a dropdown with its links, and the dock is hidden", async () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${BASE_URL}/clients`);
-    const grupo = page.locator(".grupo-menu", { has: page.locator(".grupo-menu-botao", { hasText: "Cadastros" }) });
+    const grupo = page.locator(".grupo-menu", { has: page.locator("summary", { hasText: "Cadastros" }) });
     if (await grupo.locator("a", { hasText: "Clientes" }).isVisible()) throw new Error("The dropdown should start closed");
-    await grupo.locator(".grupo-menu-botao").click();
+    await grupo.locator("summary").click();
     await grupo.locator("a", { hasText: "Clientes" }).waitFor({ state: "visible" });
     // isVisible() is true even when an ancestor's overflow clips the list (it did, 18/12/2026):
     // what proves it is the link being the element on top at its own position.
@@ -60,6 +61,7 @@ runSpec("Cabeçalho E2E Tests", async ({ page, test }) => {
     await page.locator('.d-dock a:has-text("Galeria")').waitFor({ state: "visible" });
     await page.locator('.d-dock button:has-text("Menu")').click();
     await painel().waitFor({ state: "visible" });
+    await page.locator(".header-nav summary", { hasText: "Cadastros" }).click();
     await page.locator('.header-nav a:has-text("Clientes")').waitFor({ state: "visible" });
     await page.setViewportSize({ width: 1280, height: 800 });
   });

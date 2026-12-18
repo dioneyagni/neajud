@@ -28,37 +28,40 @@
   <%# Gallery cards are also re-rendered by broadcast (no user in that
       context), so they can't check permissions themselves: these flags hide
       their controls by CSS. The server refuses the actions anyway. %>
-  <body data-pode-adicionar-ao-pedido="<%= Current.user ? pode?(:pedidos, :editar) : false %>"
+  <body class="pb-16 lg:pb-0" data-pode-adicionar-ao-pedido="<%= Current.user ? pode?(:pedidos, :editar) : false %>"
         data-pode-excluir-arquivos="<%= Current.user ? (pode?(:artes, :excluir) || pode?(:catalogo, :excluir)) : false %>">
-    <%# Visual novo (reestilização, PR 1): navbar do daisyUI; abaixo de lg o menu
-        vira um painel aberto pelo botão (um só <nav>, sem links duplicados).
-        Os nomes header-* ficam: o E2E e o pedido-counter dependem deles. %>
-    <header class="d-navbar header-barra" data-controller="menu-principal">
-      <div class="header-barra-miolo">
-      <% if Current.user %>
-      <button type="button" class="d-btn d-btn-ghost d-btn-square header-menu-botao lg:hidden" aria-label="Menu" aria-expanded="false"
-              data-menu-principal-target="botao" data-action="menu-principal#alternar">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-      <% end %>
-      <h1><%= link_to "Neajud", root_path %></h1>
-      <% if Current.user %>
-      <nav class="header-nav hidden lg:flex" data-menu-principal-target="painel">
-        <%# Six groups, only the pages the função can open (MenuPrincipal, PR 1b). %>
-        <% menu = MenuPrincipal.new(contexto: self, producao: OQueProduzimos.atual) %>
-        <%= render "layouts/menu_principal", menu: menu %>
-      </nav>
-      <div class="header-user">
-        <% if (parte_do_tour = tour_da_pagina) %>
-          <%= link_to "?", url_for(tour: 1), class: "header-tour-ajuda", title: "Refazer o tour desta página", data: { tour_ajuda: parte_do_tour.id } %>
+    <%# Header only with daisyUI components and Tailwind utilities (no CSS of ours):
+        navbar, menu with submenus, badge, avatar, btn. Below lg the nav is a panel
+        opened by the button or the dock's "Menu". header-* classes are only
+        hooks for the E2E. %>
+    <header class="sticky top-0 z-100 bg-base-100 border-b border-base-300" data-controller="menu-principal">
+      <div class="d-navbar mx-auto w-full max-w-[1700px] px-4">
+        <div class="d-navbar-start w-auto gap-2 lg:w-1/4">
+          <% if Current.user %>
+            <button type="button" class="d-btn d-btn-ghost d-btn-square lg:hidden header-menu-botao" aria-label="Menu" aria-expanded="false"
+                    data-menu-principal-target="botao" data-action="menu-principal#alternar">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          <% end %>
+          <h1 class="text-xl font-semibold"><%= link_to "Neajud", root_path, class: "text-base-content" %></h1>
+        </div>
+        <% if Current.user %>
+          <%# Six groups, only the pages the função can open (MenuPrincipal, PR 1b). %>
+          <% menu = MenuPrincipal.new(contexto: self, producao: OQueProduzimos.atual) %>
+          <nav class="d-navbar-center hidden max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:bg-base-100 max-lg:shadow-md lg:flex header-nav" data-menu-principal-target="painel">
+            <%= render "layouts/menu_principal", menu: menu %>
+          </nav>
+          <div class="d-navbar-end ml-auto w-auto gap-2 lg:w-1/4 header-user">
+            <% if (parte_do_tour = tour_da_pagina) %>
+              <%= link_to "?", url_for(tour: 1), class: "d-btn d-btn-circle d-btn-outline d-btn-primary d-btn-xs", title: "Refazer o tour desta página", data: { tour_ajuda: parte_do_tour.id } %>
+            <% end %>
+            <div class="d-avatar d-avatar-placeholder" aria-hidden="true"><div class="bg-neutral text-neutral-content w-8 rounded-full text-sm"><%= Current.user.nome.to_s.strip[0].to_s.upcase %></div></div>
+            <%= link_to Current.user.nome, edit_senha_path, class: "hidden max-w-48 truncate text-base-content lg:inline header-user-nome", title: "#{Current.user.email_address} — change my password" %>
+            <% if (cliente = Current.user.cliente) %><span class="d-badge d-badge-ghost hidden lg:inline-flex header-user-cliente"><%= cliente.name %></span><% end %>
+            <%= button_to "Sign out", session_path, method: :delete, class: "d-btn d-btn-sm d-btn-outline", form: { class: "m-0" } %>
+          </div>
+          <%= render "layouts/dock", dock: DockPorFuncao.new(menu: menu, contexto: self) %>
         <% end %>
-        <div class="d-avatar d-avatar-placeholder" aria-hidden="true"><div class="bg-neutral text-neutral-content w-8 rounded-full text-sm"><%= Current.user.nome.to_s.strip[0].to_s.upcase %></div></div>
-        <%= link_to Current.user.nome, edit_senha_path, class: "header-user-nome", title: "#{Current.user.email_address} — change my password" %>
-        <% if (cliente = Current.user.cliente) %><span class="header-user-cliente"><%= cliente.name %></span><% end %>
-        <%= button_to "Sign out", session_path, method: :delete, class: "d-btn d-btn-sm d-btn-outline", form: { class: "header-user-sair" } %>
-      </div>
-      <%= render "layouts/dock", dock: DockPorFuncao.new(menu: menu, contexto: self) %>
-      <% end %>
       </div>
     </header>
 
