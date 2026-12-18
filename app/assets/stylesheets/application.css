@@ -21,33 +21,6 @@ a:hover {
   text-decoration: underline;
 }
 
-header {
-  background: #fff;
-  border-bottom: 1px solid #e0e0e0;
-  padding: 0.75rem 1.5rem;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-header h1 {
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-header h1 a {
-  color: #202124;
-}
-
-header h1 a:hover {
-  text-decoration: none;
-  color: #1a73e8;
-}
-
 main {
   max-width: 1200px;
   margin: 1.5rem auto;
@@ -943,47 +916,6 @@ section {
   display: inline-block;
   margin-top: 1rem;
   font-size: 0.88rem;
-}
-
-.header-nav {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-}
-
-.header-nav-link {
-  font-size: 0.9rem;
-  color: #5f6368;
-  font-weight: 500;
-}
-
-.header-nav-link:hover {
-  color: #1a73e8;
-}
-
-/* Under 768px the menu goes to its own row and scrolls sideways: its links
-   in one line made every page wider than a phone (seen 19/10/2026, 1202 px
-   on a 390 px screen); wrapped, the sticky header would cover the page. */
-@media (max-width: 768px) {
-  header {
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    padding: 0.6rem 1rem;
-  }
-
-  .header-nav {
-    order: 3;
-    flex-basis: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    white-space: nowrap;
-    padding-bottom: 0.25rem;
-    scrollbar-width: thin;
-  }
-
-  .header-user {
-    min-width: 0;
-  }
 }
 
 /* Modelos page: the official catalog, read only (Etapa 1.1, 3/5) */
@@ -2697,17 +2629,6 @@ section {
   padding-left: 1.2rem;
 }
 
-.header-user {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-}
-
-.header-user-sair {
-  margin: 0;
-}
-
 /* Etapa 0.5 (2/4): the Funções permission grid. */
 .funcoes-intro {
   color: #5f6368;
@@ -2799,11 +2720,6 @@ body[data-pode-excluir-arquivos="false"] .stamp-card-checkbox {
 .cliente-acesso-novo {
   max-width: 640px;
   margin-top: 1rem;
-}
-
-.header-user-cliente {
-  color: #5f6368;
-  font-size: 0.85rem;
 }
 
 .aprovacao-estado {

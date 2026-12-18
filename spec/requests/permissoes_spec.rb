@@ -609,7 +609,7 @@ RSpec.describe "Permissões por função", type: :request, sem_login: true do
     it "the menu lists only visible áreas; Funções only for the dono" do
       entrar_com_funcao(niveis: { "pedidos" => 1, "artes" => 1 })
       get pedidos_path
-      nav = response.body[/<nav class="header-nav">.*?<\/nav>/m]
+      nav = response.body[/<nav class="header-nav[^"]*"[^>]*>.*?<\/nav>/m]
       expect(nav).to include("Pedidos")
       expect(nav).not_to include("Clients", "Modelos", "Materials", "Lixeira", "Funções")
     end

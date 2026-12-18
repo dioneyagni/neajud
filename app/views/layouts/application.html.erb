@@ -30,10 +30,20 @@
       their controls by CSS. The server refuses the actions anyway. %>
   <body data-pode-adicionar-ao-pedido="<%= Current.user ? pode?(:pedidos, :editar) : false %>"
         data-pode-excluir-arquivos="<%= Current.user ? (pode?(:artes, :excluir) || pode?(:catalogo, :excluir)) : false %>">
-    <header>
+    <%# Visual novo (reestilização, PR 1): navbar do daisyUI; abaixo de lg o menu
+        vira um painel aberto pelo botão (um só <nav>, sem links duplicados).
+        Os nomes header-* ficam: o E2E e o pedido-counter dependem deles. %>
+    <header class="d-navbar header-barra" data-controller="menu-principal">
+      <div class="header-barra-miolo">
+      <% if Current.user %>
+      <button type="button" class="d-btn d-btn-ghost d-btn-square header-menu-botao lg:hidden" aria-label="Menu" aria-expanded="false"
+              data-menu-principal-target="botao" data-action="menu-principal#alternar">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <% end %>
       <h1><%= link_to "Neajud", root_path %></h1>
       <% if Current.user %>
-      <nav class="header-nav">
+      <nav class="header-nav hidden lg:flex" data-menu-principal-target="painel">
         <%# Only the áreas the user's função can see (Etapa 0.5, ControleDeAcesso),
             and for a cliente final the kinds his grid opens (2.8, 3a). %>
         <%# Painel 1/4: the team's view of production, first (Q12b). %>
@@ -89,11 +99,13 @@
         <% if (parte_do_tour = tour_da_pagina) %>
           <%= link_to "?", url_for(tour: 1), class: "header-tour-ajuda", title: "Refazer o tour desta página", data: { tour_ajuda: parte_do_tour.id } %>
         <% end %>
+        <div class="d-avatar d-avatar-placeholder" aria-hidden="true"><div class="bg-neutral text-neutral-content w-8 rounded-full text-sm"><%= Current.user.nome.to_s.strip[0].to_s.upcase %></div></div>
         <%= link_to Current.user.nome, edit_senha_path, class: "header-user-nome", title: "#{Current.user.email_address} — change my password" %>
         <% if (cliente = Current.user.cliente) %><span class="header-user-cliente"><%= cliente.name %></span><% end %>
-        <%= button_to "Sign out", session_path, method: :delete, class: "btn btn-secondary btn-sm", form: { class: "header-user-sair" } %>
+        <%= button_to "Sign out", session_path, method: :delete, class: "d-btn d-btn-sm d-btn-outline", form: { class: "header-user-sair" } %>
       </div>
       <% end %>
+      </div>
     </header>
 
     <%= render "layouts/banner_exemplo" %>
