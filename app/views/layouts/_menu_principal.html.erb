@@ -1,0 +1,37 @@
+<%# Header menu: daisyUI's menu with submenus (details/summary), one per group of
+    MenuPrincipal. Horizontal from lg up, an accordion below it. No CSS of ours.
+    The header-nav-* / grupo-menu* classes are only hooks for the E2E. %>
+<% minhas = menu.item("pendencias") ? minhas_pendencias.contagem_de(:minhas) + minhas_fotos_pendentes : 0 %>
+<% aguardando = aguardando_fabrica_count %>
+<ul class="d-menu w-full lg:d-menu-horizontal lg:w-auto lg:flex-nowrap">
+  <% menu.grupos.each do |grupo| %>
+    <li>
+      <details class="grupo-menu" data-menu-principal-target="grupo" data-action="toggle->menu-principal#fecharOutros">
+        <summary class="grupo-menu-botao">
+          <%= grupo.rotulo %>
+          <% if grupo.chave == "hoje" && minhas.positive? %><span class="d-badge d-badge-warning d-badge-sm" title="Pendências suas"><%= minhas %></span><% end %>
+          <% if grupo.chave == "pedidos" && aguardando.positive? %><span class="d-badge d-badge-secondary d-badge-sm" title="Aguardando a fábrica"><%= aguardando %></span><% end %>
+        </summary>
+        <ul class="bg-base-100 p-2 lg:w-56 lg:shadow-md">
+          <% grupo.itens.each do |item| %>
+            <% ativo = current_page?(item.caminho) ? "d-menu-active" : "text-base-content" %>
+            <% case item.chave %>
+            <% when "pendencias" %>
+              <li><%= link_to item.caminho, class: [ativo, "header-nav-pendencias"] do %>Pendências<% if minhas.positive? %><span class="d-badge d-badge-warning d-badge-sm" title="Pendências suas"><%= minhas %></span><% end %><% end %></li>
+            <% when "pedidos" %>
+              <li><%= link_to item.caminho, class: ativo, data: { controller: "pedido-counter" } do %>
+                Pedidos
+                <span class="d-badge d-badge-primary d-badge-sm<%= " hidden" unless @current_pedido_count > 0 %>" data-pedido-counter-target="count"><%= @current_pedido_count if @current_pedido_count > 0 %></span>
+              <% end %></li>
+              <% if aguardando.positive? %>
+                <li><%= link_to pedidos_path(status: "enviado"), class: "header-aguardando-fabrica", title: "Aguardando a fábrica" do %>Aguardando a fábrica <span class="d-badge d-badge-secondary d-badge-sm"><%= aguardando %></span><% end %></li>
+              <% end %>
+            <% else %>
+              <li><%= link_to item.rotulo, item.caminho, class: ativo %></li>
+            <% end %>
+          <% end %>
+        </ul>
+      </details>
+    </li>
+  <% end %>
+</ul>

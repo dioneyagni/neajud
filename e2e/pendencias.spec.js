@@ -5,6 +5,7 @@
 // chooses the função that answers for an área (then a person of it), and
 // "Minhas" and "Sem responsável" follow it. 3/3: the header count, the
 // home's strip and the page opening on "Minhas" follow it too.
+const { irPeloMenu } = require("./support/sessao");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -40,7 +41,7 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
 
   await test("The menu leads to the page, where the pedido shows its pendências with the área", async () => {
     await page.goto(`${BASE_URL}/`);
-    await page.locator("a.header-nav-pendencias").click();
+    await irPeloMenu(page, "Hoje", "Pendências");
     await page.waitForURL(/\/pendencias$/);
     const cartao = page.locator(`.pendencias-pedido[data-pedido="${ids.pedido}"]`);
     await cartao.waitFor({ timeout: 5000 });
@@ -200,7 +201,7 @@ runSpec("Pendências E2E Tests", async ({ page, test }) => {
   // 3/3: who answers for something sees the count, the home's strip, and the page opens on Minhas.
   await test("The header count and the home's strip show the person's own; the page opens on Minhas", async () => {
     await page.goto(`${BASE_URL}/`);
-    const selo = await page.locator("a.header-nav-pendencias .pendencias-selo").innerText();
+    const selo = await page.locator("a.header-nav-pendencias .d-badge").textContent();
     if (!(Number(selo) >= 1)) throw new Error(`The header count is "${selo}"`);
     const faixa = await page.locator(".minhas-pendencias-faixa").innerText();
     if (!faixa.includes("pendência") || !faixa.includes("Cliente")) throw new Error(`The home's strip: ${faixa.replace(/\s+/g, " ")}`);

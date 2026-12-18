@@ -81,7 +81,7 @@ RSpec.describe "Boas-vindas", type: :request do
       user = create(:vinculo, funcao: Funcao.dono).user
       user.update!(boas_vindas_pendente: true)
       post session_path, params: { email_address: user.email_address, password: "senha-segura-123" }
-      expect(response).to redirect_to(root_url)
+      expect(response).to redirect_to(painel_url)
     end
   end
 

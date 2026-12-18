@@ -52,7 +52,7 @@ RSpec.describe "A cliente final's draft", type: :request do
   it "the team returns it with a note, which he reads on top of his Pedidos and on the pedido" do
     rascunho.update!(status: "enviado")
     get pedidos_path
-    expect(Nokogiri::HTML(response.body).css(".header-aguardando-fabrica").text).to eq("1")
+    expect(Nokogiri::HTML(response.body).css(".header-aguardando-fabrica").text.squish).to eq("Aguardando a fábrica 1")
     post devolver_pedido_path(rascunho), params: { recado: "Falta a língua 35" }
     expect(rascunho.reload.status).to eq("rascunho")
     entrar_como_cliente_final

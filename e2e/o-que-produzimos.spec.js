@@ -7,7 +7,7 @@ const { BASE_URL, runSpec } = require("./support/runner");
 
 runSpec("O que produzimos E2E Tests", async ({ page, test }) => {
   const linha = (tipo) => page.locator(`#o-que-produzimos [data-tipo='${tipo}']`);
-  const menu = () => page.locator("header nav").innerText();
+  const menu = () => page.locator("header nav").textContent();
   // Turbo follows the redirect back to the same URL: wait for the row to show
   // the answer — "desligado", a refusal, or the open pedidos — not for a load.
   const virar = async (tipo, ligado) => {

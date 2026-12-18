@@ -1,7 +1,12 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* Em @layer base (como o a { color } abaixo): sem camada, este reset vencia o
+   padding e a margem de todo componente do daisyUI e utilitário do Tailwind
+   (a causa dos "problemas de CSS" no cabeçalho, 18/12/2026). */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 }
 
 body {
@@ -12,13 +17,17 @@ body {
   min-height: 100vh;
 }
 
-a {
-  color: #1a73e8;
-  text-decoration: none;
-}
+/* Em @layer base: os componentes do daisyUI (menu, btn, dock…) vencem o link
+   padrão; antes, sem camada, este a { color } vencia todos eles (18/12/2026). */
+@layer base {
+  a {
+    color: #1a73e8;
+    text-decoration: none;
+  }
 
-a:hover {
-  text-decoration: underline;
+  a:hover {
+    text-decoration: underline;
+  }
 }
 
 main {
@@ -2423,19 +2432,6 @@ section {
   display: none;
 }
 
-/* ── Header pedido counter ── */
-
-.header-pedido-counter {
-  font-size: 0.8rem;
-  color: #1a73e8;
-  font-weight: 600;
-  margin-left: 0.15rem;
-}
-
-.header-pedido-counter--hidden {
-  display: none;
-}
-
 /* ── Molde pecas list ── */
 
 .molde-pecas-list {
@@ -3326,19 +3322,6 @@ li.aprovacao--cancelada {
 .visibilidade-descricao {
   color: var(--text-muted);
   font-size: 0.85rem;
-}
-
-/* ── Header: clients' pedidos waiting for the factory (Etapa 2.8, 5/5) ── */
-
-.header-aguardando-fabrica {
-  margin-left: -0.4rem;
-  padding: 0 0.4rem;
-  border-radius: 999px;
-  background: #5b2a86;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-decoration: none;
 }
 
 /* ── Kind of work (Etapa 2.5a) ── */

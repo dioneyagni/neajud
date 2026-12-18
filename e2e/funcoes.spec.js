@@ -1,5 +1,6 @@
 // Etapa 0.5 (2/4): the dono edits what each função may do (a grid of levels
 // per área + special actions), creates funções and deletes unused ones.
+const { irPeloMenu } = require("./support/sessao");
 const { BASE_URL, runSpec } = require("./support/runner");
 const { waitForText } = require("./support/wait");
 
@@ -10,7 +11,7 @@ runSpec("Funções E2E Tests", async ({ page, test }) => {
 
   await test("The dono opens Funções from the menu and sees the default grid", async () => {
     await page.goto(BASE_URL);
-    await page.click('.header-nav a:has-text("Funções")');
+    await irPeloMenu(page, "Administração", "Funções");
     await page.waitForURL("**/funcoes");
     for (const nome of ["Dono", "Admin", "Atendimento", "Designer", "Produção"]) {
       if ((await page.locator(coluna(nome)).count()) !== 1) throw new Error(`Column "${nome}" missing`);

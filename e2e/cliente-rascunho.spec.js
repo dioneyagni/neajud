@@ -6,7 +6,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { entrar } = require("./support/sessao");
+const { entrar, irPeloMenu } = require("./support/sessao");
 const { BASE_URL, runSpec } = require("./support/runner");
 const { testImagePath, ensureTestImage } = require("./support/fixtures");
 const { uploadFileAndWait } = require("./support/upload");
@@ -114,7 +114,7 @@ runSpec("Cliente rascunho E2E Tests", async ({ page, test }) => {
     await sair();
     await entrar(page, BASE_URL);
     await page.goto(`${BASE_URL}/pedidos`);
-    await page.locator(".header-aguardando-fabrica").click();
+    await irPeloMenu(page, "Pedidos", "Aguardando a fábrica");
     await page.waitForURL(/status=enviado/);
     await page.getByRole("link", { name: ids.pedido.slice(0, 8), exact: true }).waitFor({ timeout: 5000 });
     await abrirPedido();

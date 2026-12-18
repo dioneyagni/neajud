@@ -1,0 +1,10 @@
+<%# Phone dock (reestilização PR 1b): daisyUI's dock with the função's shortcuts
+    (DockPorFuncao) and "Menu", which opens the header's panel. lg: hidden. %>
+<div class="d-dock lg:hidden" role="navigation" aria-label="Atalhos">
+  <% dock.atalhos.each do |atalho| %>
+    <%= link_to atalho.caminho, class: (current_page?(atalho.caminho) ? "d-dock-active" : "text-base-content") do %>
+      <span class="d-dock-label"><%= atalho.rotulo %></span>
+    <% end %>
+  <% end %>
+  <button type="button" data-action="menu-principal#alternar"><span class="d-dock-label">Menu</span></button>
+</div>

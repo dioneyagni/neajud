@@ -4,6 +4,7 @@
 const path = require("path");
 const fs = require("fs");
 const { execSync } = require("child_process");
+const { irPeloMenu } = require("./support/sessao");
 const { uploadFileAndWait } = require("./support/upload");
 const { imageHasVisiblePixels } = require("./support/pixels");
 const { BASE_URL, runSpec } = require("./support/runner");
@@ -50,7 +51,7 @@ runSpec("Lixeira E2E Tests", async ({ page, test }) => {
 
   await test("Lixeira link in the header opens the trash page", async () => {
     await page.goto(BASE_URL);
-    await page.click('.header-nav a:has-text("Lixeira")');
+    await irPeloMenu(page, "Administração", "Lixeira");
     await page.waitForURL("**/lixeira");
     const heading = await page.textContent("h2");
     if (heading.trim() !== "Lixeira") throw new Error(`Expected heading "Lixeira", got "${heading}"`);

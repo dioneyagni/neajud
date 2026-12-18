@@ -48,4 +48,11 @@ async function entrarComoNovoUsuario(page, baseUrl, usuario, funcao) {
   await page.getByText("Password changed.").first().waitFor();
 }
 
-module.exports = { E2E_USUARIO, entrar, entrarComoNovoUsuario };
+// Opens a menu group of the header (a daisyUI <details>) and clicks the link of
+// the given text in it. Usage: await irPeloMenu(page, "Administração", "Lixeira")
+async function irPeloMenu(page, grupo, texto) {
+  await page.locator(".header-nav summary", { hasText: grupo }).click();
+  await page.locator(".header-nav a", { hasText: texto }).first().click();
+}
+
+module.exports = { E2E_USUARIO, entrar, entrarComoNovoUsuario, irPeloMenu };
