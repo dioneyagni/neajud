@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <%# Primeiros passos 2/6a (canvas "Primeiros passos", 7–11): the wizard has
     its own header — no menu, "Fazer depois" always there. %>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
   <head>
     <title><%= content_for(:title) || "Configuração inicial · Neajud" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,6 +9,9 @@
     <%= csp_meta_tag %>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%# Mesmos links e mesma ordem do layout application: se diferirem, o Turbo
+        recarrega a página (data-turbo-track) e o aviso do redirect se perde. %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
