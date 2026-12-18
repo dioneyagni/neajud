@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.2](https://github.com/dioneyagni/neajud/compare/v0.1.1...v0.1.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* build Tailwind CSS in bin/subir-servidores ([fab86a9](https://github.com/dioneyagni/neajud/commit/fab86a91789e840e1f81ef5adea3f98f14edc0f7))
+* build Tailwind CSS in bin/subir-servidores (the demo worktree had none and gave 500) ([d6db3be](https://github.com/dioneyagni/neajud/commit/d6db3becf1782e0b45b09d58ec2ff3b4d1c41a3f))
+* keep [hidden] elements hidden without the Tailwind preflight ([01cab8f](https://github.com/dioneyagni/neajud/commit/01cab8f1f2105b284588d9ded4eedf1be2896447))
+* prefix daisyUI (d-) and Tailwind (tw-) so legacy .btn does not merge with it ([5ed3ff2](https://github.com/dioneyagni/neajud/commit/5ed3ff2bc048db7cfbd74ce886760474808ed7cc))
+
 ## [0.1.1](https://github.com/dioneyagni/neajud/compare/v0.1.0...v0.1.1) (2026-12-16)
 
 
