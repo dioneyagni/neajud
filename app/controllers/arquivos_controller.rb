@@ -19,6 +19,7 @@ class ArquivosController < ApplicationController
 
   PER_PAGE_GRID = 12
   PER_PAGE_LIST = 50
+  PER_PAGE_ESCALA = 48
 
   def index
     load_gallery
@@ -491,8 +492,8 @@ class ArquivosController < ApplicationController
   end
 
   def load_gallery
-    @view = %w[grid list].include?(params[:view]) ? params[:view] : "grid"
-    per_page = @view == "list" ? PER_PAGE_LIST : PER_PAGE_GRID
+    @view = %w[grid list escala].include?(params[:view]) ? params[:view] : "grid"
+    per_page = { "list" => PER_PAGE_LIST, "escala" => PER_PAGE_ESCALA }.fetch(@view, PER_PAGE_GRID)
     @page = [ params[:page].to_i, 1 ].max
 
     # Etapa 1.2 (2/3): one card per arte (its first file), not one per file.

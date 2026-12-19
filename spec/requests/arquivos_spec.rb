@@ -97,6 +97,32 @@ RSpec.describe "Arquivos", type: :request do
       expect(response.body).not_to include('list-view ')
     end
 
+    describe "the Escala real view" do
+      def com_medida(arquivo)
+        versao = create(:arquivo_version, arquivo: arquivo, approved: true)
+        arquivo.update!(approved_version: versao)
+        ArquivoImageMetadata.create!(arquivo_version: versao, width_px: 3000, height_px: 600, dpi: 300)
+        caminho = File.join(versao.storage_dir, "preview", "preview.png")
+        FileUtils.mkdir_p(File.dirname(caminho))
+        system("convert", "-size", "20x10", "xc:red", caminho)
+        versao.update!(preview_file: caminho)
+      end
+
+      it "puts a measured arte on the wall and an unmeasured one apart, with no gallery or checkbox" do
+        medida = create(:arquivo, category: "artes", filename: "medida")
+        com_medida(medida)
+        get arquivos_path(view: "escala")
+        corpo = response.body
+        expect([ corpo.scan(/escala-real-peca/).size, corpo.include?("escala-real-sem-medida"), corpo.include?('class="gallery"'), corpo.include?("selectAll") ])
+          .to eq([ 1, true, false, false ])
+      end
+
+      it "marks its toggle button and keeps the view in the pagination links" do
+        get arquivos_path(view: "escala")
+        expect(response.body).to match(/view-toggle-btn--active[^>]*>\s*Escala real/)
+      end
+    end
+
     it "falls back to grid for invalid view param" do
       get arquivos_path(view: "invalid")
       expect(response.body).to include('class="gallery"')

@@ -63,12 +63,16 @@
     </div>
 
     <div class="view-toggle mb-4 flex items-center gap-3">
-      <label class="select-all-label flex cursor-pointer items-center">
-        <input type="checkbox" class="d-checkbox d-checkbox-sm" data-batch-select-target="selectAll" data-action="batch-select#toggleAll">
-      </label>
+      <%# The scale wall has no checkboxes to select (2c). %>
+      <% unless @view == "escala" %>
+        <label class="select-all-label flex cursor-pointer items-center">
+          <input type="checkbox" class="d-checkbox d-checkbox-sm" data-batch-select-target="selectAll" data-action="batch-select#toggleAll">
+        </label>
+      <% end %>
       <div class="d-join">
         <%= link_to "Grid", arquivos_path(view: "grid", tipo: @tipo), class: "view-toggle-btn d-join-item d-btn d-btn-sm #{@view == 'grid' ? 'd-btn-active d-btn-neutral view-toggle-btn--active' : ''}" %>
         <%= link_to "List", arquivos_path(view: "list", tipo: @tipo), class: "view-toggle-btn d-join-item d-btn d-btn-sm #{@view == 'list' ? 'd-btn-active d-btn-neutral view-toggle-btn--active' : ''}" %>
+        <%= link_to "Escala real", arquivos_path(view: "escala", tipo: @tipo), class: "view-toggle-btn d-join-item d-btn d-btn-sm #{@view == 'escala' ? 'd-btn-active d-btn-neutral view-toggle-btn--active' : ''}" %>
       </div>
     </div>
 
@@ -89,6 +93,8 @@
           <%= render partial: "list_item", locals: { arquivo: arquivo } %>
         <% end %>
       </div>
+    <% elsif @view == "escala" %>
+      <%= render "arquivos/escala_real" %>
     <% else %>
       <div class="gallery" data-batch-select-target="gallery">
         <% @arquivos.each do |arquivo| %>
