@@ -48,39 +48,42 @@
 <section data-controller="batch-select" data-batch-select-delete-url="<%= batch_destroy_arquivos_path %>">
   <h3>Gallery</h3>
   <%# Etapa 2.5a: by kind of work. %>
-  <nav class="galeria-tipos" aria-label="Kind of work">
-    <%= link_to "All", arquivos_path(view: @view), "aria-current": (@tipo.nil? ? "page" : nil) %>
+  <nav class="d-tabs d-tabs-border galeria-tipos my-2" aria-label="Kind of work">
+    <%= link_to "All", arquivos_path(view: @view), class: "d-tab #{'d-tab-active' if @tipo.nil?}", "aria-current": (@tipo.nil? ? "page" : nil) %>
     <% OQueProduzimos.atual.tipos_de_arte(mais: @tipo).each do |tipo, rotulo| %>
-      <%= link_to rotulo, arquivos_path(view: @view, tipo: tipo), "aria-current": (@tipo == tipo ? "page" : nil), data: { tipo: tipo } %>
+      <%= link_to rotulo, arquivos_path(view: @view, tipo: tipo), class: "d-tab #{'d-tab-active' if @tipo == tipo}", "aria-current": (@tipo == tipo ? "page" : nil), data: { tipo: tipo } %>
     <% end %>
   </nav>
   <% if @arquivos.any? %>
     <%= canal_dos_cartoes %>
 
-    <div class="batch-toolbar batch-toolbar--hidden" data-batch-select-target="toolbar">
+    <div class="batch-toolbar batch-toolbar--hidden d-alert d-alert-info mb-3 flex items-center gap-3 py-2" data-batch-select-target="toolbar">
       <span data-batch-select-target="count">0 selected</span>
-      <button type="button" class="batch-delete-btn" data-batch-select-target="deleteButton" data-action="batch-select#batchDelete">Delete Selected</button>
+      <button type="button" class="batch-delete-btn d-btn d-btn-error d-btn-sm" data-batch-select-target="deleteButton" data-action="batch-select#batchDelete">Delete Selected</button>
     </div>
 
-    <div class="view-toggle">
-      <label class="select-all-label">
-        <input type="checkbox" data-batch-select-target="selectAll" data-action="batch-select#toggleAll">
+    <div class="view-toggle mb-4 flex items-center gap-3">
+      <label class="select-all-label flex cursor-pointer items-center">
+        <input type="checkbox" class="d-checkbox d-checkbox-sm" data-batch-select-target="selectAll" data-action="batch-select#toggleAll">
       </label>
-      <%= link_to "Grid", arquivos_path(view: "grid", tipo: @tipo), class: "view-toggle-btn #{@view == 'grid' ? 'view-toggle-btn--active' : ''}" %>
-      <%= link_to "List", arquivos_path(view: "list", tipo: @tipo), class: "view-toggle-btn #{@view == 'list' ? 'view-toggle-btn--active' : ''}" %>
+      <div class="d-join">
+        <%= link_to "Grid", arquivos_path(view: "grid", tipo: @tipo), class: "view-toggle-btn d-join-item d-btn d-btn-sm #{@view == 'grid' ? 'd-btn-active d-btn-neutral view-toggle-btn--active' : ''}" %>
+        <%= link_to "List", arquivos_path(view: "list", tipo: @tipo), class: "view-toggle-btn d-join-item d-btn d-btn-sm #{@view == 'list' ? 'd-btn-active d-btn-neutral view-toggle-btn--active' : ''}" %>
+      </div>
     </div>
-
 
     <% if @view == "list" %>
-      <div class="list-view" data-batch-select-target="list">
-        <div class="list-header">
-          <div class="list-header-checkbox"></div>
-          <div class="list-header-icon"></div>
-          <div class="list-header-name">Name</div>
-          <div class="list-header-client">Client</div>
-          <div class="list-header-status">Status</div>
-          <div class="list-header-time">Time</div>
-          <div class="list-header-category">Category</div>
+      <div class="list-view overflow-hidden rounded-box border border-base-300 bg-base-100" data-batch-select-target="list">
+        <div class="list-header hidden grid-cols-[36px_1fr] items-center border-b border-base-300 bg-base-200 py-2 text-xs font-semibold uppercase text-base-content/60 md:grid">
+          <div></div>
+          <div class="grid grid-cols-[48px_2fr_1fr_100px_90px_100px] gap-3 pr-32">
+            <div></div>
+            <div>Name</div>
+            <div>Client</div>
+            <div>Status</div>
+            <div>Time</div>
+            <div>Category</div>
+          </div>
         </div>
         <% @arquivos.each do |arquivo| %>
           <%= render partial: "list_item", locals: { arquivo: arquivo } %>
@@ -95,22 +98,24 @@
     <% end %>
 
     <% if @total_pages > 1 %>
-      <div class="pagination">
-        <% if @page > 1 %>
-          <%= link_to "&laquo; Previous".html_safe, arquivos_path(view: @view, tipo: @tipo, page: @page - 1), class: "pagination-link" %>
-        <% end %>
-        <% (1..@total_pages).each do |p| %>
-          <% if p == @page %>
-            <span class="pagination-current"><%= p %></span>
-          <% elsif p == 1 || p == @total_pages || (p - @page).abs <= 2 %>
-            <%= link_to p, arquivos_path(view: @view, tipo: @tipo, page: p), class: "pagination-link" %>
-          <% elsif p == @page - 3 || p == @page + 3 %>
-            <span class="pagination-ellipsis">&hellip;</span>
+      <div class="pagination mt-6 flex justify-center">
+        <div class="d-join">
+          <% if @page > 1 %>
+            <%= link_to "«  Previous", arquivos_path(view: @view, tipo: @tipo, page: @page - 1), class: "pagination-link d-join-item d-btn d-btn-sm" %>
           <% end %>
-        <% end %>
-        <% if @page < @total_pages %>
-          <%= link_to "Next &raquo;".html_safe, arquivos_path(view: @view, tipo: @tipo, page: @page + 1), class: "pagination-link" %>
-        <% end %>
+          <% (1..@total_pages).each do |p| %>
+            <% if p == @page %>
+              <span class="pagination-current d-join-item d-btn d-btn-sm d-btn-neutral d-btn-active"><%= p %></span>
+            <% elsif p == 1 || p == @total_pages || (p - @page).abs <= 2 %>
+              <%= link_to p, arquivos_path(view: @view, tipo: @tipo, page: p), class: "pagination-link d-join-item d-btn d-btn-sm" %>
+            <% elsif p == @page - 3 || p == @page + 3 %>
+              <span class="pagination-ellipsis d-join-item d-btn d-btn-sm d-btn-disabled">…</span>
+            <% end %>
+          <% end %>
+          <% if @page < @total_pages %>
+            <%= link_to "Next »", arquivos_path(view: @view, tipo: @tipo, page: @page + 1), class: "pagination-link d-join-item d-btn d-btn-sm" %>
+          <% end %>
+        </div>
       </div>
     <% end %>
   <% else %>
