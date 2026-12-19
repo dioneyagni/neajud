@@ -142,6 +142,16 @@ cores escritas direto, sem variáveis), sem Tailwind, sem Node no build.
    editar os atalhos do dock pela tela de Funções.
 2. **Galeria** (`arquivos#index`): abas Artes/Cortes, cartões, escala real,
    filtros, paginação e **desempenho** (miniaturas, consultas).
+   2a (#289) visual; **2b** desempenho: o cartão guarda por renderização o que
+   lê mais de uma vez da arte (`partes_da_arte`) e a página carrega de uma vez
+   os arquivos ativos de todas as artes (`carrega_arquivos_das_artes`);
+   miniatura WebP 400 px (`MiniaturaDaPrevia`, `preview?tamanho=miniatura`,
+   `bin/rails miniaturas:gerar` para as antigas). Medição em dev (24 cartões):
+   246 → ~200 consultas. Achados: o dev infla cada consulta (`verbose_query_logs`
+   limpa o backtrace, até as em cache), então a métrica é o número de consultas;
+   o selo de pendências do menu (`PendenciasAbertas`, ~45 consultas e ~120 ms
+   com 5 pedidos) pesa mais que a Galeria e roda em **toda** página da equipe:
+   fica para um PR próprio. 2c: escala real.
 3. **Arte** (`arquivos#show` de arte): composição, abas, partes, ficha,
    andamento real, preço por par (`ver_valores`), régua, escala real.
    3a sem DXF; 3b **Arte + DXF** (rota do SVG do tamanho, indicador

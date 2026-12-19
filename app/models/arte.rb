@@ -27,6 +27,9 @@ class Arte < ApplicationRecord
 
   # The file that stands for the arte (gallery card): its first active one.
   # Usage: arte.principal.filename
+  # What ordering and resolving a file's part reads (resolved_peca, ordem_na_arte).
+  INCLUDES_DA_PARTE = [ :peca, { tamanho: { arquivo: :peca }, corte: :peca, approved_version: :image_metadata } ].freeze
+
   def principal
     arquivos.ativos.order(:id).first
   end
@@ -37,8 +40,11 @@ class Arte < ApplicationRecord
   # sizes go by the file's measure, the smaller first (Etapa 2.6a, decided
   # 13/10/2026 — P, M, G whatever their names), the label breaking ties.
   # Usage: arte.arquivos_por_parte.each { |peca, arquivos| … }
-  def arquivos_por_parte
-    ativos = arquivos.ativos.includes(:peca, tamanho: { arquivo: :peca }, approved_version: :image_metadata).to_a
+  # ativos: a caller that listed the active files of many artes at once (the
+  # gallery page, ArquivosController#load_gallery) passes this arte's — loaded
+  # with INCLUDES_DA_PARTE — instead of one query set per arte.
+  def arquivos_por_parte(ativos = nil)
+    ativos ||= arquivos.ativos.includes(*INCLUDES_DA_PARTE).to_a
     ativos.group_by(&:resolved_peca)
           .sort_by { |peca, _| [ peca ? 0 : 1, peca&.nome.to_s ] }
           .to_h { |peca, lista| [ peca, lista.sort_by { |a| ordem_na_arte(a) } ] }
@@ -88,8 +94,9 @@ class Arte < ApplicationRecord
   # stretch (tamanhos_do_pedido, the ones listed first).
   # Usage: arte.grade_completa_do_pedido # => ["18", …, "46"]
   # Empty when nothing is listed (the pedido takes a single total then).
-  def grade_completa_do_pedido
-    listados = tamanhos_do_pedido
+  # listados: the caller that already has tamanhos_do_pedido passes it, so
+  # the corte's sizes are not read twice (gallery card, 2b).
+  def grade_completa_do_pedido(listados = tamanhos_do_pedido)
     return [] if listados.empty?
 
     completa = principal&.molde&.modelo&.produto&.grade.to_a

@@ -254,6 +254,12 @@ class Arquivo < ApplicationRecord
   delegate :preview_file, :category_notes,
            to: :approved_version, allow_nil: true, prefix: false
 
+  # The gallery card's small WebP of the version in use, nil until it is made.
+  # Usage: arquivo.miniatura_file # => ".../preview/miniatura.webp"
+  def miniatura_file
+    MiniaturaDaPrevia.existente(preview_file)
+  end
+
   %i[colorspace colorspace_error has_spots icc_profile width_px height_px dpi metadata].each do |attr|
     define_method(attr) do
       approved_version&.image_metadata&.public_send(attr)

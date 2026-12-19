@@ -335,4 +335,10 @@ RSpec.describe Arquivo, type: :model do
       expect(foto.reload.client_id).to eq(cliente.id)
     end
   end
+
+  describe "#miniatura_file" do
+    it "is nil without a version in use or before the thumbnail is made" do
+      expect(build(:arquivo).miniatura_file).to be_nil
+    end
+  end
 end

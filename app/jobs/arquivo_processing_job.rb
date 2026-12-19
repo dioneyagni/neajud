@@ -237,6 +237,7 @@ class ArquivoProcessingJob < ApplicationJob
 
     raise("Preview file not created") unless File.exist?(preview_path)
     version.update!(preview_file: preview_path.to_s)
+    MiniaturaDaPrevia.gerar(preview_path.to_s)
   end
 
   def generate_preview_rgb(input, output)

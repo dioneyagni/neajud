@@ -10,6 +10,19 @@ runSpec("Arquivos E2E: previews, DXF layers & cut type", async ({ page, test }) 
   // ── 4 preview strategies ──
 
 
+  // Reestilização 2b: the gallery card asks for the small WebP the processing
+  // job made beside the preview (a card shows ~250 px; a CMYK preview is never
+  // resized and can be megabytes). Proof: the card's own request is a WebP.
+  async function verificarMiniaturaDoCartao(displayName) {
+    const imagem = page.locator(".stamp-card").filter({ hasText: displayName }).locator(".stamp-card-thumb img").first();
+    await imagem.waitFor({ timeout: 10000 });
+    const src = await imagem.getAttribute("src");
+    if (!src.includes("tamanho=miniatura")) throw new Error(`The card does not ask for the thumbnail: ${src}`);
+    const tipo = await page.evaluate(async (url) => (await fetch(url)).headers.get("content-type"), src);
+    if (tipo !== "image/webp") throw new Error(`The card's picture is ${tipo}, expected image/webp (the thumbnail was not made): ${src}`);
+    if (!(await imageHasVisiblePixels(page, src))) throw new Error("The thumbnail has no visible pixels");
+  }
+
   async function uploadAndVerify(label, filename, expectedCs, checkPixels = true) {
     await test(`${label}: ${filename} processes and shows preview`, async () => {
       const filePath = path.join(testImagesDir, filename);
@@ -20,6 +33,7 @@ runSpec("Arquivos E2E: previews, DXF layers & cut type", async ({ page, test }) 
 
       // Click the arquivo card matching the uploaded filename (without extension)
       const displayName = filename.replace(/\.[^.]+$/, "");
+      if (checkPixels) await verificarMiniaturaDoCartao(displayName);
       const arquivoLink = page.locator(".stamp-card").filter({ hasText: displayName }).locator("a").first();
       await arquivoLink.waitFor({ timeout: 10000 });
       await arquivoLink.click();
