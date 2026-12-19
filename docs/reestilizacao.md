@@ -151,7 +151,15 @@ cores escritas direto, sem variáveis), sem Tailwind, sem Node no build.
    limpa o backtrace, até as em cache), então a métrica é o número de consultas;
    o selo de pendências do menu (`PendenciasAbertas`, ~45 consultas e ~120 ms
    com 5 pedidos) pesa mais que a Galeria e roda em **toda** página da equipe:
-   fica para um PR próprio. 2c: escala real.
+   fica para um PR próprio.
+   **2c** escala real (`?view=escala`, terceiro botão ao lado de Grid/List):
+   cada arte mostra sua **maior peça com medida** (largura em cm =
+   `medidas_mm`, de pixels ÷ DPI) com um zoom só para todas (px/cm, 3 a 12,
+   guardado no navegador, `escala_real_controller.js`); 48 por página;
+   peça sem DPI ou com prévia SVG (DXF) vai para "Sem medida", não entra na
+   escala (evita tamanho inventado). Pontos de fundo só nesta parede. A
+   miniatura tem 400 px: no zoom máximo uma peça muito larga amplia a imagem.
+   Sem seleção em lote nesta vista.
 3. **Arte** (`arquivos#show` de arte): composição, abas, partes, ficha,
    andamento real, preço por par (`ver_valores`), régua, escala real.
    3a sem DXF; 3b **Arte + DXF** (rota do SVG do tamanho, indicador
