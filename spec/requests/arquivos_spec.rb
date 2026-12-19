@@ -460,6 +460,36 @@ RSpec.describe "Arquivos", type: :request do
     end
   end
 
+  describe "GET /arquivos/:id/preview?tamanho=miniatura" do
+    let(:arquivo) { create(:arquivo) }
+    let(:version) { create(:arquivo_version, arquivo: arquivo, approved: true) }
+    let(:preview_path) { File.join(version.storage_dir, "preview", "preview.png") }
+
+    before do
+      arquivo.update!(approved_version_id: version.id)
+      FileUtils.mkdir_p(File.dirname(preview_path))
+      system("convert", "-size", "800x600", "xc:blue", preview_path)
+      version.update!(preview_file: preview_path)
+    end
+
+    it "serves the WebP thumbnail when it exists" do
+      MiniaturaDaPrevia.gerar(preview_path)
+      get preview_arquivo_path(arquivo, tamanho: "miniatura")
+      expect(response.content_type).to include("image/webp")
+    end
+
+    it "falls back to the preview while the thumbnail isn't made" do
+      get preview_arquivo_path(arquivo, tamanho: "miniatura")
+      expect(response.content_type).to include("image/png")
+    end
+
+    it "serves the whole preview without the parameter even when the thumbnail exists" do
+      MiniaturaDaPrevia.gerar(preview_path)
+      get preview_arquivo_path(arquivo)
+      expect(response.content_type).to include("image/png")
+    end
+  end
+
   describe "GET /arquivos/:id/download" do
     # Etapa 1.1 (5/5): an arte with a molde downloads under its full name,
     # without accents.

@@ -10,7 +10,7 @@
     },
     {
       "fingerprint": "f6c02ef66472bc6f5fce68b47768ba92e89eac6b3f6dffae865e8d75fef040c1",
-      "note": "ArquivosController#download: the path is ArquivoVersion#original_path, under <STORAGE_BASE>/<arquivo.uuid>/v<N>/original/ (uuid is SecureRandom); the file name written there comes from the upload and was already here before. The user-typed text (referência, nome — Etapa 1.1, 5/5) only goes into the Content-Disposition filename, which Rails escapes; accents and path separators are dropped by NomeDeArte#nome_completo(para_arquivo: true). Was 'Pre-existing: false positive (file access via model attributes)'. Fingerprint changed in Etapa 2.8 (1/5): the record is looked up through the visibility policy (visiveis(Model).por_uuid! / find_by!), which Brakeman no longer recognizes as a model lookup; the path still comes from the record's columns, never from params."
+      "note": "ArquivosController#download: the path is ArquivoVersion#original_path, under <STORAGE_BASE>/<arquivo.uuid>/v<N>/original/ (uuid is SecureRandom); the file name written there comes from the upload and was already here before. The user-typed text (refer\u00eancia, nome \u2014 Etapa 1.1, 5/5) only goes into the Content-Disposition filename, which Rails escapes; accents and path separators are dropped by NomeDeArte#nome_completo(para_arquivo: true). Was 'Pre-existing: false positive (file access via model attributes)'. Fingerprint changed in Etapa 2.8 (1/5): the record is looked up through the visibility policy (visiveis(Model).por_uuid! / find_by!), which Brakeman no longer recognizes as a model lookup; the path still comes from the record's columns, never from params."
     },
     {
       "fingerprint": "786f0e9c5b56df026edcbcaa703a6ed2a7e54fe3c80d1e91ccc0bbc4dc6a7bd9",
@@ -23,6 +23,29 @@
     {
       "fingerprint": "03e24750547eaa1b6a354cde6de97edc697d2efcdbb7ba5784868bd871ac7fe4",
       "note": "TamanhosController#preview (Etapa 1.2, 3/3 parte 3b): Tamanho#preview_png_path is <STORAGE_BASE>/<arquivo.uuid>/v<version_number>/tamanho_previews/<position>.png - uuid is SecureRandom, version_number and position are integers; rebuilt on purpose instead of reading the preview_file column, and never tamanho.nome. Regression spec in spec/requests/tamanhos_spec.rb (a nome of ../../x and a preview_file of /etc/passwd still serve the size's PNG). Fingerprint changed in Etapa 2.8 (1/5): the record is looked up through the visibility policy (visiveis(Model).por_uuid! / find_by!), which Brakeman no longer recognizes as a model lookup; the path still comes from the record's columns, never from params."
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "ddca2c882cba8fdeb3d4e1aa36f8f4744900bcf1d136f3d0a33434b9aa8bdaa8",
+      "check_name": "SendFile",
+      "message": "Parameter value used in file name",
+      "file": "app/controllers/arquivos_controller.rb",
+      "line": 239,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(visiveis(Arquivo).find_by!(:uuid => params[:id]).miniatura_file.to_s, :type => \"image/webp\", :disposition => \"inline\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "ArquivosController",
+        "method": "preview"
+      },
+      "user_input": "params[:id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "ArquivosController#preview ?tamanho=miniatura: the path is MiniaturaDaPrevia.existente(preview_file), i.e. the 'miniatura.webp' beside the version's preview, which only ArquivoProcessingJob writes under <STORAGE_BASE>/<arquivo.uuid>/v<N>/preview/; the arquivo is found by uuid through visiveis(Arquivo) and no part of the path comes from the request (same reasoning as the preview itself)."
     }
   ]
 }

@@ -62,15 +62,33 @@ module ArquivosHelper
   def tamanhos_for_arte(arquivo)
     return [] unless arquivo.category == "artes" && arquivo.arte
 
-    arquivo.arte.tamanhos_do_pedido.map { |nome| { nome: nome } }
+    tamanhos_do_pedido_da(arquivo.arte).map { |nome| { nome: nome } }
   end
 
   # Usage: grade_completa_for_arte(arquivo) # => ["18", …, "46"]
   def grade_completa_for_arte(arquivo)
     return [] unless arquivo.category == "artes" && arquivo.arte
 
-    arquivo.arte.grade_completa_do_pedido
+    arquivo.arte.grade_completa_do_pedido(tamanhos_do_pedido_da(arquivo.arte))
   end
+
+  # What a card reads of its arte more than once (its files by part, the
+  # pedido's sizes) is asked once per render — 2b, issue of the gallery's
+  # 246 queries. Kept in the view, never on the Arte: a model instance lives
+  # across requests and jobs, a view context does not.
+  # Usage: partes_da_arte(arte) # => { peca => [arquivo, …] }
+  def partes_da_arte(arte)
+    guardado_da_arte(arte, :partes) { arte.arquivos_por_parte(@ativos_por_arte&.[](arte.id)) }
+  end
+
+  def tamanhos_do_pedido_da(arte)
+    guardado_da_arte(arte, :tamanhos_do_pedido) { arte.tamanhos_do_pedido }
+  end
+
+  def guardado_da_arte(arte, chave, &bloco)
+    (@guardado_da_arte ||= {}).fetch([ arte.id, chave ]) { @guardado_da_arte[[ arte.id, chave ]] = bloco.call }
+  end
+  private :guardado_da_arte
 
   # The grade shown in the Mold Organization form: the corte's own, else the
   # one deduced from the detected names (Etapa 1.2, 1/3) — nil when nothing
@@ -98,7 +116,7 @@ module ArquivosHelper
   def dados_da_arte_no_card(arquivo)
     return {} unless arquivo.arte
 
-    membros = arquivo.arte.arquivos.ativos.includes(:approved_version).to_a
+    membros = partes_da_arte(arquivo.arte).values.flatten.sort_by(&:id)
     { arte_arquivos: membros.map(&:filename).join("|"), arte_em_fila: membros.any? { |m| m.pending? || m.processing? } }
   end
 
@@ -108,7 +126,7 @@ module ArquivosHelper
   def resumo_da_arte(arquivo)
     return nil unless arquivo.arte
 
-    partes = arquivo.arte.arquivos_por_parte
+    partes = partes_da_arte(arquivo.arte)
     total = partes.values.sum(&:size)
     return nil if total < 2
 

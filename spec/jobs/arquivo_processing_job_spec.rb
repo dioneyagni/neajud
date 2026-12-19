@@ -318,6 +318,12 @@ RSpec.describe ArquivoProcessingJob do
       expect(version.reload.preview_file).to end_with("preview/preview.svg")
     end
 
+    it "makes the gallery thumbnail beside a PNG preview" do
+      version.create_image_metadata!(has_spots: false, colorspace: "sRGB")
+      job.send(:process_image, version)
+      expect(MiniaturaDaPrevia.existente(version.reload.preview_file)).to be_present
+    end
+
     it "routes RGB no-spot to generate_preview_rgb" do
       version.create_image_metadata!(has_spots: false, colorspace: "sRGB")
       expect(job).to receive(:generate_preview_rgb).and_call_original

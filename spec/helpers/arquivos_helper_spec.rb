@@ -7,6 +7,30 @@ RSpec.describe ArquivosHelper, type: :helper do
     end
   end
 
+  describe "#partes_da_arte" do
+    let(:arte) { create(:arquivo, category: "artes").arte }
+
+    def consultas
+      total = 0
+      inscricao = ActiveSupport::Notifications.subscribe("sql.active_record") { |*, dados| total += 1 unless dados[:name] == "SCHEMA" }
+      yield
+      total
+    ensure
+      ActiveSupport::Notifications.unsubscribe(inscricao)
+    end
+
+    it "asks the arte's files once per render, however many helpers read them" do
+      helper.partes_da_arte(arte)
+      expect(consultas { 3.times { helper.partes_da_arte(arte) } }).to eq(0)
+    end
+
+    it "uses the files the gallery loaded for the whole page instead of asking" do
+      principal = Arquivo.where(arte_id: arte.id).includes(*Arte::INCLUDES_DA_PARTE).first
+      helper.instance_variable_set(:@ativos_por_arte, { arte.id => [ principal ] })
+      expect([ consultas { helper.partes_da_arte(arte) }, helper.partes_da_arte(arte).values.flatten ]).to eq([ 0, [ principal ] ])
+    end
+  end
+
   describe "#grade_proposta" do
     it "deduces the grade from the detected names while the corte has no type" do
       corte = create(:arquivo, :corte)

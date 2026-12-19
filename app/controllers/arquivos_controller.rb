@@ -229,11 +229,15 @@ class ArquivosController < ApplicationController
     end
   end
 
+  # ?tamanho=miniatura: the gallery card's small WebP when it exists, else the preview.
   def preview
     path = @arquivo.preview_file
     raise ActionController::MissingFile unless path && File.exist?(path.to_s)
 
+    miniatura = @arquivo.miniatura_file if params[:tamanho] == "miniatura"
     mime = path.to_s.end_with?(".svg") ? "image/svg+xml" : "image/png"
+    return send_file miniatura.to_s, type: "image/webp", disposition: "inline" if miniatura
+
     send_file path.to_s, type: mime, disposition: "inline"
   rescue ActionController::MissingFile, Errno::ENOENT
     head :not_found
@@ -502,5 +506,14 @@ class ArquivosController < ApplicationController
     @total_pages = (@total.to_f / per_page).ceil
     @page = @page.clamp(1, [ @total_pages, 1 ].max)
     @arquivos = base.offset((@page - 1) * per_page).limit(per_page)
+    carrega_arquivos_das_artes
+  end
+
+  # The active files of every arte on the page in one query: each card reads
+  # them (summary, sizes, "queued" polling) and used to ask per card (2b).
+  # An arte missing from the hash (any other render) asks its own query.
+  def carrega_arquivos_das_artes
+    ids = @arquivos.filter_map(&:arte_id)
+    @ativos_por_arte = visiveis(Arquivo).ativos.where(arte_id: ids).includes(*Arte::INCLUDES_DA_PARTE).group_by(&:arte_id)
   end
 end

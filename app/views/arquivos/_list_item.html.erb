@@ -5,7 +5,7 @@
   <%= link_to arquivo_path(arquivo), class: "list-item-link grid grid-cols-[40px_1fr] items-center gap-3 py-2 pr-32 text-base-content hover:no-underline md:grid-cols-[48px_2fr_1fr_100px_90px_100px]" do %>
     <div class="list-item-icon flex h-[30px] w-10 items-center justify-center overflow-hidden rounded bg-base-200">
       <% if arquivo.preview_file.present? && File.exist?(arquivo.preview_file) %>
-        <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i), alt: arquivo.filename, class: "list-item-thumb h-full w-full object-cover" %>
+        <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i, tamanho: "miniatura"), alt: arquivo.filename, decoding: "async", class: "list-item-thumb h-full w-full object-cover" %>
       <% else %>
         <%= image_tag "#{FileCategory.extension_icon(arquivo.extension)}.svg", class: "list-item-ext-icon h-6 w-6 object-contain", alt: arquivo.extension %>
       <% end %>
