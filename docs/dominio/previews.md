@@ -62,6 +62,10 @@ cartão pede `preview?tamanho=miniatura`; sem a miniatura (versões antigas,
 prévia SVG de DXF, falha do convert) a rota serve a prévia inteira, então a
 miniatura é só otimização e nunca falha o processamento. A prévia CMYK/UTIF não
 é redimensionada (p90 1,5 MB, a maior 223 MB), por isso o cartão não a usa.
+**Sem `loading="lazy"` no cartão:** cada resposta de `preview` regrava o cookie da
+sessão; uma imagem que termina depois do `adicionar_item` devolvia o cookie sem
+`current_pedido_uuid` e o segundo item ia para outro pedido (`pedido-tecido`
+falhou local e no CI do #290). Com miniaturas de poucos KB o lazy não compensa.
 Versões já existentes: `bin/rails miniaturas:gerar` (escreve em `storage/`; em dev,
 `bin/dev-backup` antes e só com o Dione sabendo).
 

@@ -14,7 +14,7 @@
   <%= link_to arquivo_path(arquivo), class: "block text-base-content hover:no-underline" do %>
     <div class="stamp-card-thumb">
       <% if arquivo.preview_file.present? && File.exist?(arquivo.preview_file) %>
-        <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i, tamanho: "miniatura"), alt: arquivo.filename, loading: "lazy", decoding: "async" %>
+        <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i, tamanho: "miniatura"), alt: arquivo.filename, decoding: "async" %>
         <div class="stamp-card-icons-overlay">
           <%= image_tag "#{arquivo.program_icon}.svg", class: "stamp-card-program-icon", alt: "Program" %>
           <span class="stamp-card-ext-flag"><%= arquivo.extension.upcase %></span>
