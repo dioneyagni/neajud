@@ -20,7 +20,7 @@ RSpec.describe "Arte files", type: :request do
       create(:arquivo, filename: "sozinha")
 
       get arquivos_path
-      expect(response.body.scan('class="stamp-card"').size).to eq(2)
+      expect(response.body.scan('class="stamp-card ').size).to eq(2)
       expect(response.body).to include("2 files · No part 29-30, 31-32")
       # The second file has no card of its own: its name is only in the arte's card data.
       nomes = Nokogiri::HTML(response.body).css(".stamp-card-name").map { |n| n.text.strip }
