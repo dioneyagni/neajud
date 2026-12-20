@@ -690,6 +690,11 @@ section {
   margin: 0 auto;
 }
 
+/* The arte's page has its stage above (3a): same width as the stage. */
+.stamp-detail--larga {
+  max-width: none;
+}
+
 .stamp-detail-preview {
   background: #fff;
   border: 1px solid #e0e0e0;

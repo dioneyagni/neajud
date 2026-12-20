@@ -112,6 +112,22 @@ runSpec("Artes: files per part and size", async ({ page, test }) => {
     await page.locator("#aprovacao-section .badge-aprovacao--aprovada").waitFor();
   });
 
+  // Reestilização 3a: the arte opens on its stage, the parts beside it.
+  await test("The stage lists the parts, marks this file, and its Escala real tab shows the piece", async () => {
+    const itens = page.locator("#partes-da-arte li");
+    if ((await itens.count()) !== 3) throw new Error(`Expected 3 parts in the stage's list, got ${await itens.count()}`);
+    if ((await page.locator('#partes-da-arte a[aria-current="page"]').count()) !== 1) throw new Error("Exactly one item should be marked as this page");
+    if (!(await page.locator(".stamp-detail-preview img").isVisible())) throw new Error("The stage should show the arte's preview");
+    await page.getByRole("tab", { name: "Escala real" }).check();
+    const peca = page.locator("#palco-escala-real figure img").first();
+    await peca.waitFor();
+    await page.waitForFunction((el) => el.complete && el.naturalWidth > 0, await peca.elementHandle(), { timeout: 5000 });
+    const outro = itens.filter({ hasText: "31-32" });
+    const antes = page.url();
+    await Promise.all([ page.waitForURL((url) => url.href !== antes), outro.locator("a").click() ]);
+    if ((await page.locator('#partes-da-arte a[aria-current="page"]').innerText()).indexOf("31-32") < 0) throw new Error("The list should mark the file just opened (31-32)");
+  });
+
   // Etapa 1.2 (2/3, parte 2b): each part's piloto, the editable master.
   await test("Making a file the piloto lists it first, as the piloto; back to production undoes it", async () => {
     const linha = linhas().filter({ hasText: "33-34" });

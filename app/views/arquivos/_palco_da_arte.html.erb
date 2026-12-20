@@ -1,0 +1,70 @@
+<%# Reestilização 3a: the arte's page opens on its stage (the piece, big, in the
+    middle) with the parts beside it; everything that edits stays below, as it
+    was. Ganchos kept for the E2E: .stamp-detail-preview (the stage's image). %>
+<% arte = arquivo.arte %>
+<% partes = partes_da_arte(arte) %>
+<% em_escala = pecas_da_arte_em_escala(arte) %>
+<div class="arte-palco grid gap-3 lg:grid-cols-[15rem_minmax(0,1fr)] mb-4" id="arte-palco">
+  <section class="d-card border border-base-300 bg-base-100 max-lg:order-2">
+    <div class="d-card-body gap-2 p-3">
+      <h3 class="d-card-title text-sm">Partes</h3>
+      <ul class="d-menu d-menu-sm w-full p-0 flex-nowrap max-h-[28rem] overflow-y-auto" id="partes-da-arte">
+        <% partes.each do |peca, lista| %>
+          <% lista.each do |membro| %>
+            <li data-arquivo-uuid="<%= membro.uuid %>">
+              <%= link_to arquivo_path(membro), class: ("d-menu-active" if membro == arquivo), aria: { current: (membro == arquivo ? "page" : nil) } do %>
+                <% if membro.preview_file.present? && File.exist?(membro.preview_file) %>
+                  <%= image_tag preview_arquivo_path(membro, t: membro.approved_version&.updated_at&.to_i, tamanho: "miniatura"), alt: "", loading: "lazy", class: "h-8 w-12 shrink-0 rounded-sm bg-base-200 object-contain" %>
+                <% end %>
+                <span class="flex min-w-0 flex-col">
+                  <span class="truncate"><%= peca&.nome || "Parte ?" %><%= " ★" if membro.piloto? %></span>
+                  <span class="text-xs opacity-60 truncate"><%= [ membro.rotulo_de_tamanho, membro.lado_abreviado ].compact.join(" · ").presence || "tamanho ?" %></span>
+                </span>
+              <% end %>
+            </li>
+          <% end %>
+        <% end %>
+      </ul>
+    </div>
+  </section>
+
+  <section class="max-lg:order-1">
+    <div class="d-tabs d-tabs-lift" role="tablist">
+      <input type="radio" role="tab" name="vista_da_arte" class="d-tab" aria-label="Arte" checked>
+      <div class="d-tab-content border-base-300 bg-base-100 p-3">
+        <div class="stamp-detail-preview flex min-h-[22rem] items-center justify-center rounded-box bg-base-200/60">
+          <% if arquivo.preview_file.present? && File.exist?(arquivo.preview_file) %>
+            <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i), alt: arquivo.filename, class: "block h-auto max-h-[70vh] w-auto max-w-full" %>
+          <% else %>
+            <div class="no-preview"><p>Preview not available yet.</p></div>
+          <% end %>
+        </div>
+      </div>
+
+      <input type="radio" role="tab" name="vista_da_arte" class="d-tab" aria-label="Escala real">
+      <div class="d-tab-content border-base-300 bg-base-100 p-3" id="palco-escala-real">
+        <div data-controller="escala-real">
+          <div class="mb-2 flex items-center justify-end gap-2 text-xs text-base-content/70">
+            <label class="flex items-center gap-2">Zoom
+              <input type="range" min="3" max="12" step="0.5" value="6" class="d-range d-range-xs d-range-primary w-28"
+                     data-escala-real-target="zoom" data-action="input->escala-real#aplicar" aria-label="Zoom da escala real">
+            </label>
+          </div>
+          <% if em_escala.any? %>
+            <div class="escala-real flex min-h-64 flex-wrap items-end justify-center gap-x-5 gap-y-6 rounded-box bg-base-200/60 p-4">
+              <% em_escala.each do |peca| %>
+                <figure class="flex flex-col items-center gap-1" data-parte="<%= peca.parte %>">
+                  <%= image_tag peca.miniatura, alt: "", decoding: "async", class: "block h-auto max-w-[90vw]", style: "width: calc(#{peca.largura_cm}px * var(--escala-z, 6))" %>
+                  <figcaption class="text-xs text-base-content/70"><%= peca.parte || "Parte ?" %> · <%= number_with_precision(peca.largura_cm, precision: 1, separator: ",") %> cm</figcaption>
+                </figure>
+              <% end %>
+            </div>
+            <p class="mt-2 text-center text-xs text-base-content/60">Cada parte mostra seu maior arquivo, no tamanho em relação às outras.</p>
+          <% else %>
+            <p class="text-sm text-base-content/70">Nenhuma parte tem medida (falta DPI ou a prévia é um desenho): nada a comparar.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
