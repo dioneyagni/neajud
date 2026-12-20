@@ -4,11 +4,22 @@
 <% arte = arquivo.arte %>
 <% partes = partes_da_arte(arte) %>
 <% em_escala = pecas_da_arte_em_escala(arte) %>
-<div class="arte-palco grid gap-3 lg:grid-cols-[15rem_minmax(0,1fr)] mb-4" id="arte-palco">
+<% content_for :largura, true %>
+<%# The strip: identity on the left; the way back and Gerenciar on the right. %>
+<div class="arte-faixa mb-3 flex flex-wrap items-center justify-between gap-2" id="arte-faixa">
+  <%= render "arquivos/titulo_do_arquivo", arquivo: arquivo %>
+  <div class="flex flex-wrap items-center gap-2">
+    <%# "Galeria", not "Back to Gallery": the E2E click that text in the Gerenciar panel. %>
+    <%= link_to "← Galeria", arquivos_path, class: "d-btn d-btn-sm d-btn-ghost" %>
+    <button type="button" class="d-btn d-btn-sm d-btn-outline" id="gerenciar-botao" aria-controls="gerenciar-arte" aria-expanded="false"
+            data-controller="gerenciar" data-gerenciar-painel-value="gerenciar-arte" data-action="gerenciar#alternar">Gerenciar</button>
+  </div>
+</div>
+<div class="arte-palco grid gap-3 lg:grid-cols-[15rem_minmax(0,1fr)_16rem] mb-4" id="arte-palco">
   <section class="d-card border border-base-300 bg-base-100 max-lg:order-2">
     <div class="d-card-body gap-2 p-3">
       <h3 class="d-card-title text-sm">Partes</h3>
-      <ul class="d-menu d-menu-sm w-full p-0 flex-nowrap max-h-[28rem] overflow-y-auto" id="partes-da-arte">
+      <ul class="d-menu d-menu-sm w-full p-0 flex-nowrap max-h-[calc(100vh-14rem)] overflow-y-auto" id="partes-da-arte">
         <% partes.each do |peca, lista| %>
           <% lista.each do |membro| %>
             <li data-arquivo-uuid="<%= membro.uuid %>">
@@ -32,9 +43,9 @@
     <div class="d-tabs d-tabs-lift" role="tablist">
       <input type="radio" role="tab" name="vista_da_arte" class="d-tab" aria-label="Arte" checked>
       <div class="d-tab-content border-base-300 bg-base-100 p-3">
-        <div class="stamp-detail-preview flex min-h-[22rem] items-center justify-center rounded-box bg-base-200/60">
+        <div class="stamp-detail-preview flex min-h-[22rem] lg:min-h-[calc(100vh-17rem)] items-center justify-center rounded-box bg-base-200/60">
           <% if arquivo.preview_file.present? && File.exist?(arquivo.preview_file) %>
-            <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i), alt: arquivo.filename, class: "block h-auto max-h-[70vh] w-auto max-w-full" %>
+            <%= image_tag preview_arquivo_path(arquivo, t: arquivo.approved_version&.updated_at&.to_i), alt: arquivo.filename, class: "block h-auto max-h-[calc(100vh-19rem)] w-auto max-w-full" %>
           <% else %>
             <div class="no-preview"><p>Preview not available yet.</p></div>
           <% end %>
@@ -67,4 +78,6 @@
       </div>
     </div>
   </section>
+
+  <%= render "arquivos/ficha_da_arte", arquivo: arquivo %>
 </div>

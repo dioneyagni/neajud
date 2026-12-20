@@ -27,6 +27,23 @@ RSpec.describe "Arquivos", type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    # Reestilização 3a-2: an arte's page puts what edits in a closed, still rendered, panel.
+    it "keeps the editing sections of an arte inside the hidden Gerenciar panel, with the ficha beside the stage" do
+      arquivo = create(:arquivo, category: "artes")
+      get arquivo_path(arquivo)
+      doc = Nokogiri::HTML(response.body)
+      painel = doc.at_css("#gerenciar-arte")
+      expect(painel["hidden"]).not_to be_nil
+      expect(painel.at_css("#aprovacao-section")).to be_present
+      expect(doc.at_css("#ficha-da-arte")).to be_present
+      expect(doc.at_css("main.main--larga")).to be_present
+    end
+
+    it "gives a corte no Gerenciar panel" do
+      get arquivo_path(create(:arquivo, category: "corte", extension: "dxf"))
+      expect(Nokogiri::HTML(response.body).at_css("#gerenciar-arte")).to be_nil
+    end
+
     it "returns 404 for nonexistent arquivo" do
       get arquivo_path("nonexistent")
       expect(response).to have_http_status(:not_found)

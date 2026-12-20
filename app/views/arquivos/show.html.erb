@@ -3,11 +3,9 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= canal_do_registro(@arquivo) %>
 
-<h2>
-  <%= image_tag "#{FileCategory.extension_icon(@arquivo.extension)}.svg", class: "stamp-detail-ext-icon", alt: @arquivo.extension %>
-  <%= @arquivo.category == "corte" ? "Cut" : "Arquivo" %>: <%= @arquivo.filename %>.<%= @arquivo.extension %>
-  <%= selo_excluido(@arquivo) %>
-</h2>
+<%# An arte's title sits in the stage's strip (reestilização 3a-2). %>
+<% com_palco = @arquivo.arte && @arquivo.category == "artes" %>
+<%= render "arquivos/titulo_do_arquivo", arquivo: @arquivo unless com_palco %>
 
 <% if @arquivo.pending? || @arquivo.processing? %>
   <p class="processamento-status badge-<%= @arquivo.status %>" data-status="<%= @arquivo.status %>"
@@ -25,12 +23,14 @@
   <p class="page-hint">Photo of the montagem <%= link_to @arquivo.montagem.filename, arquivo_path(@arquivo.montagem) %>.</p>
 <% end %>
 
+<%# An arte (reestilização 3a) opens on its stage; a corte and the rest keep the plain preview.
+    3a-2: everything that edits goes into the "Gerenciar" panel (rendered, only hidden: the
+    Turbo Streams and the E2E need it in the DOM). %>
+<%= render "arquivos/palco_da_arte", arquivo: @arquivo if com_palco %>
+
+<% gerenciar = capture do %>
 <%= render "arquivos/projeto_do_tenis", arte: @arquivo.arte if @arquivo.arte && !cliente_final? %>
 <%= render "arquivos/tenis_pronto", arquivo: @arquivo if @arquivo.arte && @arquivo.category == "artes" && !cliente_final? %>
-
-<%# An arte (reestilização 3a) opens on its stage; a corte and the rest keep the plain preview. %>
-<% com_palco = @arquivo.arte && @arquivo.category == "artes" %>
-<%= render "arquivos/palco_da_arte", arquivo: @arquivo if com_palco %>
 
 <div class="stamp-detail<%= " stamp-detail--larga" if com_palco %>">
   <% unless com_palco %>
@@ -268,3 +268,5 @@
   </div>
 </section>
 <% end %>
+<% end %>
+<%= com_palco ? tag.div(gerenciar, id: "gerenciar-arte", hidden: true, class: "mt-4") : gerenciar %>

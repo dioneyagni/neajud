@@ -128,6 +128,22 @@ runSpec("Artes: files per part and size", async ({ page, test }) => {
     if ((await page.locator('#partes-da-arte a[aria-current="page"]').innerText()).indexOf("31-32") < 0) throw new Error("The list should mark the file just opened (31-32)");
   });
 
+  // Reestilização 3a-2: what edits lives in the Gerenciar panel, closed until asked.
+  await test("The Gerenciar panel starts closed in a fresh browser, opens by the button and remembers it", async () => {
+    await page.evaluate(() => localStorage.removeItem("neajud.gerenciar-aberto"));
+    await page.reload();
+    const painel = page.locator("#gerenciar-arte");
+    await page.locator("#arte-palco").waitFor();
+    if (await painel.isVisible()) throw new Error("The panel should start closed");
+    if ((await painel.locator("#aprovacao-section").count()) !== 1) throw new Error("The closed panel must still hold its sections in the DOM");
+    await page.locator("#gerenciar-botao").click();
+    await painel.locator("#aprovacao-section").waitFor({ state: "visible" });
+    await page.reload();
+    await painel.locator("#aprovacao-section").waitFor({ state: "visible" });
+    const largura = await page.locator("main").evaluate((m) => m.getBoundingClientRect().width);
+    if (largura <= 1200) throw new Error(`The stage's page should use more than 1200px of width, got ${largura}`);
+  });
+
   // Etapa 1.2 (2/3, parte 2b): each part's piloto, the editable master.
   await test("Making a file the piloto lists it first, as the piloto; back to production undoes it", async () => {
     const linha = linhas().filter({ hasText: "33-34" });

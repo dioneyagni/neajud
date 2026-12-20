@@ -1,0 +1,5 @@
+<h2>
+  <%= image_tag "#{FileCategory.extension_icon(arquivo.extension)}.svg", class: "stamp-detail-ext-icon", alt: arquivo.extension %>
+  <%= arquivo.category == "corte" ? "Cut" : "Arquivo" %>: <%= arquivo.filename %>.<%= arquivo.extension %>
+  <%= selo_excluido(arquivo) %>
+</h2>
