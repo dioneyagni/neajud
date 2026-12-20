@@ -222,6 +222,15 @@ section {
 
 /* Gallery grid */
 
+/* "Escala real" wall (2c): dots only here, only the image — the color is daisyUI's. */
+.escala-real {
+  background-image: radial-gradient(color-mix(in oklab, currentColor 18%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+  /* The d-tooltip labels are absolute and invisible but widen the scroll area
+     (451 px on a 400 px screen, seen 19/12/2026); clip, unlike hidden, keeps them showing upward. */
+  overflow-x: clip;
+}
+
 .gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

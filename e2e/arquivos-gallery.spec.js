@@ -69,6 +69,31 @@ runSpec("Arquivos E2E: gallery view, pagination & batch", async ({ page, test })
 
   // ── Batch select & delete ──
 
+  // Reestilização 2c: the pieces at their printed size, one zoom for all.
+  await test("Escala real draws each piece at its width in cm and the zoom scales them all", async () => {
+    await page.goto(BASE_URL);
+    await page.click(".view-toggle-btn:has-text('Escala real')");
+    await page.waitForURL("**/arquivos?view=escala");
+    await page.waitForSelector(".escala-real-peca img", { timeout: 10000 });
+    if (await page.$(".gallery")) throw new Error("The card grid is still rendered in Escala real");
+    const medir = () => page.$eval(".escala-real-peca", (peca) => ({
+      cm: parseFloat(peca.dataset.larguraCm), px: peca.querySelector("img").getBoundingClientRect().width }));
+    await page.$eval("[data-escala-real-target=zoom]", (r) => { r.value = "6"; r.dispatchEvent(new Event("input", { bubbles: true })); });
+    const seis = await medir();
+    await page.$eval("[data-escala-real-target=zoom]", (r) => { r.value = "12"; r.dispatchEvent(new Event("input", { bubbles: true })); });
+    await page.waitForFunction((anterior) => document.querySelector(".escala-real-peca img").getBoundingClientRect().width > anterior * 1.5, seis.px, { timeout: 5000 });
+    const doze = await medir();
+    if (Math.abs(seis.px - seis.cm * 6) > 1 || Math.abs(doze.px - doze.cm * 12) > 1) {
+      throw new Error(`Width in px is not cm × zoom: ${JSON.stringify({ seis, doze })}`);
+    }
+    // The tooltips of the pieces once made the page scroll sideways on a phone.
+    const largura = page.viewportSize();
+    await page.setViewportSize({ width: 400, height: 800 });
+    const estouro = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    await page.setViewportSize(largura);
+    if (estouro > 0) throw new Error(`Escala real overflows a 400 px screen by ${estouro}px`);
+  });
+
   await test("Batch toolbar appears when checkboxes are checked in grid view", async () => {
     await page.goto(BASE_URL);
     // Upload files if none exist

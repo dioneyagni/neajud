@@ -1,0 +1,34 @@
+<%# Reestilização 2c: pieces at their printed size, one zoom for all (escala-real
+    controller). Dots only on this wall (decided 17/12/2026). %>
+<% pecas = @arquivos.map { |arquivo| [ arquivo, peca_em_escala(arquivo) ] } %>
+<% medidas, sem_medida = pecas.partition { |_, peca| peca } %>
+<div data-controller="escala-real">
+  <div class="mb-3 flex items-center justify-end gap-2 text-xs text-base-content/70">
+    <label class="flex items-center gap-2">Zoom
+      <input type="range" min="3" max="12" step="0.5" value="6" class="d-range d-range-xs d-range-primary w-28"
+             data-escala-real-target="zoom" data-action="input->escala-real#aplicar" aria-label="Zoom da escala real">
+    </label>
+  </div>
+  <% if medidas.any? %>
+    <div class="escala-real rounded-box border border-base-300 bg-base-100 p-4 flex min-h-64 flex-wrap items-end justify-center gap-x-5 gap-y-6" data-escala-real-target="parede">
+      <% medidas.each do |arquivo, peca| %>
+        <%= link_to arquivo_path(arquivo), class: "escala-real-peca d-tooltip", data: { tip: rotulo_da_escala(peca), uuid: arquivo.uuid, largura_cm: peca.largura_cm } do %>
+          <%= image_tag peca.miniatura, alt: arquivo.filename, decoding: "async", class: "block h-auto max-w-[90vw]", style: "width: calc(#{peca.largura_cm}px * var(--escala-z, 6))" %>
+        <% end %>
+      <% end %>
+    </div>
+    <p class="mt-2 text-center text-xs text-base-content/60">
+      Cada arte mostra a maior peça com medida, no tamanho em relação às outras. Passe o mouse para ver o nome.
+    </p>
+  <% end %>
+  <% if sem_medida.any? %>
+    <div class="escala-real-sem-medida mt-4 rounded-box border border-dashed border-base-300 p-3">
+      <p class="mb-2 text-xs text-base-content/60">Sem medida (sem DPI ou prévia em desenho): não entram na escala.</p>
+      <div class="flex flex-wrap gap-2">
+        <% sem_medida.each do |arquivo, _| %>
+          <%= link_to "#{arquivo.filename}.#{arquivo.extension}", arquivo_path(arquivo), class: "d-badge d-badge-outline", data: { uuid: arquivo.uuid } %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
