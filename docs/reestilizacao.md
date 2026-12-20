@@ -162,7 +162,14 @@ cores escritas direto, sem variáveis), sem Tailwind, sem Node no build.
    Sem seleção em lote nesta vista.
 3. **Arte** (`arquivos#show` de arte): composição, abas, partes, ficha,
    andamento real, preço por par (`ver_valores`), régua, escala real.
-   3a sem DXF; 3b **Arte + DXF** (rota do SVG do tamanho, indicador
+   3a sem DXF (feito: `_palco_da_arte`, só para arte de categoria "artes";
+   lista **Partes** à esquerda com miniatura, tamanho e lado, que leva ao
+   arquivo; palco com abas daisyUI Arte | Escala real, esta com uma peça por
+   parte, o maior arquivo medido, mesmo zoom da galeria (`pecas_da_arte_em_escala`).
+   O que edita (formulários, aprovação, versões) **não mudou** e fica abaixo
+   do palco; a página ainda rola. **Fica para 3a-2:** faixa de identidade,
+   andamento real, ficha e preço por par recompostos nos cantos, régua);
+   3b **Arte + DXF** (rota do SVG do tamanho, indicador
    "sem DXF", cobertura do corte) depois de decidir o item 4.1.
 4. **Corte** (`arquivos#show` de corte): tamanhos, grade sobreposta,
    arquivo inteiro, com arte, metragem por peça.

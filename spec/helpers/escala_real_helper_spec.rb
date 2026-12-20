@@ -32,6 +32,23 @@ RSpec.describe EscalaRealHelper, type: :helper do
     end
   end
 
+  describe "#pecas_da_arte_em_escala" do
+    it "gives one piece per part, the part's largest file, named by the part" do
+      cabedal = create(:peca, nome: "Cabedal")
+      lingua = create(:peca, nome: "Língua")
+      pequeno = com_previa(create(:arquivo, category: "artes", peca: cabedal), largura_px: 600, altura_px: 300)
+      grande = com_previa(create(:arquivo, category: "artes", arte: pequeno.arte, peca: cabedal), largura_px: 3000, altura_px: 600)
+      com_previa(create(:arquivo, category: "artes", arte: pequeno.arte, peca: lingua), largura_px: 900, altura_px: 300)
+      pecas = helper.pecas_da_arte_em_escala(pequeno.arte.reload)
+      expect(pecas.map { |p| [ p.parte, p.arquivo, p.largura_cm ] }).to contain_exactly([ "Cabedal", grande, 25.4 ], [ "Língua", anything, 7.62 ])
+    end
+
+    it "leaves out a part with no measure" do
+      sem_previa = create(:arquivo, category: "artes", peca: create(:peca))
+      expect(helper.pecas_da_arte_em_escala(sem_previa.arte)).to eq([])
+    end
+  end
+
   describe "#rotulo_da_escala" do
     it "names the file and its width with a decimal comma" do
       arquivo = com_previa(create(:arquivo, category: "artes", filename: "bluey", extension: "tif"), largura_px: 3000, altura_px: 600)

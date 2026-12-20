@@ -28,16 +28,22 @@
 <%= render "arquivos/projeto_do_tenis", arte: @arquivo.arte if @arquivo.arte && !cliente_final? %>
 <%= render "arquivos/tenis_pronto", arquivo: @arquivo if @arquivo.arte && @arquivo.category == "artes" && !cliente_final? %>
 
-<div class="stamp-detail">
-  <div class="stamp-detail-preview">
-    <% if @arquivo.preview_file.present? && File.exist?(@arquivo.preview_file) %>
-      <%= image_tag preview_arquivo_path(@arquivo, t: @arquivo.approved_version&.updated_at&.to_i), alt: @arquivo.filename %>
-    <% else %>
-      <div class="no-preview">
-        <p>Preview not available yet.</p>
-      </div>
-    <% end %>
-  </div>
+<%# An arte (reestilização 3a) opens on its stage; a corte and the rest keep the plain preview. %>
+<% com_palco = @arquivo.arte && @arquivo.category == "artes" %>
+<%= render "arquivos/palco_da_arte", arquivo: @arquivo if com_palco %>
+
+<div class="stamp-detail<%= " stamp-detail--larga" if com_palco %>">
+  <% unless com_palco %>
+    <div class="stamp-detail-preview">
+      <% if @arquivo.preview_file.present? && File.exist?(@arquivo.preview_file) %>
+        <%= image_tag preview_arquivo_path(@arquivo, t: @arquivo.approved_version&.updated_at&.to_i), alt: @arquivo.filename %>
+      <% else %>
+        <div class="no-preview">
+          <p>Preview not available yet.</p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
 
   <div class="stamp-detail-info">
     <div class="stamp-detail-grid">
