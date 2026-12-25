@@ -1,0 +1,18 @@
+<%# Reestilização 3a-2: the arte's ficha in the stage's right corner (a summary: the full
+    "Details" stay in the Gerenciar panel). locals: arquivo %>
+<% versao = arquivo.approved_version %>
+<aside class="d-card self-start border border-base-300 bg-base-100 max-lg:order-3" id="ficha-da-arte">
+  <div class="d-card-body gap-2 p-3">
+    <h3 class="d-card-title text-sm">Ficha</h3>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+      <dt class="opacity-60">Versão em uso</dt>
+      <dd><%= versao ? "v#{versao.version_number} · #{l versao.updated_at, format: :short}" : "nenhuma" %></dd>
+      <dt class="opacity-60">Dimensões</dt>
+      <dd><%= format_cm(arquivo.width_px, arquivo.dpi) %> × <%= format_cm(arquivo.height_px, arquivo.dpi) %> cm</dd>
+      <dt class="opacity-60">Cor</dt>
+      <dd><%= arquivo.colorspace || "?" %><%= " · com spots" if arquivo.has_spots? %></dd>
+      <dt class="opacity-60">Tempo</dt>
+      <dd><%= format_time(arquivo.annotated_seconds || arquivo.estimated_seconds) %></dd>
+    </dl>
+  </div>
+</aside>

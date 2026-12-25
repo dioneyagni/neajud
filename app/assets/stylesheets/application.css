@@ -36,6 +36,16 @@ main {
   padding: 0 1.5rem;
 }
 
+/* Pages that use the whole width (the arte's stage, reestilização 3a-2). */
+main.main--larga {
+  max-width: 1700px;
+}
+
+.arte-faixa h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
 h2 {
   font-size: 1.5rem;
   font-weight: 500;

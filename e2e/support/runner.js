@@ -22,6 +22,14 @@ async function openPage() {
   }
   const browser = await chromium.launch(launchOpts);
   const context = await browser.newContext(HEADED ? { viewport: null } : {});
+  // The arte's "Gerenciar" panel starts closed; the specs edit through it, so they start with it open
+  // (the closed default has its own test in artes-arquivos.spec.js).
+  // Once per tab (sessionStorage survives a reload): a spec that clears it to test the default keeps it cleared.
+  await context.addInitScript(() => {
+    if (sessionStorage.getItem("neajud.e2e-gerenciar")) return;
+    sessionStorage.setItem("neajud.e2e-gerenciar", "1");
+    localStorage.setItem("neajud.gerenciar-aberto", "1");
+  });
   const page = await context.newPage();
   return { browser, page };
 }

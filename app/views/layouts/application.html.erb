@@ -69,7 +69,7 @@
     <%= render "layouts/balao_do_passeio" %>
     <%= render "layouts/tour_da_pagina" %>
 
-    <main>
+    <main<%= raw(' class="main--larga"') if content_for?(:largura) %>>
       <% if notice %>
         <p class="notice flash-notice" data-controller="flash"><%= notice %></p>
       <% end %>

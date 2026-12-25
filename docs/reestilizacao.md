@@ -167,8 +167,18 @@ cores escritas direto, sem variáveis), sem Tailwind, sem Node no build.
    arquivo; palco com abas daisyUI Arte | Escala real, esta com uma peça por
    parte, o maior arquivo medido, mesmo zoom da galeria (`pecas_da_arte_em_escala`).
    O que edita (formulários, aprovação, versões) **não mudou** e fica abaixo
-   do palco; a página ainda rola. **Fica para 3a-2:** faixa de identidade,
-   andamento real, ficha e preço por par recompostos nos cantos, régua);
+   do palco; a página ainda rola).
+   **3a-2** (feito): a página da arte usa até 1700 px (`content_for :largura`
+   → `main.main--larga`); faixa de identidade (título, "← Galeria", botão
+   **Gerenciar**), grade Partes | palco | Ficha (resumo: versão em uso,
+   dimensões, cor, tempo) cabendo em 900 px de altura sem rolar. Tudo o que
+   edita (foto do tênis, formulários, aprovação, versões, upload) vai para o
+   painel `#gerenciar-arte`, **renderizado e só `hidden`** (Turbo Streams e
+   E2E precisam dos alvos no DOM); `gerenciar_controller.js` guarda a escolha
+   em `localStorage` (`neajud.gerenciar-aberto`) e impede que o morph reabra
+   o painel fechado. O runner do E2E já abre o painel (init script); o teste
+   do padrão fechado está em `artes-arquivos.spec.js`. **Fica para 3a-3:**
+   andamento real, preço por par e régua nos cantos;
    3b **Arte + DXF** (rota do SVG do tamanho, indicador
    "sem DXF", cobertura do corte) depois de decidir o item 4.1.
 4. **Corte** (`arquivos#show` de corte): tamanhos, grade sobreposta,
